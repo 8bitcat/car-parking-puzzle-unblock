@@ -52,7 +52,7 @@ Free to play, with no ads, no energy and no tracking. Purchases only help: the T
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-parking jam,car escape,traffic,puzzle games,car out,logic,brain,bus,jam,pixel,parking lot
+car escape,traffic,puzzle games,unpark,logic,brain,bus,jam,pixel,parking lot,sliding
 ```
 
 **What's New**
