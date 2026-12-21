@@ -1,19 +1,17 @@
-// Betygsfrågan i App Store (@capacitor-community/in-app-review, som Pixelcity och Santa Surfer). Ställs bara i ett
-// glatt ögonblick (första besegrade vakten, nytt djuprekord), aldrig för en helt ny spelare (minst 3 speldagar),
-// högst var 120:e dag – och Apple själv visar rutan högst tre gånger om året. På webben händer ingenting.
-const KEY = 'coaster.rate';
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
-const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ok */ } };
-const plug = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.InAppReview || null : null; } catch { return null; } };
-
-export function happyMoment(why, days = 0) {
-  const s = read(); s.happy = (s.happy | 0) + 1; write(s);
-  const P = plug() || window.__rateTest;   // låtsaspluginen i proven
-  if (!P?.requestReview) return false;
-  if (days < 3) return false;
-  if (s.last && Date.now() - s.last < 120 * 864e5) return false;
-  s.last = Date.now(); s.n = (s.n | 0) + 1; s.why = String(why || '').slice(0, 12); write(s);
+// Betygsfrågan (Apples egen ruta via @capacitor-community/in-app-review). Bara i glada ögonblick (tre stjärnor,
+// klar gata, dagens stockning), aldrig för en ny spelare (minst tre speldagar och tre glada ögonblick), högst var
+// 120:e dag. Apple visar dessutom rutan högst tre gånger om året. På webben händer ingenting.
+const KEY = 'parking.betyg';
+const las = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
+const skriv = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ok */ } };
+const plugin = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.InAppReview || null : null; } catch { return null; } };
+export function gladStund(orsak, dagar = 0) {
+  const b = las(); b.glada = (b.glada | 0) + 1; skriv(b);
+  const P = plugin() || window.__betygTest;
+  if (!P?.requestReview || dagar < 3 || b.glada < 3) return false;
+  if (b.senast && Date.now() - b.senast < 120 * 864e5) return false;
+  b.senast = Date.now(); b.ggr = (b.ggr | 0) + 1; b.orsak = String(orsak || '').slice(0, 12); skriv(b);
   try { window.stats8?.h('betyg_fragad'); } catch { /* ingen statistik */ }
-  setTimeout(() => { try { P.requestReview()?.catch?.(() => {}); } catch { /* ok */ } }, 1800);
+  setTimeout(() => { try { P.requestReview()?.catch?.(() => {}); } catch { /* ok */ } }, 1500);
   return true;
 }

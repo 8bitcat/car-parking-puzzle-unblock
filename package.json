@@ -1,0 +1,14 @@
+{
+  "name": "car-parking-puzzle-unblock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Car Parking Puzzle: Unblock (io.eightbitcat.carparkingunblock)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/prov.mjs sv"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

@@ -1,15 +1,15 @@
-// Notiserna (grundreglerna: lokala påminnelser + push från vår egen server coaster.8bitcat.io).
-// - Lokalt, schemalagt när appen går i bakgrunden: kassan är full (efter 8 timmars biljetter), dagens gåva (vid den
+// Notiserna (grundreglerna: lokala påminnelser + push från vår egen server parking.8bitcat.io).
+// - Lokalt, schemalagt när appen går i bakgrunden: garagets kassa är full (efter 8 timmar), dagens stockning (vid den
 //   tid man brukar spela, texterna roterar), och en sista efter 3 och 7 dagar.
 //   Högst 2 per dag, aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första stjärnan: först spelets egen ruta (rutor.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis öppnade just Skogsdalen».
+// - Frågan ställs efter första klarade banan: först spelets egen ruta, sedan Apples.
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har klarat Hamnen».
 import { T, SPRAK, tal } from './sprak.js';
-import { S, svitNu, myntFaktor } from './lager.js';
-import { BORTA_MAX_H, BORTA_F } from './data.js';
+import { S, svitNu, timme } from './spar.js';
+import { BORTA_MAX_H } from './data.js';
 import { vanner } from './vanner.js';
 
-const KEY = 'coaster.notis';
+const KEY = 'parking.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
 const TESTN = (() => { try { return new URLSearchParams(location.search).has('testnotis'); } catch { return false; } })();
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
@@ -22,11 +22,11 @@ const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
 export const DAGTEXT = [
-  ['The carousel is spinning and the visitors are queuing. Your daily gift is waiting!', 'Karusellen snurrar och besökarna köar. Dagens gåva väntar!'],
-  ['Pip found a gift by the ticket booth. Come and open it!', 'Pip hittade en gåva vid biljettkuren. Kom och öppna den!'],
-  ['The seagulls are back on the pier. So are the visitors. Your gift is waiting!', 'Måsarna är tillbaka på piren. Det är besökarna också. Gåvan väntar!'],
-  ['A long queue at the Teacups today. Time to build something new?', 'Lång kö till Tekopparna i dag. Dags att bygga något nytt?'],
-  ['The fireworks are ready to light. Double income for an hour!', 'Fyrverkeriet är redo att tändas. Dubbel inkomst i en timme!'],
+  ['Today\'s traffic jam in Pixelport is waiting. Can you clear it without a crash?', 'Dagens stockning i Pixelport väntar. Klarar du den utan krock?'],
+  ['Gus is waving at the exit. A new jam just rolled in!', 'Gus vinkar vid utfarten. En ny stockning har just rullat in!'],
+  ['A tourist bus is stuck on Beach Road again. Time to help?', 'En turistbuss har fastnat på Strandvägen igen. Dags att hjälpa till?'],
+  ['Your daily gift is parked and waiting for you.', 'Dagens gåva står parkerad och väntar på dig.'],
+  ['Honk honk! The ice cream van needs a way out.', 'Tut tut! Glassbilen behöver en väg ut.'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -35,16 +35,13 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 export function plan(now = Date.now()) {
   const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  // kassan är full: 8 timmars biljetter
-  const takt = (S.takt || 0) * myntFaktor();
-  if (takt > 0) {
-    const summa = Math.floor(takt * BORTA_MAX_H * 3600 * BORTA_F);
-    out.push({ id: IDS.kassa, prio: 0, t: now + BORTA_MAX_H * 3600e3, body: T(['The till is full! {0} coins of tickets are waiting in {1}.', 'Kassan är full! Biljetter för {0} mynt väntar i {1}.'], tal(summa), 'Brightpier') });
-  }
+  // garagets kassa är full efter 8 timmar
+  const t = timme();
+  if (t > 0) out.push({ id: IDS.kassa, prio: 0, t: now + BORTA_MAX_H * 3600e3, body: T(['Your garage has collected {0} coins in parking fees.', 'Garaget har samlat {0} mynt i parkeringsavgifter.'], tal(t * BORTA_MAX_H)) });
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The visitors miss their favourite park. A welcome-back gift is waiting!', 'Besökarna saknar sin favoritpark. En välkommen-tillbaka-gåva väntar!']) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['Pip is waiting at the gate. Time to open the park again?', 'Pip väntar vid grinden. Dags att öppna parken igen?']) });
-  for (const n of out) { n.t = allowed(n.t); n.title = 'Roller Coaster Builder'; }
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The cars of Pixelport miss you. A welcome-back gift is waiting!', 'Bilarna i Pixelport saknar dig. En välkommen-tillbaka-gåva väntar!']) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['Gus is still waiting by the exit. One more traffic jam?', 'Gus väntar fortfarande vid utfarten. En stockning till?']) });
+  for (const n of out) { n.t = allowed(n.t); n.title = 'Car Parking Puzzle'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now && n.t < now + 14 * DAY).sort((a, b) => a.t - b.t);
@@ -61,7 +58,7 @@ async function schedule() {
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: S.stj + 1, streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: S.bana, streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;

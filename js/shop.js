@@ -1,18 +1,18 @@
-// Köpen i App Store (StoreKit 2 via @capgo/native-purchases, samma tillägg som Santa Surfer och Kurvkungen).
-// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.rollercoasterbuilderidle.<nyckel>).
-// Fyra engångsköp (går att återställa) och två förbrukningsköp med glimmer (G3: prisstegen). Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
+// Köpen i App Store (StoreKit 2 via @capgo/native-purchases). Produkterna skapas med app/tools/asc-iap.mjs
+// (id io.eightbitcat.carparkingunblock.<nyckel>). Fyra engångsköp som går att återställa och två förbrukningsköp
+// (bogserpaketet och myntkistan). Webben har inga köp. ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
-import { S, spara, geProdukt } from './lager.js';
+import { S, spara, geProdukt } from './spar.js';
 import { KOP } from './data.js';
 
-const PFX = 'io.eightbitcat.rollercoasterbuilderidle.';
+const PFX = 'io.eightbitcat.carparkingunblock.';
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;
-export const priceText = (k) => prices[k] || (canBuy() ? KOP[k].usd : KOP[k].usd);
+export const priceText = (k) => prices[k] || KOP[k].usd;
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');
