@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Tik nog een keer om alles op de vriendenserver te wissen",
   "New code: {0}": "Nieuwe code: {0}",
   "No connection": "Geen verbinding",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Hoi, ik ben Gus! Elke auto rijdt de kant op van zijn pijl. Tik op de rode auto, dan op de rest!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Bestuurders betalen parkeergeld, ook als je weg bent. Tik op Spelen voor de volgende file.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "De toeristenbus blokkeert iedereen. Haal hem er eerst uit! Een verkeerde tik is een botsing, en je hebt er drie.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Vast? Tik op Hint en ik laat een auto zien die weg kan. Succes, parkeerwachter!",
 };

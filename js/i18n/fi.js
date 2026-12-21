@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Napauta uudelleen poistaaksesi kaiken kaveripalvelimelta",
   "New code: {0}": "Uusi koodi: {0}",
   "No connection": "Ei yhteyttä",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Hei, olen Gus! Jokainen auto ajaa nuolensa suuntaan. Napauta punaista autoa ja sitten muita!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Autoilijat maksavat pysäköinnin, vaikka olisit poissa. Napauta Pelaa seuraavaan ruuhkaan.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "Turistibussi tukkii kaikki. Aja se ulos ensin! Väärä napautus on kolari, ja sinulla on kolme.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Jumissa? Napauta Vihje, niin näytän auton, joka pääsee ulos. Onnea, pysäköinninvalvoja!",
 };

@@ -144,12 +144,8 @@
   "sv": "Skugga åt bilarna och ström åt laddarna"
  },
  {
-  "en": "Hi, I'm Gus! This red car has a free road out. Tap it!",
-  "sv": "Hej, jag är Gus! Den röda bilen har fri väg ut. Tryck på den!"
- },
- {
-  "en": "Honk! Now tap the other cars. Each one drives the way its arrow points.",
-  "sv": "Tut! Tryck nu på de andra bilarna. Varje bil kör åt det håll pilen pekar."
+  "en": "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!",
+  "sv": "Hej, jag är Gus! Varje bil kör åt det håll pilen pekar. Tryck på den röda bilen, sedan de andra!"
  },
  {
   "en": "Three stars! Coins build your own car park. Tap Garage.",
@@ -160,24 +156,16 @@
   "sv": "Det här är din parkering i Pixelport. Tryck på Nya linjer för att måla den."
  },
  {
-  "en": "Drivers pay parking fees, even while you are away. Tap Play.",
-  "sv": "Bilisterna betalar avgifter, även när du är borta. Tryck på Spela."
+  "en": "Drivers pay parking fees, even while you are away. Tap Play for the next jam.",
+  "sv": "Bilisterna betalar avgifter, även när du är borta. Tryck på Spela för nästa stockning."
  },
  {
-  "en": "The map shows the streets of Pixelport. Tap Play for the next jam.",
-  "sv": "Kartan visar Pixelports gator. Tryck på Spela för nästa stockning."
+  "en": "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.",
+  "sv": "Turistbussen står i vägen för alla. Kör ut den först! Ett fel tryck blir en krock, och du har tre."
  },
  {
-  "en": "The tourist bus blocks everyone. Get it out first!",
-  "sv": "Turistbussen står i vägen för alla. Kör ut den först!"
- },
- {
-  "en": "Stuck? Tap Hint and I'll show you a car that can go.",
-  "sv": "Fastnat? Tryck på Tips så visar jag en bil som kan köra ut."
- },
- {
-  "en": "A wrong tap means a crash, and you have three. Good luck, parking warden!",
-  "sv": "Ett fel tryck blir en krock, och du har tre. Lycka till, parkeringsvakt!"
+  "en": "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!",
+  "sv": "Fastnat? Tryck på Tips så visar jag en bil som kan köra ut. Lycka till, parkeringsvakt!"
  },
  {
   "en": "NEXT",

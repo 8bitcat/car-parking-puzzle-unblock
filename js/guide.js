@@ -11,15 +11,12 @@ import { ljud } from './ljud.js';
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 // mal: tryckytans id som måste tryckas (null = förklaring med Nästa). scen: där steget visas.
 export const STEG = [
-  { scen: 'spel', mal: 'bil-0', text: ['Hi, I\'m Gus! This red car has a free road out. Tap it!', 'Hej, jag är Gus! Den röda bilen har fri väg ut. Tryck på den!'] },
-  { scen: 'spel', mal: null, vanta: 'klar', text: ['Honk! Now tap the other cars. Each one drives the way its arrow points.', 'Tut! Tryck nu på de andra bilarna. Varje bil kör åt det håll pilen pekar.'] },
+  { scen: 'spel', mal: 'bil-0', text: ['Hi, I\'m Gus! Each car drives the way its arrow points. Tap the red car, then the others!', 'Hej, jag är Gus! Varje bil kör åt det håll pilen pekar. Tryck på den röda bilen, sedan de andra!'] },
   { scen: 'klar', mal: 'res-garage', text: ['Three stars! Coins build your own car park. Tap Garage.', 'Tre stjärnor! Mynten bygger din egen parkering. Tryck på Garaget.'] },
   { scen: 'garage', mal: 'upp-linjer', text: ['This is your car park in Pixelport. Tap Fresh Lines to paint it.', 'Det här är din parkering i Pixelport. Tryck på Nya linjer för att måla den.'] },
-  { scen: 'garage', mal: 'tab-spela', text: ['Drivers pay parking fees, even while you are away. Tap Play.', 'Bilisterna betalar avgifter, även när du är borta. Tryck på Spela.'] },
-  { scen: 'start', mal: 'spela', text: ['The map shows the streets of Pixelport. Tap Play for the next jam.', 'Kartan visar Pixelports gator. Tryck på Spela för nästa stockning.'] },
-  { scen: 'spel', mal: 'bil-0', text: ['The tourist bus blocks everyone. Get it out first!', 'Turistbussen står i vägen för alla. Kör ut den först!'] },
-  { scen: 'spel', mal: 'tips', text: ['Stuck? Tap Hint and I\'ll show you a car that can go.', 'Fastnat? Tryck på Tips så visar jag en bil som kan köra ut.'] },
-  { scen: 'spel', mal: null, text: ['A wrong tap means a crash, and you have three. Good luck, parking warden!', 'Ett fel tryck blir en krock, och du har tre. Lycka till, parkeringsvakt!'] },
+  { scen: 'garage', mal: 'tab-spela', text: ['Drivers pay parking fees, even while you are away. Tap Play for the next jam.', 'Bilisterna betalar avgifter, även när du är borta. Tryck på Spela för nästa stockning.'] },
+  { scen: 'spel', mal: 'bil-0', text: ['The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.', 'Turistbussen står i vägen för alla. Kör ut den först! Ett fel tryck blir en krock, och du har tre.'] },
+  { scen: 'spel', mal: 'tips', text: ['Stuck? Tap Hint and I\'ll show you a car that can go. Good luck, parking warden!', 'Fastnat? Tryck på Tips så visar jag en bil som kan köra ut. Lycka till, parkeringsvakt!'] },
 ];
 export const aktiv = () => !S.guide.klar && S.guide.steg < STEG.length;
 export const steg = () => (aktiv() ? STEG[S.guide.steg] : null);

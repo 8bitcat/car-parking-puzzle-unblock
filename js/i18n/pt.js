@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Toque de novo para apagar tudo no servidor de amigos",
   "New code: {0}": "Novo código: {0}",
   "No connection": "Sem conexão",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Oi, eu sou o Gus! Cada carro anda para onde a seta aponta. Toque no carro vermelho, depois nos outros!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Os motoristas pagam estacionamento mesmo quando você não está. Toque em Jogar para o próximo engarrafamento.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "O ônibus turístico bloqueia todo mundo. Tire ele primeiro! Um toque errado é uma batida, e você tem três.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Travou? Toque em Dica e eu mostro um carro que pode sair. Boa sorte, guarda!",
 };

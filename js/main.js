@@ -451,7 +451,13 @@ function kolla() {
 }
 anpassa();
 window.addEventListener('resize', anpassa);
-startaTryck((id) => { vacka(); guide.tryckt(id); });
+startaTryck((id) => {
+  vacka();
+  const forut = guide.steg()?.mal;
+  guide.tryckt(id);
+  // guidens steg «Spela» i garaget går direkt till nästa bana (bana 2 med turistbussen)
+  if (forut === 'tab-spela' && id === 'tab-spela') setTimeout(() => spela('bana', S.bana), 0);
+});
 startaDag();
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* ingen statistik */ }
 startaAppuppdatering();

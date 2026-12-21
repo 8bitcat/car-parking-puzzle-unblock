@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Arkadaş sunucusundaki her şeyi silmek için tekrar dokun",
   "New code: {0}": "Yeni kod: {0}",
   "No connection": "Bağlantı yok",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Merhaba, ben Gus! Her araba okunun gösterdiği yöne gider. Kırmızı arabaya, sonra diğerlerine dokun!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Sürücüler sen yokken bile otopark ücreti öder. Sonraki trafik için Oyna'ya dokun.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "Tur otobüsü herkesi engelliyor. Önce onu çıkar! Yanlış dokunuş bir kazadır ve üç hakkın var.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Takıldın mı? İpucu'na dokun, çıkabilecek bir araba göstereyim. Bol şans, otopark görevlisi!",
 };

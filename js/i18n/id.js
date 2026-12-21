@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Ketuk lagi untuk menghapus semua di server teman",
   "New code: {0}": "Kode baru: {0}",
   "No connection": "Tidak ada koneksi",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Hai, aku Gus! Setiap mobil melaju sesuai arah panahnya. Ketuk mobil merah, lalu yang lain!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Pengemudi membayar parkir, bahkan saat kamu pergi. Ketuk Main untuk kemacetan berikutnya.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "Bus wisata menghalangi semuanya. Keluarkan dulu! Ketukan salah berarti tabrakan, dan kamu punya tiga.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Buntu? Ketuk Petunjuk, akan kutunjukkan mobil yang bisa keluar. Semoga sukses, petugas parkir!",
 };

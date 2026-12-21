@@ -170,4 +170,8 @@ export default {
   "Tap again to erase everything on the friend server": "Trykk igjen for å slette alt på venneserveren",
   "New code: {0}": "Ny kode: {0}",
   "No connection": "Ingen tilkobling",
+  "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!": "Hei, jeg er Gus! Hver bil kjører dit pilen peker. Trykk på den røde bilen, så de andre!",
+  "Drivers pay parking fees, even while you are away. Tap Play for the next jam.": "Bilistene betaler parkering, også når du er borte. Trykk på Spill for neste kø.",
+  "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.": "Turistbussen sperrer for alle. Kjør den ut først! Et feil trykk er en kollisjon, og du har tre.",
+  "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!": "Står du fast? Trykk på Tips, så viser jeg en bil som kan kjøre. Lykke til, parkeringsvakt!",
 };
