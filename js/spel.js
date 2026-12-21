@@ -10,6 +10,7 @@ import { knappa, ikonKnapp, myntPill, rubrik, bricka, MORK } from './meny.js';
 import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
 import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu } from './spar.js';
+import { vanner } from './vanner.js';
 import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -105,7 +106,12 @@ function bokfor() {
   }
   mynt *= myntFaktor();
   S.mynt += mynt; S.glada++;
+  // veckans utkörda bilar (kompislistan och kompispushen på servern)
+  const v = veckoNr(); if (!S.vbilar || S.vbilar.v !== v) S.vbilar = { v, n: 0 };
+  S.vbilar.n += B.fordon.length;
   spara(true);
+  const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
+  vanner.rapportera({ stjarnor: totStj, tips: S.vbilar.n, streak: svitNu(), rang: S.bana }).catch(() => {});
   return { stj, mynt, boss, nyGata, krock: B.krock };
 }
 

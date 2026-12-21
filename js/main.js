@@ -1,6 +1,6 @@
 // Car Parking Puzzle: Unblock – startar spelet och håller ihop skärmarna: kartan (start), spelet, garaget, butiken
 // och rutorna (dagens gåva, pausen, inställningar, kompisar, Fler spel, köpen, resultatet). Allt ritas på en canvas.
-import { V, g, anpassa, rect, bild, text, textW, stycke, zon, nollaZoner, startaTryck, rullZon, nedtryckt, tona } from './skarm.js';
+import { V, g, anpassa, rect, bild, text, textW, wrap, stycke, zon, nollaZoner, startaTryck, rullZon, nedtryckt, tona } from './skarm.js';
 import { knappa, ikonKnapp, myntPill, rubrik, ruta, prick, bricka, MORK } from './meny.js';
 import { knapp, skylt, biljett, rad, ikon, storStjarna } from './gfx/ui.js';
 import { kartaBild, kartNoder, garageBild, gus } from './gfx/stad.js';
@@ -174,24 +174,27 @@ function butik(nu) {
   const y0 = V.top + 22, w = V.kw - 8, x = V.kx + 4;
   rubrik(T(['SHOP', 'BUTIK']), V.W / 2, y0 + 2, 'rod');
   const lista = KOP_ORDNING.filter((k) => k !== 'start' || erbjudandeAktivt() || S.kop.own.start);
-  const ly = y0 + 26, fy = V.H - V.bot - 38, radH = 50;
-  const totalt = lista.length * radH + 50, max = Math.max(0, totalt - (fy - ly));
+  const ly = y0 + 26, fy = V.H - V.bot - 38;
+  // radens höjd efter beskrivningens längd (långa språk får fler rader), minst 50
+  const hojd = lista.map((k) => Math.max(50, 14 + wrap(T(KOP[k].text), w - 98, 1).length * 9 + 10));
+  const top = hojd.reduce((a, h, i) => (a.push(a[i] + h), a), [0]);
+  const totalt = top[lista.length] + 50, max = Math.max(0, totalt - (fy - ly));
   G.rull = Math.max(0, Math.min(max, G.rull));
   g.save(); g.beginPath(); g.rect(0, ly, V.W, fy - ly); g.clip();
   lista.forEach((k, i) => {
-    const K = KOP[k], y = ly + i * radH - G.rull, own = !K.forbruk && S.kop.own[k];
+    const K = KOP[k], radH = hojd[i], y = ly + top[i] - G.rull, own = !K.forbruk && S.kop.own[k];
     const farg = K.allt ? 'gul' : K.erbjudande ? 'orange' : 'papper';
     bild(rad(w, radH - 4, farg), x, y);
     bild(ikon(K.ikon), x + 5, y + 10);
     text(T(K.namn), x + 24, y + 4, { color: MORK });
     const marke = K.popular ? [T(['POPULAR', 'POPULÄRAST']), '#c23e3a'] : K.allt ? [T(['BEST VALUE', 'BÄST VÄRDE']), '#4c8a36'] : null;
-    if (marke) { const mw = textW(marke[0]) + 6; rect(x + w - 6 - mw, y + 33, mw, 10, '#2a1c1e'); rect(x + w - 5 - mw, y + 34, mw - 2, 8, marke[1]); text(marke[0], x + w - 6 - mw / 2, y + 34, { color: '#fff8ec', align: 'c' }); }
+    if (marke) { const mw = textW(marke[0]) + 6; rect(x + w - 6 - mw, y + radH - 17, mw, 10, '#2a1c1e'); rect(x + w - 5 - mw, y + radH - 16, mw - 2, 8, marke[1]); text(marke[0], x + w - 6 - mw / 2, y + radH - 16, { color: '#fff8ec', align: 'c' }); }
     stycke(T(K.text), x + 24, y + 14, w - 98, { color: '#7c4a2a', lh: 9 });
-    if (K.erbjudande && !own) text(klock((S.erbjud.visad + 72 * 36e5 - Date.now()) / 1000), x + w - 36, y + 34, { color: '#c23e3a', align: 'c' });
+    if (K.erbjudande && !own) text(klock((S.erbjud.visad + 72 * 36e5 - Date.now()) / 1000), x + w - 36, y + radH - 16, { color: '#c23e3a', align: 'c' });
     if (own) { bild(ikon('bock'), x + w - 44, y + 10); text(T(['OWNED', 'UPPLÅST']), x + w - 30, y + 14, { color: '#4c8a36' }); }
     else knappa('kop-' + k, x + w - 66, y + 6, 60, 22, priceText(k), () => kopa(k), { farg: K.allt ? 'rod' : 'gron' });
   });
-  const ry = ly + lista.length * radH - G.rull;
+  const ry = ly + top[lista.length] - G.rull;
   knappa('aterstall', x + 20, ry + 2, w - 40, 22, T(['RESTORE PURCHASES', 'ÅTERSTÄLL KÖP']), async () => { const n = await restore(false); toast(n === 'web' ? T(['Purchases are made in the app', 'Köpen görs i appen']) : n === 'error' ? T(['Could not reach the App Store', 'Kunde inte nå App Store']) : T(['{0} purchases restored', '{0} köp återställda'], n)); }, { farg: 'bla' });
   stycke(T(['One-time purchases, no subscriptions. Purchases follow your Apple account. Every level can be solved without buying anything.', 'Engångsköp, inga prenumerationer. Köpen följer ditt Apple-konto. Alla banor går att klara utan att köpa något.']), x + 4, ry + 28, w - 8, { color: '#d8c8ac', lh: 9, align: 'c' });
   g.restore();
@@ -365,12 +368,20 @@ function rutaVanner() {
   }, { farg: 'bla' });
   let y = R.y + 46;
   if (!lista.length) stycke(T(['No friends yet. Share your code and see who clears the most streets of Pixelport.', 'Inga kompisar än. Dela din kod och se vem som klarar flest gator i Pixelport.']), R.x, y, R.w, { color: '#7c4a2a', lh: 10, align: 'c' });
-  lista.slice(0, 8).forEach((v, i) => {
+  lista.slice(0, 7).forEach((v, i) => {
     bild(rad(R.w, 22), R.x, y + i * 25);
     if (v.inne) rect(R.x + 5, y + i * 25 + 8, 4, 4, '#86c04a');
     text(v.namn || v.kod, R.x + 14, y + i * 25 + 7, { color: MORK });
     text(T(['Level {0}', 'Bana {0}'], v.rang || 1), R.x + R.w - 6, y + i * 25 + 7, { color: '#7c4a2a', align: 'r' });
   });
+  // Ny kod: raderar allt om installationen på kompisservern (två tryck, integritetspolicyn hänvisar hit)
+  const fraga = G.nyKod && Date.now() - G.nyKod < 4000;
+  knappa('van-nykod', R.x + (R.w >> 2), R.y + R.h - 22, R.w >> 1, 20, fraga ? T(['TAP AGAIN', 'TRYCK IGEN']) : T(['NEW CODE', 'NY KOD']), async () => {
+    if (!fraga) { G.nyKod = Date.now(); toast(T(['Tap again to erase everything on the friend server', 'Tryck igen för att radera allt på kompisservern'])); return; }
+    G.nyKod = 0;
+    const r = await vanner.nollstall();
+    toast(r.ok ? T(['New code: {0}', 'Ny kod: {0}'], r.kod || '------') : T(['No connection', 'Inget nät']));
+  }, { farg: fraga ? 'rod' : 'gra' });
 }
 // «Fler spel»: listan från appar.8bitcat.io (flerspel8), den inbyggda med ikonerna i img/more/ när nätet saknas
 const INBYGGDA = {

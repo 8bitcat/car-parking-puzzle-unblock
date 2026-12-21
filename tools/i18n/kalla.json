@@ -572,6 +572,26 @@
   "sv": "Bana {0}"
  },
  {
+  "en": "TAP AGAIN",
+  "sv": "TRYCK IGEN"
+ },
+ {
+  "en": "NEW CODE",
+  "sv": "NY KOD"
+ },
+ {
+  "en": "Tap again to erase everything on the friend server",
+  "sv": "Tryck igen för att radera allt på kompisservern"
+ },
+ {
+  "en": "New code: {0}",
+  "sv": "Ny kod: {0}"
+ },
+ {
+  "en": "No connection",
+  "sv": "Inget nät"
+ },
+ {
   "en": "MORE GAMES FROM 8BITCAT",
   "sv": "FLER SPEL FRÅN 8BITCAT"
  },
