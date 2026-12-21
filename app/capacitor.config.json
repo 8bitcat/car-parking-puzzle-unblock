@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.rollercoasterbuilderidle",
-  "appName": "Roller Coaster Builder",
+  "appId": "io.eightbitcat.carparkingunblock",
+  "appName": "Car Parking Puzzle",
   "webDir": "www",
-  "backgroundColor": "#2f80b0",
+  "backgroundColor": "#887d74",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#2f80b0"
+    "backgroundColor": "#887d74"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#e8604c"
     }
   }
 }

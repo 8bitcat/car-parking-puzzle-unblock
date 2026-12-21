@@ -1,4 +1,4 @@
-// Roller Coaster Builders köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
+// Car Parking Puzzles köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
 // Priser i USD med USA som basland (Apple räknar om övriga länder), samma som js/data.js KOP (BESLUT.md 18 dec).
 // Alla länder utom Kina. Spelets sida: js/data.js (KOP) + js/shop.js. Namn och text: tools/i18n/butik-*.json.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849683093';   // Roller Coaster Builder: Idle
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850263712';   // Car Parking Puzzle: Unblock
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
 const REVIEW = "Open the shop with the red Shop button (far right of the bottom row); the coin and gem counters at the top also open it. Grand Opening Pack (one-time): 150 gems, a golden Ferris wheel and double income for 24 hours; it is also offered once after the first park star, from the third session, for 72 hours. Gem Pouch (consumable): 80 gems. Dragon Coaster (one-time): a dragon coaster plot in every zone. Golden Till (one-time): double ticket income forever. Gem Vault (consumable): 1,200 gems. Park Mogul (one-time bundle): Golden Till, Dragon Coaster, 1,500 gems, all zones open (star goals stay) and golden decorations. Gems only finish building timers faster (1 gem per minute). Everything can also be reached with coins and time. No ads, no random rewards, no loot boxes. Restore purchases is at the bottom of the shop and in the Menu (top left).";
@@ -49,7 +49,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, 2026-12-20; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.rollercoasterbuilderidle.';
+const PFX = 'io.eightbitcat.carparkingunblock.';
 const PRODUKTER = [
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Grand Opening Pack', '150 gems, golden wheel, 2x income 24 h'], sv: ['Invigningspaketet', '150 ädelstenar, guldhjul, 2x inkomst 24 h'] } },
   { sku: PFX + 'ficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Gem Pouch', '80 gems to finish builds'], sv: ['Ädelstensficka', '80 ädelstenar som gör byggen klara'] } },

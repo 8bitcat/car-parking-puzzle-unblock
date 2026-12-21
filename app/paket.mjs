@@ -56,10 +56,10 @@ if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet 
 
 const MAPP = path.join(ROOT, 'app-paket');
 fs.mkdirSync(MAPP, { recursive: true });
-const namn = `coaster-${V}.zip`, buf = zip(files);
+const namn = `parkering-${V}.zip`, buf = zip(files);
 fs.writeFileSync(path.join(MAPP, namn), buf);
 // städa: behåll det här och det senast skrivna före det
-const gamla = fs.readdirSync(MAPP).filter((f) => /^coaster-.*\.zip$/.test(f) && f !== namn)
+const gamla = fs.readdirSync(MAPP).filter((f) => /^parkering-.*\.zip$/.test(f) && f !== namn)
   .map((f) => ({ f, t: fs.statSync(path.join(MAPP, f)).mtimeMs })).sort((a, b) => b.t - a.t);
 for (const { f } of gamla.slice(1)) fs.rmSync(path.join(MAPP, f));
 const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
