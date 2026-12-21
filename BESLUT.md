@@ -15,3 +15,6 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 App Privacy ändrad från «samlar inte in data» till 6 rader, inget kopplat till användaren: User ID + Gameplay Content (kompisarna), Purchase History (ASN), statistiken (Product Interaction, Device ID, Other Diagnostic Data).
 - 2026-12-21 Kategori Spel → Pussel + Avslappnat, 4+, gratis i 174 länder utan Kina, släpps automatiskt efter godkännande. Texter och köp på alla 15 språk.
 - 2026-12-21 Appikonen: parkering ovanifrån med en röd bil som kör ut genom luckan och Gus som vinkar (tools/ikon.html, 64×64 ×16).
+- 2026-12-21 Guiden kortad från 9 till 6 steg (regeln 3–6, påpekat av App Store-läget): «Spela» i garaget går direkt till bana 2 och slutsteget med Nästa är borttaget.
+- 2026-12-21 Namnet behålls: appen står inte i NAMNVAL.md, «Unblock» är ett vanligt verb och inget annat spels hela namn. Nyckelorden «parking jam» och «car out» (andra spels namn) togs bort.
+- 2026-12-21 iPad: större rutor (upp till 52) och bredare menyer när skärmen är bred, så att iPad-bilderna visar riktigt spel i full storlek. Bygge 3 är det som skickas in.
