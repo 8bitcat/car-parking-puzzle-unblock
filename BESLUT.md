@@ -6,3 +6,12 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 Grund: byggkedjan (app/, ios-linux/, ASC-verktygen) och de gemensamma hjälpfilerna (stats8, flerspel8, appupdate, rate, shop, vanner, notify) kopieras från Roller Coaster Builder: Idle, som gick hela vägen till inskick 20 dec. Pusselkärnan, lösaren, banorna, grafiken, menyerna och texterna skrivs nya, så att likhetskollen (4.3) håller sig långt under 30 %.
 - 2026-12-21 Grafikstil: pixel enligt konceptet och Carls kommentar, alltså Drömgården-stilen (kit.js, 2×2-pixlar överallt). Fable ritar allt i kod.
 - 2026-12-21 Ljud i 1.0: spelets egen syntes (tut i olika tonhöjder, motor, krockbonk, mynt, fanfar och en ukulele-slinga per gata). Hela GPU-kön står pausad (17 jobb, 21 dec), samma läge och val som Roller Coaster Builder 20 dec. AI-ljudet (ACE-Step + Stable Audio) läggs i kön när den öppnar och kommer som självuppdatering.
+- 2026-12-21 Verktyget «Blanda» i konceptet blev «Tips» (gratis, visar en bil som kan köra ut nu). Blanda kan ge omöjliga lägen och förklaras dåligt; Tips gör att varje bana går att klara utan köp (grundregel om rättvis betalning).
+- 2026-12-21 Köpen följer konceptets betalplan men med prisstegen G3 (minst ett köp ≥ $19.99): Bogserpaket $0.99, Nya garaget $1.99 (startpaket), Veteranbilar $2.99, Myntkista $4.99, Guldnyckeln $5.99 (populär), Parkeringskungen $19.99 (konceptet sa 119 kr).
+- 2026-12-21 Startpaketet visas en gång, från session 3 och efter bana 6, i 72 timmar.
+- 2026-12-21 Notisfrågan ställs efter bana 2 (när guiden är klar), aldrig vid första start.
+- 2026-12-21 Guiden (9 steg med parkeringsvakten Gus) går vidare först när spelaren trycker på den utpekade bilen eller knappen; bara förklaringssteg har «Nästa». Den kan hoppas över och startas igen i Inställningar.
+- 2026-12-21 Kompisar: egen server parking.8bitcat.io (Cloudflare Worker, kopia av Roller Coaster Builders), spelet rapporterar veckans utkörda bilar. «Ny kod» i Kompisar raderar allt på servern (integritetspolicyn hänvisar dit).
+- 2026-12-21 App Privacy ändrad från «samlar inte in data» till 6 rader, inget kopplat till användaren: User ID + Gameplay Content (kompisarna), Purchase History (ASN), statistiken (Product Interaction, Device ID, Other Diagnostic Data).
+- 2026-12-21 Kategori Spel → Pussel + Avslappnat, 4+, gratis i 174 länder utan Kina, släpps automatiskt efter godkännande. Texter och köp på alla 15 språk.
+- 2026-12-21 Appikonen: parkering ovanifrån med en röd bil som kör ut genom luckan och Gus som vinkar (tools/ikon.html, 64×64 ×16).
