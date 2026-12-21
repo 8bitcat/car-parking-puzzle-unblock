@@ -18,3 +18,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 Guiden kortad från 9 till 6 steg (regeln 3–6, påpekat av App Store-läget): «Spela» i garaget går direkt till bana 2 och slutsteget med Nästa är borttaget.
 - 2026-12-21 Namnet behålls: appen står inte i NAMNVAL.md, «Unblock» är ett vanligt verb och inget annat spels hela namn. Nyckelorden «parking jam» och «car out» (andra spels namn) togs bort.
 - 2026-12-21 iPad: större rutor (upp till 52) och bredare menyer när skärmen är bred, så att iPad-bilderna visar riktigt spel i full storlek. Bygge 3 är det som skickas in.
+- 2026-12-21 Inskickad: 1.0 bygge 3 med 6 köp (inskick 9cc47838), släpps automatiskt efter godkännande.
