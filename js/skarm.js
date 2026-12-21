@@ -28,7 +28,7 @@ export function anpassa() {
   if (app && !t && innerHeight / innerWidth > 2) { t = 50; b = 30; }
   if (/[?&]notch/.test(location.search)) { t = 59; b = 34; }
   V.top = Math.ceil(t / 2) + 2; V.bot = Math.ceil(b / 2) + 2;
-  V.kw = Math.min(V.W, 230); V.kx = (V.W - V.kw) >> 1;
+  V.kw = Math.min(V.W, V.W > 400 ? 340 : 230); V.kx = (V.W - V.kw) >> 1;
 }
 
 // ---------- rita ----------

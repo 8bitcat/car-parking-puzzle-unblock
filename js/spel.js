@@ -31,7 +31,7 @@ export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
 // ---------- layout ----------
 function layout() {
   const B = P.B, r = 10, topp = V.top + 40, botten = V.H - V.bot - 52;
-  const c = Math.max(16, Math.min(36, Math.floor(Math.min((V.W - 2 * r - 8) / B.C, (botten - topp - 2 * r - 8) / B.R))));
+  const c = Math.max(16, Math.min(V.W > 400 ? 52 : 36, Math.floor(Math.min((V.W - 2 * r - 8) / B.C, (botten - topp - 2 * r - 8) / B.R))));
   const w = B.C * c, h = B.R * c;
   return { c, r, L: { x: Math.round((V.W - w) / 2), y: Math.round(topp + (botten - topp - h) / 2), w, h } };
 }
