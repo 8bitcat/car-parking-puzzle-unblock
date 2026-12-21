@@ -1,5 +1,5 @@
 // Car Parking Puzzle i App Store Connect via App Store Connect API – kopierad från combhollow-hive 2026-12-18 och anpassad:
-// stående skärmbilder iPhone 6,9" + 6,5" + iPad 13", kategori Games → Simulation, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// stående skärmbilder iPhone 6,9" + 6,5" + iPad 13", kategori Games → Puzzle, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node app/tools/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (inget känsligt → 4+), namn/undertitel/integritets-URL
 //   node app/tools/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
@@ -138,8 +138,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SIMULATION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
-  console.log('✓ kategori: Games → Simulation, Casual');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_PUZZLE'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
+  console.log('✓ kategori: Games → Puzzle, Casual');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);

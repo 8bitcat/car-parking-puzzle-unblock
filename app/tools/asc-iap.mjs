@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850263712';   // Car Parking Puzzle: Unblock
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the red Shop button (far right of the bottom row); the coin and gem counters at the top also open it. Grand Opening Pack (one-time): 150 gems, a golden Ferris wheel and double income for 24 hours; it is also offered once after the first park star, from the third session, for 72 hours. Gem Pouch (consumable): 80 gems. Dragon Coaster (one-time): a dragon coaster plot in every zone. Golden Till (one-time): double ticket income forever. Gem Vault (consumable): 1,200 gems. Park Mogul (one-time bundle): Golden Till, Dragon Coaster, 1,500 gems, all zones open (star goals stay) and golden decorations. Gems only finish building timers faster (1 gem per minute). Everything can also be reached with coins and time. No ads, no random rewards, no loot boxes. Restore purchases is at the bottom of the shop and in the Menu (top left).";
+const REVIEW = "Open the shop with the Shop button (far right of the bottom row) or tap the coin counter at the top. All purchases have fixed contents, nothing is random. Tow Pack (consumable): 5 tow trucks that lift any car off the board. New Garage (one-time starter offer): 3 tows, 3 undos, 1,000 coins and a yellow taxi skin; it is offered once, from the third session after level 6, for 72 hours, and is otherwise listed in the shop while the offer runs. Vintage Cars (one-time): every car gets a vintage look and its own horn. Coin Chest (consumable): 6,000 coins for garage upgrades. Golden Key (one-time): unlimited undo and double coins forever. Parking King (one-time bundle): Vintage Cars, Golden Key, 20 tows and 10,000 coins. Every level can be solved without buying anything (Hint is free). No ads, no loot boxes, no subscriptions. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -50,22 +50,18 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 
 // ---------- köpen (1.0, 2026-12-20; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.carparkingunblock.';
-const PRODUKTER = [
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Grand Opening Pack', '150 gems, golden wheel, 2x income 24 h'], sv: ['Invigningspaketet', '150 ädelstenar, guldhjul, 2x inkomst 24 h'] } },
-  { sku: PFX + 'ficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Gem Pouch', '80 gems to finish builds'], sv: ['Ädelstensficka', '80 ädelstenar som gör byggen klara'] } },
-  { sku: PFX + 'drake', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Dragon Coaster', 'A dragon coaster in every zone'], sv: ['Drakbergbanan', 'En drakbergbana i varje zon'] } },
-  { sku: PFX + 'guldkassa', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Golden Till', 'Double ticket income forever'], sv: ['Guldkassan', 'Dubbel biljettinkomst för alltid'] } },
-  { sku: PFX + 'valv', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Gem Vault', '1,200 gems'], sv: ['Ädelstensvalvet', '1 200 ädelstenar'] } },
-  { sku: PFX + 'mogul', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['Park Mogul', 'Golden Till, Dragon, 1,500 gems, all zones'], sv: ['Parkmogulen', 'Guldkassan, Draken, 1 500 stenar, alla zoner'] } },
-];
-// 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
+// spelets egna köp (js/data.js KOP); namnen på andra språk ur spelets översättningar, beskrivningarna ur tools/i18n/iap.json
+const { KOP } = await import('../../js/data.js');
+const DESK = JSON.parse(fs.readFileSync(new URL('../../tools/i18n/iap.json', import.meta.url), 'utf8'));
+const PRODUKTER = ['bogser', 'start', 'veteran', 'kista', 'nyckel', 'kung'].map((k) => ({
+  sku: PFX + k, typ: KOP[k].forbruk ? 'CONSUMABLE' : 'NON_CONSUMABLE', usd: +KOP[k].usd.slice(1),
+  loc: { 'en-US': [KOP[k].namn[0], DESK['en-US'][k]], sv: [KOP[k].namn[1], DESK.sv[k]] },
+}));
 {
   const LOKAL = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
   for (const [id, loc] of Object.entries(LOKAL)) {
-    const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
-    if (!fs.existsSync(f)) continue;
-    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap || {};
-    for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (B[k]) P.loc[loc] = B[k]; }
+    const M = (await import(`../../js/i18n/${id}.js`)).default;
+    for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); P.loc[loc] = [M[KOP[k].namn[0]] || KOP[k].namn[0], DESK[id][k]]; }
   }
 }
 for (const P of PRODUKTER) {
