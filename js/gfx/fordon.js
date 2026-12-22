@@ -50,7 +50,7 @@ function kanon(typ, W, L, f, vet) {
     for (const i of M) s(i % W, (i / W) | 0, c);
   };
   const hjul = (v, h = stor ? 6 : 3) => { for (let k = 0; k < h; k++) { par(0, v + k, DACK, k % 2 ? 3 : 1.6, 1); par(1, v + k, DACK, 3, 1); } };
-  const vv = (t) => Math.round(t * L), pilH = Math.max(2, Math.min(5, Math.floor((W - (stor ? 11 : 6)) / 2)));
+  const vv = (t) => Math.round(t * L), pilH = Math.max(2, Math.min(W > 40 ? 9 : W > 30 ? 7 : 5, Math.floor((W - (stor ? 11 : 6)) / 2)));
 
   if (typ === 'buss' || typ === 'turist' || typ === 'jul' || typ === 'brand') {
     const K = typ === 'turist' ? FARG.orange : typ === 'jul' || typ === 'brand' ? FARG.rod : R, a = stor ? 4 : 2;
@@ -158,13 +158,13 @@ function kanon(typ, W, L, f, vet) {
     const mv = (tak + bak) >> 1;
     if (taxi) {
       for (let v = vr + 3; v < L - 6; v++) { par(1, v, ((v >> 1) & 1) ? MORK : LYSE2, 2, 1.6); if (stor) par(2, v, ((v >> 1) & 1) ? LYSE2 : MORK, 2, 2.4); }
-      if (stor) { fyll(m1 - 3, tak + 1, 8 - (W & 1), 3, 0xfffcf2); for (let k = 0; k < 7; k += 2) s(m1 - 3 + k, tak + 2, MORK); }
-      pil(mv + (stor ? 2 : 0), stor ? pilH - 1 : pilH, false, MORK, [K[0]]);
+      if (W >= 20) { fyll(m1 - 3, tak + 1, 8 - (W & 1), 3, 0xfffcf2); for (let k = 0; k < 7; k += 2) s(m1 - 3 + k, tak + 2, MORK); }
+      pil(mv + (W >= 20 ? 2 : 0), W >= 20 ? pilH - 1 : pilH, false, MORK, [K[0]]);
     } else if (glass) {
       for (let v = 5; v < L - 4; v++) par(1, v, (v >> 1) & 1 ? FARG.rosa : FARG.vit, 2, 1.8);
       if (stor) for (let k = 0; k < 6; k++) s(ti + 1 + ((k * 7) % (W - 2 * ti - 2)), k < 3 ? tak + 1 : bak - 2, [0xfff0a0, 0x82d0ff, 0xfffcf2][k % 3]);   // strössel
       pil(mv, Math.max(2, pilH - 1), true, 0xfffcf2, [FARG.rosa[4]]);
-    } else pil(mv, pilH, false, 0xfffcf2, [vet ? K[3] : K[4]]);
+    } else pil(mv, pilH, false, 0xfffcf2, [K[4]]);
   }
   return { ramp, ton, z };
 }

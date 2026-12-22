@@ -376,7 +376,7 @@ export function scen(tema, W, H, L, c, r, seed = 1, yta = [0, H]) {
       while (x < slutX - 12) { let Q = passar[i % passar.length]; if (x + Q.w > slutX) Q = passar.find((q) => x + q.w <= slutX); if (!Q) break; const luft = max(0, hojd - Q.h); pa.push([Q, x, y0 + (bas ? luft - floor(rnd() * min(5, luft + 1)) : floor(rnd() * min(7, luft + 1)))]); x += Q.w + 2 + floor(rnd() * 9); i++; }
     };
     // ont om plats: de höga husen står bakom panelens kant, så att man ser gatans fasader och dörrar
-    const bakom = { strand: ['kiosk', 'badtorn'], hamn: ['lador', 'kiosk', 'kran'], gamla: ['hus0', 'hus1', 'hus2'], flyg: ['hangar', 'tunnor', 'torn'], berg: ['stuga', 'tall', 'sten'] }[tema];
+    const bakom = { strand: ['kiosk', 'badtorn'], hamn: ['lador', 'kiosk', 'pollare'], gamla: ['hus0', 'hus1', 'hus2'], flyg: ['hangar', 'tunnor', 'torn'], berg: ['stuga', 'tall', 'sten'] }[tema];
     if (uppe < 30 && uppe >= 13) { let x = 3 + floor(rnd() * 8), i = floor(rnd() * 3); for (;;) { const Q = hamta(bakom[i++ % 3]); if (x + Q.w > W) break; pa.push([Q, x, ry - 3 - Q.h]); x += Q.w + 4 + floor(rnd() * 12); } }
     else satt(ovan, yta[0] + 1, uppe - 1, W - 62, true);
     if (nere > 12) satt(under, nere0 + (tema === 'hamn' ? 9 : 0), nere - (tema === 'hamn' ? 9 : 0), W, false);
@@ -455,7 +455,7 @@ export function garageBild(W, H, upp, gata) {
     const O = Pix(W, H);
     if (n('tak')) { const kx = n('tak') > 1 ? kol : 4, tw = kx * bw; O.rect(lx + 3, ly + 17, tw - 2, 3, 0x1e1a14, 0.3); for (let k = 0; k < kx; k++) { const x = lx + k * bw + 1; O.rect(x, ly - 3, bw, 19, STEN[0]); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const pw = (bw - 4) >> 1; for (let b = 0; b < 7; b++) for (let a = 0; a < pw; a++) O.px(x + 1 + i * (pw + 1) + a, ly - 2 + j * 8 + b, a + b === 5 || a + b === 6 ? 0x8cc4f0 : b === 3 ? BLA[4] : BLA[3]); } O.rect(x, ly + 15, bw, 1, STEN[3]); } }
     const oc = O.canvas(), og = oc.getContext('2d'); for (const [Q, x, y] of over.sort((a, b) => a[2] + a[0].h - b[2] - b[0].h)) og.drawImage(Q, x, y);
-    ut.over = oc; ut.bilar = bilar; return ut;
+    ut.over = oc; ut.gusX = lx + 6 * bw - 2; ut.bilar = bilar; return ut;
   });
 }
 const lykta = () => PROP.gatulykta();

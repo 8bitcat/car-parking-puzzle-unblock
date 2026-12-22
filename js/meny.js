@@ -62,7 +62,7 @@ export function ruta(titel, w, h, farg = 'orange', stang) {
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + (V.H - V.top - V.bot - h) / 2);
   zon('ruta-bakom', 0, 0, V.W, V.H, () => {});
   bild(biljett(w, h, farg), x - 1, y - 1);
-  text(titel, x + w / 2, y + 5, { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.5)' });
+  text(titel, x + w / 2, y + 5, farg === 'gul' ? { color: MORK, align: 'c' } : { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.5)' });
   if (stang) { const id = 'stang'; bild(markor('stang', nedtryckt(id) ? 1 : 0), x + w - 15, y + 1); zon(id, x + w - 26, y - 6, 30, 24, () => { ljud.stang(); stang(); }); }
   return { x: x + 6, y: y + 19, w: w - 12, h: h - 23 };
 }

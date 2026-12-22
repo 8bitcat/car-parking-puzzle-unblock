@@ -191,8 +191,9 @@ function hud(nu, L, c) {
   bild(panel(V.W, y + 41, 'ner'), 0, 0); bild(panel(V.W, V.bot + 65, 'upp'), 0, V.H - V.bot - 65);
   ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'orange' });
   const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
-  rubrik(rub, V.W / 2, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
-  myntPill(V.W - 4 - (textW(tal(S.mynt)) + 22), y + 4, S.mynt);
+  const pw = textW(tal(S.mynt)) + 24, rw = Math.max(60, textW(rub) + 20), rcx = Math.max(31 + rw / 2, Math.min(V.W / 2, V.W - pw - 9 - rw / 2));   // aldrig bakom mynten
+  rubrik(rub, rcx, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
+  myntPill(V.W - 4 - pw, y + 4, S.mynt);
   // krockarna och bilarna kvar
   const y2 = y + 24;
   for (let i = 0; i < KROCKAR; i++) bild(ikon(i < KROCKAR - B.krock ? 'krock' : 'krockTom'), 6 + i * 13, y2);

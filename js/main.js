@@ -123,7 +123,7 @@ function garage(nu) {
   const t = (nu / 4000) % 1, bx = gx + gw - Math.round(t * (gw + 40));
   g.save(); g.beginPath(); g.rect(gx, y0, gw, gh); g.clip(); bild(fordonBild({ typ: 'bil', farg: 'bla', len: 2, dir: 3 }, 16, vetNu), bx, y0 + gh - 18); g.restore();
   bild(gb.over, gx, y0);
-  bild(gus(Math.floor(nu / 400) % 2), gx + 130, y0 + gh - 60);
+  bild(gus(Math.floor(nu / 400) % 2), gx + gb.gusX, y0 + gh - 60);
   rubrik(T(['MY GARAGE', 'MITT GARAGE']), V.W / 2, y0 + 2);
   // kassan
   const ky = y0 + gh + 4, k = kassa();
@@ -249,7 +249,7 @@ function rutaPaus() {
 }
 function rutaInstallningar() {
   const R = ruta(T(['SETTINGS', 'INSTÄLLNINGAR']), 210, 286, 'bla', () => (G.data === 'paus' ? oppna('paus') : stang()));
-  const rd = (id, y, ik, namn, varde, fn, farg = 'gron') => { bild(ikon(ik), R.x, y + 4); text(namn, R.x + 18, y + 8, { color: MORK }); knappa(id, R.x + R.w - 60, y + 2, 60, 20, varde, fn, { farg }); };
+  const rd = (id, y, ik, namn, varde, fn, farg = 'gron') => { bild(ikon(ik), R.x, y + 4); text(namn, R.x + 18, y + 8, { color: MORK }); const bw = Math.max(textW(varde) + 10, Math.min(60, R.w - 24 - textW(namn))); knappa(id, R.x + R.w - bw, y + 2, bw, 20, varde, fn, { farg }); };
   let y = R.y + 2;
   rd('inst-musik', y, 'musik', T(['Music', 'Musik']), S.ljud.musik ? T(['ON', 'PÅ']) : T(['OFF', 'AV']), () => satLjud('musik', !S.ljud.musik), S.ljud.musik ? 'gron' : 'gra'); y += 25;
   rd('inst-ljud', y, 'ljud', T(['Sounds', 'Ljud']), S.ljud.eff ? T(['ON', 'PÅ']) : T(['OFF', 'AV']), () => satLjud('eff', !S.ljud.eff), S.ljud.eff ? 'gron' : 'gra'); y += 25;
@@ -338,6 +338,8 @@ function rutaKop() {
   bild(ikon(K.ikon), R.x + R.w / 2 - 7, R.y + 2);
   stycke(T(K.text), R.x, R.y + 22, R.w, { color: MORK, lh: 10, align: 'c' });
   if (k === 'nyckel') stycke(T(['Your coins from every jam are doubled, and Undo never runs out.', 'Mynten från varje stockning dubblas, och Ångra tar aldrig slut.']), R.x, R.y + 46, R.w, { color: '#7c4a2a', lh: 10, align: 'c' });
+  // bilarna som ingår visas i rutan
+  if (k === 'veteran' || k === 'kung') ['rod', 'bla', 'gron'].forEach((farg, i) => bild(fordonBild({ typ: 'bil', farg, len: 2, dir: 1 }, 24, true), Math.round(R.x + R.w / 2) - 77 + i * 52, R.y + 56));
   const own = !K.forbruk && S.kop.own[k];
   knappa('kop-ruta', R.x + 10, R.y + R.h - 34, R.w - 20, 28, own ? T(['OWNED', 'UPPLÅST']) : priceText(k), async () => { if (own) { tillbaka(); return; } await kopa(k); if (!K.forbruk && S.kop.own[k]) tillbaka(); else if (K.forbruk && G.modal === 'kop') tillbaka(); }, { farg: own ? 'gra' : 'gron' });
 }
@@ -347,6 +349,7 @@ function rutaErbjudande() {
   stycke(T(KOP.start.text), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   stycke(T(['Only once, for 72 hours. Worth more than three times the price.', 'Bara en gång, i 72 timmar. Värt mer än tre gånger priset.']), R.x, R.y + 52, R.w, { color: '#c8642a', lh: 10, align: 'c' });
   text(klock((S.erbjud.visad + 72 * 36e5 - Date.now()) / 1000), R.x + R.w / 2, R.y + 84, { color: '#c23e3a', align: 'c' });
+  bild(fordonBild({ typ: 'taxi', farg: 'gul', len: 2, dir: 1 }, 27), Math.round(R.x + R.w / 2) - 27, R.y + 97);
   knappa('erbj-kop', R.x + 10, R.y + R.h - 34, R.w - 20, 28, priceText('start'), async () => { await kopa('start'); if (S.kop.own.start) stang(); }, { farg: 'gron' });
 }
 function rutaNotis() {
