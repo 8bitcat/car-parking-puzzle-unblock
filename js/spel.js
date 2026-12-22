@@ -4,9 +4,9 @@ import { V, g, rect, bild, text, textW, zon, nedtryckt } from './skarm.js';
 import { tryck, utur, kvar, klar, tips, rutor, DX, DY } from './pussel.js';
 import { bana, dagensBana, veckoBana, gataFor, arBoss, GATOR, PER_GATA, veckansFordon } from './banor.js';
 import { fordonBild } from './gfx/fordon.js';
-import { scen, hinderBild, bomBild, tagBild, gus } from './gfx/stad.js';
-import { ikon } from './gfx/ui.js';
-import { knappa, ikonKnapp, myntPill, rubrik, bricka, MORK } from './meny.js';
+import { scen, hinderBild, bomBild, tagBild, ralsBild, gus } from './gfx/stad.js';
+import { ikon, panel } from './gfx/ui.js';
+import { knappa, ikonKnapp, myntPill, matare, rubrik, bricka, MORK } from './meny.js';
 import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
 import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu } from './spar.js';
@@ -30,10 +30,10 @@ export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
 
 // ---------- layout ----------
 function layout() {
-  const B = P.B, r = 10, topp = V.top + 40, botten = V.H - V.bot - 52;
+  const B = P.B, r = 10, topp = V.top + 43, botten = V.H - V.bot - 66;
   const c = Math.max(16, Math.min(V.W > 400 ? 52 : 36, Math.floor(Math.min((V.W - 2 * r - 8) / B.C, (botten - topp - 2 * r - 8) / B.R))));
-  const w = B.C * c, h = B.R * c;
-  return { c, r, L: { x: Math.round((V.W - w) / 2), y: Math.round(topp + (botten - topp - h) / 2), w, h } };
+  const w = B.C * c, h = B.R * c, ledig = Math.max(0, botten - topp - h - 2 * r - 4);
+  return { c, r, L: { x: Math.round((V.W - w) / 2), y: topp + r + 2 + Math.round(ledig * (ledig < 70 ? 0.75 : 0.5)), w, h } };
 }
 const mitt = (f, L, c) => { const ax = f.dir === 1 || f.dir === 3; return [L.x + f.x * c + (ax ? f.len * c : c) / 2, L.y + f.y * c + (ax ? c : f.len * c) / 2]; };
 const vet = () => harVeteran() && S.skin === 'veteran';
@@ -118,11 +118,12 @@ function bokfor() {
 // ---------- rita ----------
 export function rita(nu) {
   const B = P.B, { c, r, L } = layout();
-  bild(scen(P.tema, V.W, V.H, L, c, r, P.typ === 'bana' ? P.nr : 7), 0, 0);
+  bild(scen(P.tema, V.W, V.H, L, c, r, P.typ === 'bana' ? P.nr : 7, [V.top + 41, V.H - V.bot - 65]), 0, 0);
   // hinder och bommar
   for (const h of B.hinder) bild(hinderBild(h.typ, c), L.x + h.x * c, L.y + h.y * c);
   for (const b of B.bommar) bild(bomBild(b.farg, c, b.oppen), L.x + b.x * c, L.y + b.y * c);
   if (B.tag) {
+    bild(ralsBild(L.w, c), L.x, L.y + B.tag.y * c);
     const a = P.anim.get('tag');
     if (!B.tag.borta || (a && nu - a.t0 < 1500)) {
       if (B.tag.borta && !a) P.anim.set('tag', { t0: nu });
@@ -173,7 +174,8 @@ export function rita(nu) {
     }
   }
   // Gus vid utfarten, glad när banan är klar
-  bild(gus(Math.floor(nu / 400) % 2, klar(B)), L.x + L.w - 30, Math.max(V.top + 22, L.y - r - 22));
+  const gy = L.y - r - 33, gn = L.y + L.h + r + 4;
+  if (gy >= V.top + 39) bild(gus(Math.floor(nu / 400) % 2, klar(B)), V.W - 56, gy); else if (V.H - V.bot - 65 - gn > 29) bild(gus(Math.floor(nu / 400) % 2, klar(B)), V.W - 34, gn);
   // effekterna: bonk-stjärnor och flytande mynt
   P.eff = P.eff.filter((e) => nu - e.t0 < 700);
   for (const e of P.eff) {
@@ -186,7 +188,7 @@ export function rita(nu) {
 
 function hud(nu, L, c) {
   const B = P.B, y = V.top;
-  rect(0, 0, V.W, y + 36, '#2a1c1e'); rect(0, y + 36, V.W, 1, '#5e544e');
+  bild(panel(V.W, y + 41, 'ner'), 0, 0); bild(panel(V.W, V.bot + 65, 'upp'), 0, V.H - V.bot - 65);
   ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'orange' });
   const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
   rubrik(rub, V.W / 2, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
@@ -200,7 +202,7 @@ function hud(nu, L, c) {
   const by = V.H - V.bot - 44;
   if (P.typ === 'bana' && P.lage !== 'bogsera') {
     const gi = gataFor(P.nr), i = (P.nr - 1) % PER_GATA, nastaG = GATOR[gi + 1];
-    if (nastaG) text(T(['{0}/20 to {1}', '{0}/20 till {1}'], i, T(nastaG.namn)), V.W / 2, by - 13, { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
+    if (nastaG) matare(Math.round(V.W / 2) - 62, by - 15, 124, 11, i / PER_GATA, T(['{0}/20 to {1}', '{0}/20 till {1}'], i, T(nastaG.namn)));
   }
   const bw = Math.min(70, Math.floor((V.W - 24) / 3)), bx = Math.round((V.W - (bw * 3 + 8)) / 2);
   const bogText = P.lage === 'bogsera' ? T(['PICK A CAR', 'VÄLJ BIL']) : T(['TOW', 'BOGSERA']);
@@ -218,6 +220,6 @@ function hud(nu, L, c) {
     const f = tips(B); if (!f) return;
     P.tipsId = f.id; P.tipsT = performance.now() + 3500; ljud.oppna(); H?.guideHandelse('tips');
   }, { farg: 'gul', ikon: 'tips' });
-  if (P.lage === 'bogsera') text(T(['Tap the car the tow truck should lift away', 'Tryck på bilen som bärgaren ska lyfta bort']), V.W / 2, by - 14, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+  if (P.lage === 'bogsera') text(T(['Tap the car the tow truck should lift away', 'Tryck på bilen som bärgaren ska lyfta bort']), V.W / 2, by - 13, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
 }
 export { layout };

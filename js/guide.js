@@ -2,7 +2,7 @@
 // spelaren trycker på just den. Resten av skärmen är nedtonad och tar inte emot tryck, och det utpekade lyser.
 // Steg som bara förklarar har «Nästa». «Hoppa över» finns alltid, och guiden kan startas om i inställningarna.
 import { V, g, rect, bild, text, stycke, zon, satSparr, wrap } from './skarm.js';
-import { biljett } from './gfx/ui.js';
+import { biljett, markor } from './gfx/ui.js';
 import { gus } from './gfx/stad.js';
 import { T } from './sprak.js';
 import { S, spara } from './spar.js';
@@ -56,28 +56,24 @@ export function rita(scen, nu) {
     const puls = Math.floor(nu / 300) % 2, f = puls ? '#f6d050' : '#fff8ec';
     rect(x0, y0, x1 - x0, 2, f); rect(x0, y1 - 2, x1 - x0, 2, f); rect(x0, y0, 2, y1 - y0, f); rect(x1 - 2, y0, 2, y1 - y0, f);
     // handen pekar ner mot målet (eller upp om målet ligger högt)
-    const hx = m.x + (m.w >> 1), upp = m.y < 90, hy = upp ? y1 + 3 + puls * 2 : y0 - 14 - puls * 2;
+    const hx = m.x + (m.w >> 1), upp = m.y < 90, hy = upp ? y1 + 2 + puls * 2 : y0 - 17 - puls * 2;
     hand(hx, hy, upp);
   } else { rect(0, 0, V.W, V.H, '#2a1c1e'); g.globalAlpha = 1; }
   // texten: under målet om målet är högt upp, annars ovanför
-  const bw = Math.min(V.W - 12, 210), rader = wrap(T(s.text), bw - 40), bh = Math.max(36, rader.length * 11 + 16) + (s.mal ? 0 : 20);
+  const bw = Math.min(V.W - 12, 210), rader = wrap(T(s.text), bw - 40), bh = Math.max(48, rader.length * 11 + 22) + (s.mal ? 0 : 20);
   let by = m ? (m.y > V.H / 2 ? Math.max(V.top + 4, m.y - bh - 26) : Math.min(V.H - V.bot - bh - 20, m.y + m.h + 26)) : Math.round(V.H / 2 - bh / 2);
   const bx = Math.round((V.W - bw) / 2);
   bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
-  bild(gus(Math.floor(nu / 400) % 2, true), bx + 6, by + 12);
-  stycke(T(s.text), bx + 30, by + 13, bw - 38, { color: '#5a3a1c' });
+  bild(gus(Math.floor(nu / 400) % 2, true), bx + 3, by + 15);
+  stycke(T(s.text), bx + 32, by + 18, bw - 38, { color: '#5a3a1c' });
   if (!s.mal) {
     const nw = 54, nx = bx + bw - nw - 6, ny = by + bh - 22;
     rect(nx, ny, nw, 16, '#4c8a36'); rect(nx, ny, nw, 1, '#a8d65a'); rect(nx, ny + 15, nw, 1, '#2f6228');
     text(T(['NEXT', 'NÄSTA']), nx + nw / 2, ny + 5, { color: '#fff8ec', align: 'c' });
     zon('guide-nasta', 0, 0, V.W, V.H, () => { ljud.klick(); nasta(); });
   }
-  const hw = 66, hx = bx + bw - hw, hy = by - 13;
-  text(T(['SKIP GUIDE', 'HOPPA ÖVER']), hx + hw / 2, hy + 2, { color: '#d8c8ac', align: 'c' });
-  zon('guide-hoppa', hx, hy - 4, hw, 16, () => { ljud.klick(); hoppa(); });
+  const hw = 76, hx = bx + bw - hw, hy = by - 15;
+  text(T(['SKIP GUIDE', 'HOPPA ÖVER']), hx + hw / 2, hy + 2, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+  zon('guide-hoppa', hx, hy - 7, hw, 24, () => { ljud.klick(); hoppa(); });
 }
-function hand(x, y, upp) {
-  const c1 = '#fff8ec', c2 = '#d8c8ac', k = '#2a1c1e';
-  if (!upp) { rect(x - 2, y, 4, 7, k); rect(x - 1, y, 2, 7, c1); rect(x - 4, y + 6, 9, 6, k); rect(x - 3, y + 7, 7, 4, c1); rect(x - 3, y + 10, 7, 1, c2); }
-  else { rect(x - 2, y + 5, 4, 7, k); rect(x - 1, y + 5, 2, 7, c1); rect(x - 4, y, 9, 6, k); rect(x - 3, y + 1, 7, 4, c1); rect(x - 3, y + 1, 7, 1, c2); }
-}
+function hand(x, y, upp) { bild(markor(upp ? 'handupp' : 'handner'), x - 4, y); }
