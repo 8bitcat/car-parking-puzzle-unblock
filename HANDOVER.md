@@ -3,6 +3,22 @@
 Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https://8bitcat.github.io/car-parking-puzzle-unblock/
 · server https://parking.8bitcat.io (Cloudflare Worker `parking`) · statistik `STATS_APP = 'parking'` · repo 8bitcat/car-parking-puzzle-unblock.
 
+## Omritningen (22 dec 2026, Opus 5.6)
+- All grafik är omritad på grenen `omritning` (spelversion 1.0.1). **`master` är orörd** och är det som granskas (bygge 3).
+- Före och efter: https://kingensdator.taildec823.ts.net/rapport/car-parking-puzzle-unblock-omritning/
+- TestFlight: 1.0 bygge 4 har omritningen. Läget för bygget står sist i det här avsnittet.
+- **När Apple har godkänt 1.0:**
+  1. `git checkout master && git merge omritning`, `node app/paket.mjs`, skriv `version` 1.0.1, `zip` och `sha256` i version.json,
+     committa och `bash tools/push.sh`. Då går omritningen ut som självuppdatering.
+  2. Skicka in appversion 1.0.1 direkt: appikonen och App Store-bilderna i butiken visar den gamla grafiken.
+     Ikonen är redan utbytt (`assets/ui/appicon.png`). Bilderna: `node tools/storebilder.mjs alla iphone69` och `… alla ipad`
+     (en är tagen och granskad), sedan `asc-app.mjs bilder`. Bygg ett nytt bygge och skicka in med AFTER_APPROVAL.
+- Verktyg: `node tools/omritning.mjs efter [filter]` (42 skärmar på 20 s), `node tools/ark.mjs ut.png "<js>"` (delar i ×4),
+  `python tools/omritning-sida.py "<statusrad>"` (tornsidan).
+- Prov: `prov.mjs` sv, en, de och fi «Inga fel». Likhetskollen: högst 22 % (Seat Sort), gränsen är 30 %.
+
+BYGGSTATUS
+
 ## Läget nu
 - **1.0 bygge 3 är inskickad till App Review** 2026-12-21 17:15 (svensk tid). Inskicks-id `9cc47838-4d05-4cfe-b506-30aceee07afc`,
   WAITING_FOR_REVIEW, släpps automatiskt efter godkännande (AFTER_APPROVAL). Alla 6 köp ligger i samma inskick

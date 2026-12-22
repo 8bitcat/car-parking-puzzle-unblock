@@ -19,3 +19,8 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 Namnet behålls: appen står inte i NAMNVAL.md, «Unblock» är ett vanligt verb och inget annat spels hela namn. Nyckelorden «parking jam» och «car out» (andra spels namn) togs bort.
 - 2026-12-21 iPad: större rutor (upp till 52) och bredare menyer när skärmen är bred, så att iPad-bilderna visar riktigt spel i full storlek. Bygge 3 är det som skickas in.
 - 2026-12-21 Inskickad: 1.0 bygge 3 med 6 köp (inskick 9cc47838), släpps automatiskt efter godkännande.
+- 2026-12-22 Omritning med Opus 5.6 (OMRITNING.md): all grafik omritad i Drömgården-stilen, banor och regler oförändrade. Ligger på grenen `omritning` som spelversion 1.0.1, eftersom 1.0 väntar på granskning; inskicket rörs inte.
+- 2026-12-22 Menyernas svarta bakgrund blev mörka brädor, och spelets knappar fick en egen panel så att text och knappar inte ligger ovanpå hus och träd.
+- 2026-12-22 Gus fick keps, bilarna finns i tre modeller (sedan, halvkombi, takräcke) och tåget går på räls som ligger kvar när det har kört.
+- 2026-12-22 Rättat på köpet: «DAGENS STOCKNING» låg bakom mynten, kassans text gick in under Hämta, och alla knappar är minst 44 punkter höga att träffa.
+- 2026-12-22 Ny appikon med större bilar och Gus. Den och nya App Store-bilder går ut i appversion 1.0.1 direkt efter att 1.0 är godkänd.
