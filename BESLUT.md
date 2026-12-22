@@ -24,3 +24,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-22 Gus fick keps, bilarna finns i tre modeller (sedan, halvkombi, takräcke) och tåget går på räls som ligger kvar när det har kört.
 - 2026-12-22 Rättat på köpet: «DAGENS STOCKNING» låg bakom mynten, kassans text gick in under Hämta, och alla knappar är minst 44 punkter höga att träffa.
 - 2026-12-22 Ny appikon med större bilar och Gus. Den och nya App Store-bilder går ut i appversion 1.0.1 direkt efter att 1.0 är godkänd.
+- 2026-12-22 TestFlight 1.0 (4) med omritningen är ute till Carl. Självuppdateringen 1.0.1 väntar på att 1.0 godkänns.

@@ -17,7 +17,7 @@ Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https:
   `python tools/omritning-sida.py "<statusrad>"` (tornsidan).
 - Prov: `prov.mjs` sv, en, de och fi «Inga fel». Likhetskollen: högst 22 % (Seat Sort), gränsen är 30 %.
 
-BYGGSTATUS
+**Bygget 22 dec:** 1.0 (bygge 4) är VALID och IN_BETA_TESTING, Carl står som INSTALLED. Inskicket 9cc47838 (1.0 + 6 köp) är orört och står WAITING_FOR_REVIEW. Efter godkännandet: merga `omritning` till master, kör `node app/paket.mjs`, höj version.json till 1.0.1 och pusha (självuppdatering).
 
 ## Läget nu
 - **1.0 bygge 3 är inskickad till App Review** 2026-12-21 17:15 (svensk tid). Inskicks-id `9cc47838-4d05-4cfe-b506-30aceee07afc`,
