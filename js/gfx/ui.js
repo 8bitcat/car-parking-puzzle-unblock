@@ -1,132 +1,163 @@
-// Menyernas grafik i Pixelports eget formspråk: rubriker är blå vägskyltar med gräddvit kant, rutor är
-// parkeringsbiljetter (gräddvitt papper med perforerad kant och en färgad rand), knappar är skyltplattor med en
-// läpp som försvinner när man trycker, och ikonerna är 12×12 bildpunkter med sel-out.
+// Menyernas grafik i Pixelports formspråk, omritad 2026-12-22 (Opus 5.6): rubriker är vägskyltar med skruvar, rutor är
+// parkeringsbiljetter, knappar är välvda skyltplattor med en läpp som försvinner när man trycker, panelerna är
+// brädor av mörkt trä, och ikonerna är 12×12 bildpunkter ritade punkt för punkt med sel-out.
 const A = () => window.ARK;
 const CACHE = new Map();
 const minns = (k, f) => { if (!CACHE.has(k)) CACHE.set(k, f()); return CACHE.get(k); };
+// [glans, ljus, bas, skugga, läpp]
 const RAMP = {
-  bla: [0x8cc0f0, 0x4a84cc, 0x3466aa, 0x234a80],
-  gron: [0xa8d65a, 0x67a63e, 0x4c8a36, 0x2f6228],
-  rod: [0xff9a84, 0xe8604c, 0xc23e3a, 0x8c2636],
-  gul: [0xfff0a0, 0xf6d050, 0xd8a030, 0xa87020],
-  orange: [0xffc890, 0xf08a3c, 0xc8642a, 0x8c4020],
-  gra: [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58],
-  papper: [0xfff4dc, 0xf2e0b8, 0xe0c890, 0xc8a468],
-  lila: [0xe0b8f0, 0xa874d0, 0x7a4ca8, 0x52307c],
+  bla: [0xc4e0ff, 0x74aeec, 0x4a84cc, 0x3868ac, 0x26467c],
+  gron: [0xdcf49a, 0x92cc50, 0x62a63c, 0x488434, 0x2e5e2a],
+  rod: [0xffc4ac, 0xf88468, 0xe05448, 0xb83a3e, 0x7c2432],
+  gul: [0xfffcd0, 0xfde888, 0xf6cc4c, 0xdca034, 0xa06a22],
+  orange: [0xffdcac, 0xfcae62, 0xee8436, 0xc4622a, 0x883e22],
+  gra: [0xeee6d8, 0xd0c6b6, 0xb0a696, 0x8e8478, 0x5e5650],
+  papper: [0xfffcf0, 0xfff4dc, 0xf6e6c4, 0xe0c898, 0xb48e5c],
+  lila: [0xf0d4fc, 0xc496e4, 0x9c66c8, 0x764aa4, 0x4c2e74],
 };
 export const TEXTFARG = { bla: '#fff8ec', gron: '#fff8ec', rod: '#fff8ec', gul: '#5a3a1c', orange: '#fff8ec', gra: '#3a2e2a', papper: '#5a3a1c', lila: '#fff8ec' };
 
-// avfasad platta: hörnen kapas med r steg
+// platta med rundade hörn
+const HORN = { 1: [1], 2: [2, 1], 3: [3, 1, 1], 4: [4, 2, 1, 1] };
 function platta(P, x, y, w, h, c, r = 2) {
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const dy = Math.min(j, h - 1 - j), dx = Math.min(i, w - 1 - i); if (dx + dy >= r) P.px(x + i, y + j, c); }
+  for (let j = 0; j < h; j++) { const k = Math.min(j, h - 1 - j), inn = (HORN[r] || [])[k] || 0; for (let i = inn; i < w - inn; i++) P.px(x + i, y + j, typeof c === 'function' ? c(i, j) : c); }
 }
-// knapp: plattan med läpp (2 rader) som försvinner när den trycks ner
+// knapp: välvd platta med glans och läpp (3 rader) som försvinner när den trycks ner
 export function knapp(w, h, farg = 'gron', nere = false) {
   return minns(`k${w}x${h}${farg}${nere}`, () => {
-    const { Pix } = A(), R = RAMP[farg] || RAMP.gron, P = Pix(w + 2, h + 2), lapp = nere ? 0 : 2;
-    platta(P, 1, 1 + (nere ? 2 : 0), w, h - 2, R[3], 3);
-    platta(P, 1, 1 + (nere ? 2 : 0), w, h - 2 - lapp, R[1], 3);
-    for (let i = 3; i < w - 3; i++) P.px(1 + i, 2 + (nere ? 2 : 0), R[0]);
-    for (let j = 3; j < h - 5 - lapp; j++) P.px(2, 1 + j + (nere ? 2 : 0), R[0]);
-    for (let i = 3; i < w - 3; i++) P.px(1 + i, h - 2 - lapp + (nere ? 2 : 0), R[2]);
+    const R = RAMP[farg] || RAMP.gron, P = A().Pix(w + 2, h + 2), d = nere ? 2 : 0, lapp = nere ? 1 : 3, hh = h - d, r = h < 16 ? 2 : 3, yh = hh - lapp;
+    platta(P, 1, 1 + d, w, hh, R[4], r);
+    platta(P, 1, 1 + d, w, yh, (i, j) => (j === 0 || (i === 0 && j < yh - 2) ? R[1] : j === yh - 1 ? R[3] : i === w - 1 ? R[3] : j < 3 ? R[1] : j < Math.round(yh * 0.5) ? A().mix(R[1], R[2], 0.55) : R[2]), r);
+    for (let i = 5; i < w - 5; i++) P.px(1 + i, 2 + d, i < w * 0.62 ? R[0] : R[1]);                         // glansen
+    P.px(4, 3 + d, R[0]); P.px(3, 4 + d, R[0]); P.px(3, 5 + d, R[0]);
     P.kontur(); return P.canvas();
   });
 }
-// vägskylten: blå (eller grön) platta med gräddvit inre kant
+// vägskylten: gräddvit kant, skruvar i hörnen
 export function skylt(w, h, farg = 'bla') {
   return minns(`s${w}x${h}${farg}`, () => {
-    const { Pix } = A(), R = RAMP[farg] || RAMP.bla, P = Pix(w + 2, h + 3);
-    platta(P, 2, 3, w, h, 0x1e1a14, 3);
-    platta(P, 1, 1, w, h, R[2], 3);
-    platta(P, 2, 2, w - 2, h - 2, 0xfff8ec, 3);
-    platta(P, 3, 3, w - 4, h - 4, R[1], 3);
-    for (let i = 4; i < w - 4; i++) P.px(1 + i, 4, R[0]);
-    P.kontur(); return P.canvas();
+    const R = RAMP[farg] || RAMP.bla, P = A().Pix(w + 2, h + 3);
+    platta(P, 1, 1, w, h, R[3], 3); platta(P, 2, 2, w - 2, h - 2, (i, j) => (j > h - 5 ? 0xe6d8c0 : 0xfffcf2), 3);
+    platta(P, 3, 3, w - 4, h - 4, (i, j) => (j === 0 ? R[1] : j === h - 5 ? R[3] : j < (h - 4) * 0.45 ? A().mix(R[1], R[2], 0.6) : R[2]), 2);
+    for (const x of [5, w - 4]) { P.px(x, h >> 1, 0xe4dccc); P.px(x, (h >> 1) + 1, R[4]); }
+    P.kontur();
+    for (let i = 3; i < w - 1; i++) if (P.get(i, h + 2) < 0) P.px(i, h + 2, 0x1e1a14, 0.35);
+    return P.canvas();
   });
 }
-// parkeringsbiljetten: papper med perforerad över- och underkant och en färgad rand överst
+// parkeringsbiljetten: papper med rivna tänder upptill och nertill, färgat huvud och en tunn inre ram
 export function biljett(w, h, farg = 'orange') {
   return minns(`b${w}x${h}${farg}`, () => {
-    const { Pix } = A(), R = RAMP[farg] || RAMP.orange, Pp = RAMP.papper, P = Pix(w + 2, h + 3);
-    P.rect(3, 4, w - 2, h - 2, 0x1e1a14, 0.3);
-    P.rect(1, 1, w, h, Pp[0]);
-    for (let x = 1; x < w + 1; x += 4) { P.px(x + 1, 1, -1); P.px(x + 1, h, -1); }      // perforeringen
-    const d = P.d; for (let x = 1; x < w + 1; x += 4) { d[1 * (w + 2) + x + 1] = -1; d[h * (w + 2) + x + 1] = -1; }
-    P.rect(1, 3, w, 11, R[1]); P.rect(1, 3, w, 1, R[0]); P.rect(1, 13, w, 1, R[2]);
-    P.rect(1, h - 2, w, 1, Pp[2]); P.rect(w, 2, 1, h - 2, Pp[1]);
-    for (let y = 17; y < h - 3; y += 6) for (let x = 4; x < w - 2; x += 3) P.px(x, y, Pp[1]);   // svag linjering
-    P.kontur(); return P.canvas();
+    const R = RAMP[farg] || RAMP.orange, Pp = RAMP.papper, P = A().Pix(w + 4, h + 4), { hash } = A();
+    for (let y = 2; y < h; y++) for (let x = 0; x < w; x++) P.px(1 + x, 1 + y - 1, hash(x, y, 3) < 0.012 ? Pp[2] : Pp[1]);
+    for (let x = 0; x < w; x++) { if ((x % 4) < 2) P.px(1 + x, h, Pp[2]); if ((x % 4) < 2) P.px(1 + x, 0 + 1, R[1]); }
+    platta(P, 1, 2, w, 13, (i, j) => (j < 1 ? R[1] : j < 6 ? A().mix(R[1], R[2], 0.6) : j < 11 ? R[2] : j === 11 ? R[3] : R[4]), 0);
+    P.rect(1, 15, w, 1, Pp[3]);
+    P.rect(1, 16, 1, h - 17, Pp[0]); P.rect(w, 16, 1, h - 17, Pp[3]); P.rect(1, h - 1, w, 1, Pp[3]);
+    // inre ram med små hörnmärken
+    for (let x = 5; x < w - 3; x++) if ((x & 3) < 2) P.px(x, h - 3, Pp[3]);
+    for (const x of [3, w - 2]) P.rect(x, h - 5, 1, 3, Pp[4]); P.rect(3, h - 3, 3, 1, Pp[4]); P.rect(w - 4, h - 3, 3, 1, Pp[4]);
+    P.kontur(0, 0, w + 2, h + 2);
+    for (let y = 4; y < h + 4; y++) for (let x = 3; x < w + 4; x++) if (P.get(x, y) < 0) P.px(x, y, 0x1e1a14, 0.34);
+    return P.canvas();
   });
 }
-// ram runt en del av biljetten (för listrader)
+// kort för listrader
 export function rad(w, h, farg = 'papper') {
   return minns(`r${w}x${h}${farg}`, () => {
-    const { Pix } = A(), R = RAMP[farg] || RAMP.papper, P = Pix(w, h);
-    platta(P, 0, 0, w, h, R[1], 2); platta(P, 0, 0, w, h - 1, R[0], 2); for (let i = 2; i < w - 2; i++) P.px(i, h - 1, R[2]);
+    const R = RAMP[farg] || RAMP.papper, P = A().Pix(w, h), ljus = farg === 'papper' ? R[1] : A().mix(R[1], 0xfffcf0, 0.35);
+    platta(P, 0, 0, w, h, R[4], 2);
+    platta(P, 1, 1, w - 2, h - 2, (i, j) => (j === 0 || i === 0 ? 0xfffcf0 : j >= h - 4 ? R[3] : i === w - 3 ? R[2] : ljus), 1);
+    return P.canvas();
+  });
+}
+// panel av mörka brädor. kant: 'ner' (list nertill), 'upp' (list upptill) eller '' (hel yta)
+export function panel(w, h, kant = '') {
+  return minns(`p${w}x${h}${kant}`, () => {
+    const { Pix, hash } = A(), P = Pix(w, h), B = [0x6a4634, 0x573829, 0x4b2f24, 0x3e261e, 0x2e1b17];
+    for (let y = 0; y < h; y++) { const q = y % 16, rad = Math.floor(y / 16), o = Math.floor(hash(rad, 2, 8) * 90); for (let x = 0; x < w; x++) { const s = (x + o) % 90, t = hash(rad, Math.floor((x + o) / 90), 6) < 0.5 ? 0 : 1; let c = q === 15 || s === 0 ? B[4] : q === 0 ? B[1 + t] : B[2 + (q === 14 ? 1 : 0)]; if (c === B[2] && t) c = 0x472c22; if (q > 1 && q < 13 && hash((x + rad * 7) >> 4, y, 9) < 0.13) c = B[3]; if ((s === 3 || s === 87) && (q === 3 || q === 11)) c = 0x8a7060; P.px(x, y, c); } }
+    const list = (y, upp) => { const L = [0xe8b878, 0xb8804c, 0x8a5830, 0x2a1c1e]; for (let i = 0; i < 4; i++) P.rect(0, y + i, w, 1, upp ? [0x2a1c1e, L[0], L[1], L[2]][i] : L[i]); for (let x = 8; x < w; x += 34) { P.px(x, y + (upp ? 2 : 1), 0xffe0a0); P.px(x + 1, y + (upp ? 2 : 1), 0x5a3826); } };
+    if (kant === 'ner') list(h - 4, false); if (kant === 'upp') list(0, true);
     return P.canvas();
   });
 }
 
-// ---------- ikoner 12×12 (×1) ----------
+// ---------- ikoner 12×12, ritade punkt för punkt ----------
+const F = { w: 0xfffcf2, W: 0xd8c8ac, y: 0xfff4a8, Y: 0xf8d048, o: 0xdc9c30, O: 0xa06820, r: 0xffa488, R: 0xec5c4c, q: 0xc03a3e, Q: 0x862436, b: 0xa8d0fc, B: 0x5490dc, n: 0x3868b0, N: 0x244680, g: 0xc0e878, G: 0x74b444, h: 0x4a8a38, H: 0x2e602c, s: 0xe4dccc, S: 0xb8aea0, t: 0x8a8078, T: 0x5e5652, k: 0x3a302e, p: 0xf0c488, P: 0xd09858, u: 0xa46c3c, U: 0x744628, a: 0xffe0c0, A: 0xf4b890, l: 0xecc8fc, L: 0xac78d8, m: 0x7a4cac, c: 0xd0f4fc, C: 0x74c8e8, f: 0xfff6e0, F: 0xe4c894, e: 0xffd09c, E: 0xf48c3c, x: 0xc4602c };
 const IK = {
-  mynt(Q, p) { Q.ellips(6, 6, 5, 5, p.gul[2]); Q.ellips(6, 6, 4, 4, p.gul[1]); Q.rect(5, 3, 2, 6, p.gul[3]); Q.px(4, 3, p.gul[0]); Q.px(3, 4, p.gul[0]); },
-  stjarna(Q, p) { const pts = [[6, 0], [7, 4], [11, 4], [8, 7], [9, 11], [6, 9], [3, 11], [4, 7], [1, 4], [5, 4]]; fyllPoly(Q, pts, p.gul[1]); Q.px(5, 3, p.gul[0]); Q.px(4, 5, p.gul[0]); },
-  stjarnaTom(Q, p) { const pts = [[6, 0], [7, 4], [11, 4], [8, 7], [9, 11], [6, 9], [3, 11], [4, 7], [1, 4], [5, 4]]; fyllPoly(Q, pts, 0x8a7a6a); Q.px(6, 6, 0x645e58); },
-  krock(Q, p) { Q.rect(1, 4, 7, 5, p.rod[1]); Q.rect(1, 4, 7, 1, p.rod[0]); Q.rect(2, 9, 2, 2, 0x3a302e); Q.rect(6, 9, 2, 2, 0x3a302e); for (const [x, y] of [[9, 2], [10, 4], [9, 6], [11, 1], [11, 7]]) Q.px(x, y, p.gul[1]); Q.px(8, 4, p.gul[0]); },
-  krockTom(Q) { Q.rect(1, 4, 7, 5, 0x8a8278); Q.rect(2, 9, 2, 2, 0x645e58); Q.rect(6, 9, 2, 2, 0x645e58); },
-  bogsera(Q, p) { Q.rect(5, 0, 2, 6, p.sten[2]); Q.px(5, 0, p.sten[0]); Q.rect(2, 5, 8, 2, p.gul[1]); Q.rect(4, 7, 2, 3, p.sten[3]); Q.rect(4, 10, 5, 1, p.sten[3]); Q.px(8, 9, p.sten[3]); Q.px(2, 5, p.gul[0]); },
-  angra(Q, p) { for (let a = 0.3; a < 4.9; a += 0.25) Q.px(Math.round(6 + Math.cos(a) * 4), Math.round(6 + Math.sin(a) * 4), p.bla[1]); for (let a = 0.3; a < 4.9; a += 0.3) Q.px(Math.round(6 + Math.cos(a) * 3), Math.round(6 + Math.sin(a) * 3), p.bla[2]); Q.rect(8, 1, 3, 1, p.bla[1]); Q.rect(10, 1, 1, 3, p.bla[1]); },
-  tips(Q, p) { Q.ellips(6, 5, 4, 4, p.gul[1]); Q.ellips(5, 4, 2, 2, p.gul[0]); Q.rect(4, 9, 4, 2, p.sten[2]); Q.px(5, 11, p.sten[3]); Q.px(6, 11, p.sten[3]); },
-  kugg(Q, p) { Q.ellips(6, 6, 4, 4, p.sten[2]); for (const [x, y] of [[5, 0], [5, 10], [0, 5], [10, 5], [1, 1], [9, 1], [1, 9], [9, 9]]) Q.rect(x, y, 2, 2, p.sten[2]); Q.ellips(6, 6, 2, 2, p.sten[4]); Q.px(4, 3, p.sten[0]); },
-  butik(Q, p) { Q.rect(1, 4, 10, 7, p.rod[1]); Q.rect(1, 4, 10, 1, p.rod[0]); Q.rect(3, 1, 1, 4, p.tra[3]); Q.rect(8, 1, 1, 4, p.tra[3]); Q.rect(3, 1, 6, 1, p.tra[3]); Q.ellips(6, 7, 1, 1, p.gul[1]); },
-  garage(Q, p) { Q.rect(1, 1, 10, 10, p.bla[1]); Q.rect(1, 1, 10, 1, p.bla[0]); Q.rect(4, 3, 2, 6, 0xfff8ec); Q.rect(6, 3, 2, 1, 0xfff8ec); Q.rect(6, 5, 2, 1, 0xfff8ec); Q.px(8, 4, 0xfff8ec); },
-  karta(Q, p) { Q.rect(1, 2, 10, 8, p.papper[1]); Q.rect(4, 2, 1, 8, p.papper[3]); Q.rect(7, 2, 1, 8, p.papper[3]); Q.px(2, 4, p.rod[1]); Q.px(3, 5, p.rod[1]); Q.px(5, 6, p.rod[1]); Q.px(8, 5, p.rod[1]); Q.rect(9, 3, 2, 2, p.rod[1]); },
-  gava(Q, p) { Q.rect(1, 4, 10, 7, p.rod[1]); Q.rect(1, 4, 10, 2, p.rod[0]); Q.rect(5, 4, 2, 7, p.gul[1]); Q.rect(3, 1, 2, 3, p.gul[1]); Q.rect(7, 1, 2, 3, p.gul[1]); },
-  vanner(Q, p) { Q.ellips(4, 4, 2, 2, p.hud[0][1]); Q.rect(1, 7, 6, 4, p.bla[1]); Q.ellips(8, 4, 2, 2, p.hud[2][1]); Q.rect(6, 7, 5, 4, p.gron[1]); },
-  flamma(Q, p) { Q.ellips(6, 7, 4, 4, p.rod[1]); Q.ellips(6, 4, 2, 3, p.rod[1]); Q.px(6, 0, p.rod[1]); Q.ellips(6, 8, 2, 2, p.gul[1]); Q.px(6, 6, p.gul[0]); },
-  las(Q, p) { Q.rect(2, 5, 8, 6, p.gul[2]); Q.rect(2, 5, 8, 1, p.gul[1]); Q.rect(3, 1, 1, 4, p.sten[2]); Q.rect(8, 1, 1, 4, p.sten[2]); Q.rect(4, 0, 4, 1, p.sten[2]); Q.rect(5, 7, 2, 2, p.gul[3]); },
-  ljud(Q, p) { Q.rect(1, 4, 3, 4, p.sten[2]); for (let i = 0; i < 4; i++) Q.rect(4 + i, 4 - i, 1, 4 + 2 * i, p.sten[2]); Q.rect(9, 4, 1, 4, p.sten[1]); Q.px(10, 3, p.sten[1]); Q.px(10, 8, p.sten[1]); },
-  musik(Q, p) { Q.rect(4, 1, 1, 8, p.sten[3]); Q.rect(9, 0, 1, 8, p.sten[3]); Q.rect(4, 0, 6, 2, p.sten[3]); Q.ellips(3, 9, 2, 1, p.sten[3]); Q.ellips(8, 8, 2, 1, p.sten[3]); },
-  klocka(Q, p) { Q.ellips(6, 5, 4, 4, p.gul[1]); Q.rect(2, 8, 8, 2, p.gul[2]); Q.rect(5, 10, 2, 1, p.gul[3]); Q.px(5, 3, p.gul[0]); },
-  spel(Q, p) { Q.rect(1, 4, 10, 6, p.lila[1]); Q.rect(1, 4, 10, 1, p.lila[0]); Q.rect(3, 6, 1, 3, 0xfff8ec); Q.rect(2, 7, 3, 1, 0xfff8ec); Q.px(8, 6, p.gul[1]); Q.px(9, 8, p.rod[1]); },
-  kalender(Q, p) { Q.rect(1, 2, 10, 9, 0xfff8ec); Q.rect(1, 2, 10, 3, p.rod[1]); Q.rect(3, 0, 1, 3, p.sten[3]); Q.rect(8, 0, 1, 3, p.sten[3]); Q.rect(4, 6, 4, 4, p.sten[2]); Q.rect(5, 7, 2, 2, 0xfff8ec); },
-  pil(Q, p) { for (let i = 0; i < 6; i++) Q.rect(6 - i, 1 + i, 1 + 2 * i, 1, 0xfff8ec); Q.rect(4, 7, 4, 4, 0xfff8ec); },
-  bock(Q, p) { for (let i = 0; i < 3; i++) Q.rect(1 + i, 5 + i, 2, 2, p.gras[2]); for (let i = 0; i < 6; i++) Q.rect(4 + i, 7 - i, 2, 2, p.gras[2]); },
-  dela(Q, p) { Q.ellips(9, 2, 2, 2, p.bla[1]); Q.ellips(9, 9, 2, 2, p.bla[1]); Q.ellips(2, 6, 2, 2, p.bla[1]); Q.linje(2, 6, 9, 2, p.bla[2]); Q.linje(2, 6, 9, 9, p.bla[2]); },
-  paus(Q, p) { Q.rect(2, 1, 3, 10, 0xfff8ec); Q.rect(7, 1, 3, 10, 0xfff8ec); },
-  hem(Q, p) { for (let i = 0; i < 5; i++) Q.rect(6 - i, 1 + i, 2 * i, 1, p.tak[1]); Q.rect(2, 6, 8, 5, 0xfff8ec); Q.rect(5, 7, 2, 4, p.tra[2]); },
-  krona(Q, p) { Q.rect(1, 5, 10, 5, p.gul[1]); Q.px(1, 3, p.gul[1]); Q.px(1, 4, p.gul[1]); Q.rect(5, 2, 2, 3, p.gul[1]); Q.px(10, 3, p.gul[1]); Q.px(10, 4, p.gul[1]); Q.px(3, 7, p.rod[1]); Q.px(6, 7, p.bla[1]); Q.px(8, 7, p.rod[1]); Q.rect(1, 5, 10, 1, p.gul[0]); },
-  nyckel(Q, p) { Q.ellips(3, 6, 2, 2, p.gul[1]); Q.px(3, 6, -1); Q.rect(5, 5, 6, 2, p.gul[1]); Q.rect(8, 7, 1, 2, p.gul[2]); Q.rect(10, 7, 1, 2, p.gul[2]); Q.px(2, 4, p.gul[0]); },
-  kista(Q, p) { Q.rect(1, 3, 10, 8, p.tra[1]); Q.rect(1, 3, 10, 3, p.tra[0]); Q.rect(1, 6, 10, 1, p.tra[3]); Q.rect(5, 5, 2, 3, p.gul[1]); Q.rect(3, 1, 6, 2, p.gul[1]); },
-  bil(Q, p) { Q.rect(1, 4, 10, 5, p.rod[1]); Q.rect(3, 2, 6, 3, p.rod[1]); Q.rect(4, 3, 4, 2, p.vatten[0]); Q.rect(2, 9, 2, 2, 0x3a302e); Q.rect(8, 9, 2, 2, 0x3a302e); Q.px(1, 5, p.gul[0]); },
-  veteran(Q, p) { Q.rect(1, 5, 10, 4, p.bla[1]); Q.rect(3, 2, 5, 3, 0xfff8ec); Q.rect(4, 3, 3, 2, p.vatten[0]); Q.ellips(3, 9, 2, 2, 0x3a302e); Q.ellips(9, 9, 2, 2, 0x3a302e); Q.rect(0, 6, 1, 2, p.sten[0]); },
+  mynt: ['...YYYYYY...', '.YYyyyyyYYo.', '.YyYYYYYYoo.', 'YyYYooooYYoO', 'YyYYoyYoYYoO', 'YyYYoyYoYYoO', 'YyYYooooYYoO', 'YyYYoyYYYYoO', 'YYYYoyYYYYoO', '.YYYYYYYYoO.', '.ooYYYYoooO.', '...OOOOOO...'],
+  stjarna: ['.....yy.....', '.....yY.....', '....yYYo....', '....yYYo....', 'yyyyyYYYYYYY', '.yYYYYYYYYo.', '..yYYYYYYo..', '...YYYYYo...', '..yYYYYYYo..', '..yYYooYYo..', '.yYoo..ooYo.', '.oo......oo.'],
+  stjarnaTom: ['.....SS.....', '.....St.....', '....Stt.....', '....Sttt....', 'SSSSSttttttt', '.StttttttTT.', '..SttttttT..', '...tttttT...', '..SttttttT..', '..SttTTttT..', '.StTT..TTtT.', '.TT......TT.'],
+  krock: ['.........y..', '.......y.Y.y', '..rrrr..yYY.', '.rRccRR.YYyY', '.RcCCCR..YY.', 'rRRRRRRRY.Y.', 'RRRRRRRR..y.', 'RyRRRRRq....', 'qqqqqqqq....', '.kTk.kTk....', '..k...k.....', '............'],
+  krockTom: ['............', '............', '..SSSS......', '.SttttS.....', '.tTTTTt.....', 'Sttttttt....', 'tttttttt....', 'ttttttTT....', 'TTTTTTTT....', '.kTk.kTk....', '..k...k.....', '............'],
+  bogsera: ['.....TT.....', '.....sT.....', '.....sT.....', '...yYYYYo...', '...YYooYo...', '...oYYYoO...', '.....sT.....', '.....sST....', '.......ST...', '..sT...sT...', '..sST.sST...', '...sSSST....'],
+  angra: ['............', '...b........', '..bB........', '.bBBBBBB....', 'bBBBBBBBBn..', '.nBBnnnBBBn.', '..nB....BBn.', '...n....BBn.', '........BBn.', '...bBBBBBBn.', '...BBBBBBn..', '...nnnnnn...'],
+  tips: ['...yyyyY....', '..ywwyYYY...', '.ywwyYYYYo..', '.ywyYYYYYo..', '.yyYYoYYYo..', '.yYYoYoYYo..', '..YYYoYYo...', '...YYoYo....', '...ssSStT...', '...SttttT...', '...ssSStT...', '....tTTT....'],
+  kugg: ['....sSSt....', '.ss.sSSt.tT.', '.sSSSSSSStT.', '..SSSSSSSt..', 'sSSSkkkkSStT', 'SSSSkNNkSSST', 'SSSSkNNkSSST', 'tSSSkkkkSStT', '..SSSSSSSt..', '.tSSSSSSStT.', '.tt.SSSt.TT.', '....tttT....'],
+  butik: ['....uuuu....', '...u....U...', '...u....U...', '.rrrrrrrrrR.', '.rRRRRRRRRq.', '.rRRyYYoRRq.', '.rRRYRRRRRq.', '.rRRYYYoRRq.', '.rRRRRRoRRq.', '.rRRYYYoRRq.', '.RRRRRRRRqq.', '..QQQQQQQQ..'],
+  garage: ['.bbbbbbbbbB.', 'bBBBBBBBBBBn', 'bBBwwwwwBBBn', 'bBBwwBBwwBBn', 'bBBwwBBwwBBn', 'bBBwwBBwwBBn', 'bBBwwwwwBBBn', 'bBBwwBBBBBBn', 'bBBwwBBBBBBn', 'bBBwwBBBBBBn', 'BBBBBBBBBBnn', '.nnnnnnnnnN.'],
+  karta: ['ff..FF......', 'fgfFFFffRRf.', 'fgGfFgfRrqRF', 'fGGfFGfRRqRF', 'fgGfFGgfRRfF', 'ffrfFfffqFfF', 'fCfrFrfrffGF', 'fCCfFfrfFgGF', 'fcCCFfffFGGF', 'fCCCFgffFfGF', '.FFFF.FFFFFF', '............'],
+  gava: ['..yYo.yYo...', '..Y.oYY.o...', '...oYYoo....', 'rrrrYYorrrR.', 'rRRRYYoRRRq.', 'qqqqYooqqqQ.', '.rRRYYoRRq..', '.rRRYYoRRq..', '.rRRYYoRRq..', '.rRRYYoRRq..', '.RRRYYoRqq..', '..QQoOOQQ...'],
+  vanner: ['..UUU.......', '.UaaUU.kkk..', '.aaaA.kkkkk.', '.akaA.kAAAk.', '.aaaA..AkA..', '..AA...AAA..', '.bBBn..PAP..', 'bBBBBngGGGh.', 'bBBBBnGGGGGh', 'BBBBBnGGGGGh', 'BBBBnnGGGGhh', '.nnnn.hhhhh.'],
+  flamma: ['.....R......', '.....RR.....', '....RRR..R..', '..R.RrRR.RR.', '.RR.RrERRRR.', '.RRRRErERRR.', 'RRrRErYERRRq', 'RRrEEYYYERRq', 'RREEYyyYEERq', '.REEYywYEEq.', '.qREYyyYEq..', '...qqEEqq...'],
+  las: ['...sSSSt....', '..sSTTTSt...', '..sT...St...', '..sT...St...', '.yyyyyyyyyo.', '.yYYYYYYYYo.', '.yYYYkkYYYo.', '.yYYYkkYYYo.', '.yYYYYkYYYo.', '.YYYYYYYYYo.', '.oYYYYYYYoO.', '..OOOOOOOO..'],
+  ljud: ['.....sT.....', '....sST..n..', '...sSST...n.', 'sssSSST.n..n', 'sSSSSST..n.n', 'sSSSSST..n.n', 'SSSSSST..n.n', 'StttSST.n..n', '...tSST...n.', '....tST..n..', '.....TT.....', '............'],
+  musik: ['....lLLLLLm.', '....lLLLLLm.', '....LmmmmLm.', '....Lm...Lm.', '....Lm...Lm.', '....Lm...Lm.', '....Lm.lLLm.', '.lLLLmlLLLm.', 'lLLLLmLLLLm.', 'LLLLLm.mmm..', '.mmmm.......', '............'],
+  klocka: ['.....yo.....', '....yYYo....', '...yyYYYo...', '..yyYYYYYo..', '..yYYYYYYo..', '..yYYYYYYo..', '..yYYYYYYo..', '.yyYYYYYYoo.', 'yYYYYYYYYYoO', 'oooooooooOOO', '....YYoO....', '.....oO.....'],
+  spel: ['............', '.....T......', '.....TT.....', '.lLLLLLLLLm.', 'lLLLLLLLLLLm', 'lLLwLLLLYLLm', 'lLwwwLLLLLRm', 'LLLwLLLLYLLm', 'LLLLLmmLLLLm', 'LLLLm..mLLLm', '.mmm....mmm.', '............'],
+  kalender: ['..T.....T...', '.rTrrrrrTrR.', 'rRTRRRRRTRRq', 'RRRRRRRRRRqq', 'fffffffffffF', 'ffWfWfWfWffF', 'fffffffffffF', 'ffWfWfRRRffF', 'fffffRRRqffF', 'ffWfWfRqqffF', 'fffffffffffF', '.FFFFFFFFFF.'],
+  pil: ['..ww........', '..wwww......', '..wwwwww....', '..wwwwwwww..', '..wwwwwwwwww', '..wwwwwwwwww', '..wwwwwwwwWW', '..wwwwwwWW..', '..wwwwWW....', '..wwWW......', '..WW........', '............'],
+  bock: ['..........gG', '.........gGG', '........gGGh', '.......gGGh.', 'gG....gGGh..', 'GGG..gGGh...', 'hGGGgGGh....', '.hGGGGh.....', '..hGGh......', '...hh.......', '............', '............'],
+  dela: ['........bB..', '.......bBBn.', '.......BBBn.', '.....SSnBn..', '..bBSS......', '.bBBn.......', '.BBBn.......', '..nnSS......', '.....SSbB...', '.......BBBn.', '.......BBBn.', '........nn..'],
+  paus: ['............', '.www...www..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.wwW...wwW..', '.WWW...WWW..', '............'],
+  hem: ['.....rR.....', '....rRRq....', '...rRRRRq.T.', '..rRRRRRRqT.', '.rRRRRRRRRq.', 'rRRRRRRRRRRq', '.ffffffffFF.', '.fCCffUUfFF.', '.fCCffUUfFF.', '.fffffUuffF.', '.FFFFFUUFFF.', '............'],
+  krona: ['.....yo.....', '.....RQ.....', 'y...yYYo...o', 'Yo.yYYYYo.yo', 'YYoYYYYYYoYo', 'yYYYYYYYYYYo', 'yYYYYYYYYYYo', 'yYRYYBBYYRYo', 'yYqYYnnYYqYo', 'oooooooooooO', 'yYYYYYYYYYYo', 'OOOOOOOOOOOO'],
+  nyckel: ['............', '..yYYo......', '.yYYYYo.....', 'yYo..YYo....', 'yY....YYYYYY', 'YY....YooooY', 'YYo..YYo.YoY', '.YYYYYo..Yo.', '..oooo...oo.', '............', '............', '............'],
+  kista: ['..yY.yYo.Y..', '.yYYoYYoYYo.', '.uuuuuuuuuU.', 'pPPPPPPPPPPu', 'PPPPPyYPPPPu', 'ooooyYYoooo.', 'uuuuYkkouuuU', 'pPPPYkYoPPPu', 'pPPPPooPPPPu', 'PuuuuuuuuuuU', 'PPPPPPPPPPuU', 'UUUUUUUUUUUU'],
+  bil: ['............', '...rrrrr....', '..rcCRcCR...', '.rcCCRCCCR..', '.rCCCRCCCRR.', 'rrrrRRRRRRRR', 'yRRRRRRRRRRq', 'wRRRRRRRRRRq', 'qqqqqqqqqqqQ', '.kSkk..kSkk.', '..kk....kk..', '............'],
+  veteran: ['............', '....wwwwwW..', '...wcCwCCW..', '...wCCwCCW..', '..bwwwwwwWn.', 'bbBBBBBBBBBn', 'yBBBBBBBBBBn', 'wBNNBBBBNNBn', 'SNkkNSSNkkNS', '.kSSk..kSSk.', '.kSSk..kSSk.', '..kk....kk..'],
+  linjer: ['tttttttttttt', 'twttttwttttw', 'twttttwttttw', 'twttttwttttw', 'twttttwttttw', 'twttttwttttw', 'twttttwttttw', 'tttttttttttt', 'uuPPtttttttt', 'yYYwwttttttt', 'ooYwwttttttt', 'tttttttttttt'],
+  blomma: ['..rR...yY...', '.rRYR.yYEY..', '..RR.w.YY...', '..h.wYw.h...', '.GhG.w.GhG..', '..hGGhGGh...', '.gGGGGGGGh..', 'pPPPPPPPPPPu', 'PPPPPPPPPPPu', '.PuuuuuuuuU.', '.pPPPPPPPPu.', '..UUUUUUUU..'],
+  lykta: ['....TTTT....', '...TTTTTT...', '...TywYYT...', '...TywYoT...', '...TyYYoT...', '...TYYooT...', '....TTTT....', '.....tT.....', '.....tT.....', '.....tT.....', '.....tT.....', '....tTTT....'],
+  automat: ['..bBBBBBBn..', '.bBwwwBBBBn.', '.bBwBwBBBBn.', '.bBwwwBBBBn.', '.bkkkkkkkBn.', '.bkgGgGgkBn.', '.bkkkkkkkBn.', '.bBYYBBrBBn.', '.bBYYBBgBBn.', '.bBwwwwwBBn.', '.BBwWWWwBnn.', '..NNNNNNNN..'],
+  glass: ['....rrrR....', '...rwrRRR...', '..rwrRRRRq..', '..rrRRRRRq..', '.wffwfffwfW.', '.wwffffffFW.', '..pPuPuPuU..', '..PpPuPuPU..', '...PuPuPU...', '...uPuPuU...', '....PuPU....', '.....uU.....'],
+  laddare: ['.sssssst....', '.sGGGGSt.k..', '.sGGyGSt..k.', '.sGyyGSt.kk.', '.sGyyyyt.kk.', '.sGGyGSt..k.', '.sGyGGSt..k.', '.sSSSSStkk..', '.sSSSSSt....', '.sSSSSSt....', '.SSSSStt....', 'TTTTTTTTT...'],
+  sol: ['..Y..Y......', '...yYYo..Y..', '.YyYYYYo....', '..YYYooo.Y..', '..nbBnBBnBBN', '..BBNBBNBBN.', '.nNNNNNNNNN.', '.bBnBBnBBN..', 'nBBNBBNBBN..', 'NNNNNNNNN...', '...T...T....', '...T...T....'],
 };
-function fyllPoly(Q, pts, c) {
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
-    let inne = false;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < ((xj - xi) * (y + 0.5 - yi)) / (yj - yi) + xi) inne = !inne; }
-    if (inne) Q.px(x, y, c);
-  }
-}
 export function ikon(namn) {
   return minns(`i${namn}`, () => {
-    const { Pix, PAL } = A(), Q = Pix(14, 14), p = { ...PAL, gron: RAMP.gron, bla: RAMP.bla, rod: RAMP.rod, gul: RAMP.gul, lila: RAMP.lila };
-    const S = Pix(12, 12); (IK[namn] || IK.mynt)(S, p);
-    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const c = S.get(x, y); if (c >= 0) Q.px(x + 1, y + 1, c); }
-    Q.kontur();
-    return Q.canvas();
+    const Q = A().Pix(14, 14), R = IK[namn] || IK.mynt;
+    R.forEach((r, y) => { for (let x = 0; x < 12; x++) { const c = F[r[x]]; if (c != null) Q.px(x + 1, y + 1, c); } });
+    Q.kontur(); return Q.canvas();
   });
 }
-// den stora stjärnan på resultatet (24×24, ritad i samma pixelstorlek, aldrig förstorad)
+export const IKONER = Object.keys(IK);
+// den stora stjärnan på resultatet (26×26) med slipade fasetter
 export function storStjarna(fylld) {
   return minns(`stj${fylld}`, () => {
-    const { Pix } = A(), Q = Pix(26, 26), R = fylld ? RAMP.gul : [0xb0a898, 0x8a8278, 0x645e58, 0x443e3c];
-    const pts = [], n = 5;
-    for (let i = 0; i < n * 2; i++) { const r = i % 2 ? 5 : 11.5, a = -Math.PI / 2 + (i * Math.PI) / n; pts.push([13 + Math.cos(a) * r, 13 + Math.sin(a) * r]); }
-    const inne = (x, y) => { let k = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) k = !k; } return k; };
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) if (inne(x + 0.5, y + 0.5)) Q.px(x, y, R[1]);
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) { if (Q.get(x, y) < 0) continue; if (Q.get(x, y - 1) < 0 || Q.get(x - 1, y) < 0) Q.px(x, y, R[0]); else if (Q.get(x, y + 1) < 0 || Q.get(x + 1, y) < 0) Q.px(x, y, R[2]); }
-    if (fylld) { Q.px(10, 9, 0xfff8ec); Q.px(9, 10, 0xfff8ec); }
+    const Q = A().Pix(26, 26), R = fylld ? [0xfffcd0, 0xfee67c, 0xf8c840, 0xdc9830, 0xb06c24] : [0xc0b6a6, 0xa89e90, 0x90867a, 0x766c64, 0x5e5650], n = 5;
+    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) {
+      const dx = x - 12.5, dy = y - 13, r = Math.hypot(dx, dy), v = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2), sek = (Math.PI * 2) / n, q = ((v + sek / 2) % sek) - sek / 2, a = Math.abs(q) / (sek / 2);
+      const p1 = [0, 12.4], p2 = [Math.sin(sek / 2) * 5.8, Math.cos(sek / 2) * 5.8], px = Math.sin(Math.abs(q)) * r, py = Math.cos(q) * r;
+      if ((p2[0] - p1[0]) * (py - p1[1]) - (p2[1] - p1[1]) * (px - p1[0]) > 0) continue;
+      const spets = Math.round((v - q) / sek) % n, sida = q < 0 ? 0 : 1, ljus = [[1, 2], [2, 3], [3, 3], [2, 3], [0, 2]][spets][sida];
+      Q.px(x, y, R[Math.min(4, ljus + (a < 0.06 && r > 3 ? -1 : 0) < 0 ? 0 : ljus + (a < 0.06 && r > 3 ? -1 : 0))]);
+    }
+    if (fylld) { Q.px(10, 8, 0xffffff); Q.px(9, 9, 0xffffff); Q.px(10, 9, 0xfffcd0); }
+    Q.kontur(); return Q.canvas();
+  });
+}
+
+// små märken: notispricken, sifferbrickan, stängknappen och guidens pekande hand
+export function markor(typ, n = 0) {
+  return minns(`m${typ}${n}`, () => {
+    const { Pix } = A(), R = RAMP.rod, Pp = RAMP.papper;
+    if (typ === 'prick') { const Q = Pix(11, 11); platta(Q, 1, 1, 9, 9, (i, j) => (i + j < 5 ? R[1] : i + j > 11 ? R[3] : R[2]), 3); Q.rect(5, 3, 1, 3, 0xfffcf2); Q.px(5, 7, 0xfffcf2); Q.kontur(); return Q.canvas(); }
+    if (typ === 'bricka') { const Q = Pix(n + 2, 13); platta(Q, 1, 1, n, 11, (i, j) => (j === 0 ? 0xffffff : j > 8 ? Pp[3] : Pp[1]), 2); Q.kontur(); return Q.canvas(); }
+    if (typ === 'stang') { const Q = Pix(15, 14); platta(Q, 1, 1, 13, 12, (i, j) => (n ? R[3] : j > 9 ? R[4] : j < 2 ? R[1] : R[2]), 2); for (let i = 0; i < 6; i++) { Q.rect(4 + i, 3 + i, 2, 1, 0xfffcf2); Q.rect(9 - i, 3 + i, 2, 1, 0xfffcf2); } Q.kontur(); return Q.canvas(); }
+    const H = ['...ww......', '..wwWW.....', '..wwW......', '..wwW......', '..wwW.ww...', '..wwWwwWww.', 'w.wwWwwWwwW', 'wwwwwwwwwwW', 'wwwwwwwwwwW', '.wwwwwwwwwW', '..wwwwwwwW.', '..WwwwwwWW.', '..bbbbbbbn.', '..BBBBBBBn.'];
+    const Q = Pix(13, 16), upp = typ === 'handupp';
+    H.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') Q.px(x + 1, 1 + (upp ? y : 13 - y), F[r[x]]); });
     Q.kontur(); return Q.canvas();
   });
 }

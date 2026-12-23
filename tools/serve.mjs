@@ -25,5 +25,5 @@ export function startServer(port = PORT) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  startServer().then(() => console.log(`Roller Coaster Builder: http://127.0.0.1:${PORT}/`));
+  startServer().then(() => console.log(`Car Parking Puzzle: http://127.0.0.1:${PORT}/`));
 }
