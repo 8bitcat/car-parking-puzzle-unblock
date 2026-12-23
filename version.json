@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Ny grafik: bilarna, gatorna, garaget och menyerna är omritade.",
-  "zip": "app-paket/parkering-1.0.2.zip",
-  "sha256": "95001de2b65d2da79a6323a5350fbffa9de8061b5b6a48bf25d2d0723380cd50"
+  "version": "1.0.3",
+  "title": "Nattskiftet: 100 nya banor, och mycket mer att bygga i garaget.",
+  "zip": "app-paket/parkering-1.0.3.zip",
+  "sha256": "b07730e77e61430453b0faf6a1663b9947b0149b2e7cf50e27eb4b28d4abdac2"
 }
