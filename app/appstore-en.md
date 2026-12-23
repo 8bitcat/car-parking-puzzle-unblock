@@ -57,7 +57,7 @@ car escape,traffic,puzzle games,unpark,logic,brain,bus,jam,pixel,parking lot,sli
 
 **What's New**
 ```
-Pixelport is open! Help Gus clear the first traffic jams.
+All of Pixelport is redrawn: new cars and buses, livelier streets, a finer garage and clearer menus. Gus has a new cap, the train runs on real tracks and every button is easier to tap.
 ```
 
 **Support URL**

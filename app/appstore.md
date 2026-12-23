@@ -56,7 +56,7 @@ parkering,bilspel,pussel,trafik,stockning,kör ut,logik,hjärngympa,buss,parkeri
 
 **What's New**
 ```
-Pixelport är öppet! Hjälp Gus att lösa de första stockningarna.
+Hela Pixelport är omritat: nya bilar och bussar, mer liv på gatorna, ett finare garage och tydligare menyer. Gus har fått keps, tåget går på riktig räls och alla knappar är lättare att träffa.
 ```
 
 **Support URL**
