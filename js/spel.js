@@ -1,15 +1,15 @@
 // Spelskärmen: parkeringen, trycken, animationerna (ut, krock, bogsering), hjälpmedlen och slutet på banan.
 // Pusslets regler ligger i pussel.js; här finns bara det man ser och hör.
-import { V, g, rect, bild, text, textW, zon, nedtryckt } from './skarm.js';
+import { V, g, rect, bild, text, textW, zon, nedtryckt, skymning } from './skarm.js';
 import { tryck, utur, kvar, klar, tips, rutor, DX, DY } from './pussel.js';
-import { bana, dagensBana, veckoBana, gataFor, arBoss, GATOR, PER_GATA, veckansFordon } from './banor.js';
+import { bana, dagensBana, veckoBana, gataFor, arBoss, GATOR, PER_GATA, SISTA, gataNamn, veckansFordon } from './banor.js';
 import { fordonBild } from './gfx/fordon.js';
 import { scen, hinderBild, bomBild, tagBild, ralsBild, gus } from './gfx/stad.js';
 import { ikon, panel } from './gfx/ui.js';
 import { knappa, ikonKnapp, myntPill, matare, rubrik, bricka, MORK } from './meny.js';
 import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
-import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu } from './spar.js';
+import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu, medBonus } from './spar.js';
 import { vanner } from './vanner.js';
 import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT } from './data.js';
 
@@ -22,8 +22,9 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'vecka' ? veckoBana(veckoNr(), k, veckansFordon()) : bana(nr);
   P.anim.clear(); P.eff = []; P.lage = 'spel'; P.tipsId = -1; P.slutT = 0; P.resultat = null; P.start = performance.now();
+  P.natt = typ === 'bana' && !!GATOR[gataFor(nr)].natt;
   P.tema = typ === 'bana' ? GATOR[gataFor(nr)].id : typ === 'dag' ? 'hamn' : 'gamla';
-  musik(typ === 'bana' ? gataFor(nr) : typ === 'dag' ? 1 : 2);
+  musik(typ === 'bana' ? gataFor(nr) % 5 : typ === 'dag' ? 1 : 2);
   if (typ === 'bana' && nr <= 2) st8('bana_' + nr + '_start');
 }
 export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
@@ -37,7 +38,8 @@ function layout() {
 }
 const mitt = (f, L, c) => { const ax = f.dir === 1 || f.dir === 3; return [L.x + f.x * c + (ax ? f.len * c : c) / 2, L.y + f.y * c + (ax ? c : f.len * c) / 2]; };
 const vet = () => harVeteran() && S.skin === 'veteran';
-const skinTyp = (f) => (S.skin === 'taxi' && f.typ === 'bil' && f.id % 3 === 0 ? 'taxi' : f.typ);
+// den gula taxin ur Nya garaget: var tredje bil, men aldrig en bil vars färg öppnar en bom
+const skinTyp = (f) => (S.kop.own.start && !vet() && f.typ === 'bil' && f.id % 3 === 0 && !P.B.bommar.some((b) => b.farg === f.farg) ? 'taxi' : f.typ);
 function ritaFordon(f, cx, cy, c, dir = f.dir, alfa = 1) {
   const im = fordonBild({ ...f, typ: skinTyp(f), dir }, c, vet() && f.len === 2);
   if (alfa < 1) g.globalAlpha = Math.max(0, alfa);
@@ -81,7 +83,7 @@ export function anvandAngra() {
   if (P.B.krock <= 0) return false;
   if (!harNyckel()) { if (S.angra <= 0) return false; S.angra--; }
   P.B.krock--; ljud.angra();
-  if (!S.forstaAngra) { S.forstaAngra = true; P.visaNyckel = true; }
+  if (!S.forstaAngra) { S.forstaAngra = true; S.visaNyckel = true; }
   spara(); return true;
 }
 export function fortsattForMynt(pris) { if (S.mynt < pris) return false; S.mynt -= pris; P.B.krock = KROCKAR - 1; P.lage = 'spel'; spara(); ljud.mynt(); return true; }
@@ -95,7 +97,7 @@ function bokfor() {
     const forut = S.stj[P.nr] || 0;
     mynt = forut ? Math.round(myntFor(P.nr, stj, boss) * 0.4) : myntFor(P.nr, stj, boss);
     S.stj[P.nr] = Math.max(forut, stj);
-    if (P.nr === S.bana) { S.bana++; nyGata = (P.nr % PER_GATA) === 0; }
+    if (P.nr === S.bana) { S.bana++; nyGata = (P.nr % PER_GATA) === 0 && P.nr < SISTA; if (P.nr <= 5 || P.nr % 10 === 0) window.balans8?.niva(P.nr); }
     if (P.nr === 1) st8('forsta_vinst');
     if (P.nr <= 5) st8('bana_' + P.nr);
   } else if (P.typ === 'dag') {
@@ -104,7 +106,7 @@ function bokfor() {
   } else {
     mynt = VECKA_MYNT; if (S.vecka.klara === P.k) S.vecka.klara = P.k + 1;
   }
-  mynt *= myntFaktor();
+  mynt = medBonus(mynt) * myntFaktor();   // garagets påslag, sedan Guldnyckeln
   S.mynt += mynt; S.glada++;
   // veckans utkörda bilar (kompislistan och kompispushen på servern)
   const v = veckoNr(); if (!S.vbilar || S.vbilar.v !== v) S.vbilar = { v, n: 0 };
@@ -119,6 +121,7 @@ function bokfor() {
 export function rita(nu) {
   const B = P.B, { c, r, L } = layout();
   bild(scen(P.tema, V.W, V.H, L, c, r, P.typ === 'bana' ? P.nr : 7, [V.top + 41, V.H - V.bot - 65]), 0, 0);
+  if (P.natt) skymning(0, 0, V.W, V.H);
   // hinder och bommar
   for (const h of B.hinder) bild(hinderBild(h.typ, c), L.x + h.x * c, L.y + h.y * c);
   for (const b of B.bommar) bild(bomBild(b.farg, c, b.oppen), L.x + b.x * c, L.y + b.y * c);
@@ -203,7 +206,7 @@ function hud(nu, L, c) {
   const by = V.H - V.bot - 44;
   if (P.typ === 'bana' && P.lage !== 'bogsera') {
     const gi = gataFor(P.nr), i = (P.nr - 1) % PER_GATA, nastaG = GATOR[gi + 1];
-    if (nastaG) matare(Math.round(V.W / 2) - 62, by - 15, 124, 11, i / PER_GATA, T(['{0}/20 to {1}', '{0}/20 till {1}'], i, T(nastaG.namn)));
+    if (nastaG) matare(Math.round(V.W / 2) - 62, by - 15, 124, 11, i / PER_GATA, T(['{0}/20 to {1}', '{0}/20 till {1}'], i, T(gataNamn(gi + 1))));
   }
   const bw = Math.min(70, Math.floor((V.W - 24) / 3)), bx = Math.round((V.W - (bw * 3 + 8)) / 2);
   const bogText = P.lage === 'bogsera' ? T(['PICK A CAR', 'VÄLJ BIL']) : T(['TOW', 'BOGSERA']);

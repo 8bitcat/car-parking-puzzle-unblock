@@ -26,3 +26,8 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-22 Ny appikon med större bilar och Gus. Den och nya App Store-bilder går ut i appversion 1.0.1 direkt efter att 1.0 är godkänd.
 - 2026-12-22 TestFlight 1.0 (4) med omritningen är ute till Carl. Självuppdateringen 1.0.1 väntar på att 1.0 godkänns.
 - 2026-12-23 Långa ord (turkiska, spanska, malajiska, polska) gick utanför knapparna: ikonen släpps när texten behöver platsen, och turkiska julbussen heter «NOEL ARACI». Ute som 1.0.2. Kollas med `node tools/textbredd.mjs`.
+- 2026-12-23 Balansen (grenen `balans`): garaget har 13 saker med 16 nivåer i stället för 7 med 2–3. Ingen nivå kostar mer än i 1.0.2. Varje nivå ger både avgift per timme och +1 % mynt från varje stockning, så att spelandet ger mer än bortavaron.
+- 2026-12-23 Timavgifterna är kraftigt sänkta (fullt garage förr 1 716 per timme, nu 264 fast det är mycket större). Det som låg i kassan vid uppdateringen betalas ut enligt de gamla avgifterna.
+- 2026-12-23 Nattskiftet: bana 101–200 är samma fem gator efter solnedgången, med fler specialfordon och djupare stockningar. Bana 1–100 är oförändrade. Alla banor löses av spelets egen lösare.
+- 2026-12-23 Gåvans påslag räknar speldagar och sjunker aldrig. Högst ett erbjudande per pass visar sig självt. «Populärast» och «värt mer än tre gånger priset» är borttagna, eftersom inget styrkte dem.
+- 2026-12-23 Den gula taxin i Nya garaget (köp) visades aldrig i spelet. Nu är var tredje vanlig bil en taxi för den som har köpt paketet.

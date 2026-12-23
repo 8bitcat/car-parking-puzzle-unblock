@@ -3,6 +3,13 @@
 Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https://8bitcat.github.io/car-parking-puzzle-unblock/
 · server https://parking.8bitcat.io (Cloudflare Worker `parking`) · statistik `STATS_APP = 'parking'` · repo 8bitcat/car-parking-puzzle-unblock.
 
+## Balansen (23 dec 2026, grenen `balans`, inte släppt)
+- Bygger på master e48e57c (1.0.2, ute som självuppdatering). Innehåller också `tools/slapp.mjs` från grenen `sjalvupp`.
+- Prov: `node tools/balansprov.mjs` (alla banor lösbara, fem gamla sparfiler, ett erbjudande per pass) och `node tools/prov.mjs`.
+- Mätning: `C:/GamesProjects/balansagenten`, `node adaptrar/carparkingunblock.mjs regular 1 --kopia carparkingunblock-balans`.
+- Släpp från master: `git merge --ff-only balans` och sedan `node tools/slapp.mjs 1.0.3 "Nattskiftet: 100 nya banor, och mycket mer att bygga i garaget."`.
+  Skriptet stannar om en version ligger hos App Review.
+
 ## Omritningen (22 dec 2026, Opus 5.6)
 - All grafik är omritad på grenen `omritning` (spelversion 1.0.1). **`master` är orörd** och är det som granskas (bygge 3).
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/car-parking-puzzle-unblock-omritning/
