@@ -11,7 +11,9 @@ export function knappa(id, x, y, w, h, etikett, fn, o = {}) {
   const nere = nedtryckt(id) && !o.inaktiv, farg = o.inaktiv ? 'gra' : o.farg || 'gron';
   bild(knapp(w, h, farg, nere), x - 1, y - 1);
   const dy = nere ? 2 : 0, tf = TEXTFARG[farg] || '#fff8ec';
-  const ik = o.ikon ? ikon(o.ikon) : null, tw = textW(etikett);
+  // får texten inte plats bredvid ikonen (långa ord på vissa språk) ritas den utan ikon
+  const tw = textW(etikett), ik = o.ikon && tw + 15 <= w - 6 ? ikon(o.ikon) : null;
+  if (window.__trangt && Math.max(tw, textW(o.undertext || '')) > w - 4) window.__trangt[id] = [etikett, tw, w - 4];   // tools/textbredd.mjs
   const totalt = tw + (ik ? 15 : 0), x0 = Math.round(x + (w - totalt) / 2);
   const ty = o.undertext ? y + Math.round(h / 2) - 9 + dy : y + Math.round((h - 2) / 2) - 4 + dy;
   if (ik) bild(ik, x0 - 1, ty - 3);

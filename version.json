@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "title": "Ny grafik: bilarna, gatorna, garaget och menyerna är omritade.",
-  "zip": "app-paket/parkering-1.0.1.zip",
-  "sha256": "00d02959c658beac3438f2b0d668099635fd9172bd812bd7d224525cfa0d9442"
+  "zip": "app-paket/parkering-1.0.2.zip",
+  "sha256": "95001de2b65d2da79a6323a5350fbffa9de8061b5b6a48bf25d2d0723380cd50"
 }

@@ -58,7 +58,7 @@ export default {
   "DAILY": "GÜNLÜK",
   "Done": "Bitti",
   "Opens at level 4": "4. bölümde açılır",
-  "XMAS BUS": "NOEL OTOBÜSÜ",
+  "XMAS BUS": "NOEL ARACI",
   "FIRE TRUCK": "İTFAİYE",
   "All done this week!": "Bu hafta hepsi tamam!",
   "Opens at level 6": "6. bölümde açılır",

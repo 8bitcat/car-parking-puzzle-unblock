@@ -112,6 +112,8 @@ function start(nu) {
 // ---------- garaget ----------
 const tillText = (k) => T(['Till: {0} (max {1} h)', 'Kassan: {0} (högst {1} h)'], tal(k), BORTA_MAX_H);
 const tillRader = (k) => { const s = tillText(k), i = s.indexOf('('); return i > 0 ? [s.slice(0, i).trim(), s.slice(i)] : [s]; };
+// «Öppnas i <gatan>», eller bara gatans namn när raden inte får plats före prisknappen
+const lasText = (u, w) => { const namn = T(GATOR[u.krav].namn), s = T(['Opens in {0}', 'Öppnas i {0}'], namn); return textW(s) <= w ? s : namn; };
 function garage(nu) {
   bild(panel(V.W, V.H), 0, 0);
   const y0 = V.top + 25, gw = V.kw - 8, gx = V.kx + 4, gh = 128;
@@ -154,7 +156,7 @@ function garage(nu) {
     bild(ikon(['linjer', 'blomma', 'lykta', 'automat', 'glass', 'laddare', 'sol'][UPP.indexOf(u)]), gx + 4, y + 6);
     text(T(u.namn), gx + 22, y + 4, { color: last ? '#9c7a48' : MORK });
     for (let d = 0; d < maxN; d++) { const nx = gx + 22 + textW(T(u.namn)) + 5 + d * 6; rect(nx, y + 5, 5, 5, '#5a3a1c'); rect(nx + 1, y + 6, 3, 3, d < niva ? '#74b444' : '#e0c898'); if (d < niva) rect(nx + 1, y + 6, 2, 1, '#c0e878'); }
-    text(last ? T(['Opens in {0}', 'Öppnas i {0}'], T(GATOR[u.krav].namn)) : `+${tal(u.timme)} / ${T(['hour', 'timme'])}`, gx + 22, y + 15, { color: '#9c7a48' });
+    text(last ? lasText(u, gw - 88) : `+${tal(u.timme)} / ${T(['hour', 'timme'])}`, gx + 22, y + 15, { color: '#9c7a48' });
     if (niva >= maxN) { bild(ikon('bock'), gx + gw - 40, y + 6); return; }
     const pris = u.pris[niva];
     knappa('upp-' + u.id, gx + gw - 62, y + 3, 58, 21, tal(pris), () => {
