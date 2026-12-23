@@ -9,7 +9,7 @@ import * as spel from './spel.js';
 import { los, karta, friUt } from './pussel.js';
 import * as guide from './guide.js';
 import { GATOR, PER_GATA, gataFor, SISTA, arBoss, gataNamn, NATT, veckansFordon } from './banor.js';
-import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, harNyckel, harVeteran, ge, timme, kassa, hamtaKassa, fryskassa, gataNu, garBonus, farErbjuda, harErbjudit, nollstall } from './spar.js';
+import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, harNyckel, harVeteran, ge, timme, kassa, hamtaKassa, fryskassa, gataNu, oppen, garBonus, farErbjuda, harErbjudit, nollstall } from './spar.js';
 import { KOP, KOP_ORDNING, UPP, GAVOR, FORTSATT_PRIS, BORTA_MAX_H, DAGENS_MYNT } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, sprakNamn, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
@@ -117,8 +117,8 @@ function start(nu) {
 // ---------- garaget ----------
 const tillText = (k) => T(['Till: {0} (max {1} h)', 'Kassan: {0} (högst {1} h)'], tal(k), BORTA_MAX_H);
 const tillRader = (k) => { const s = tillText(k), i = s.indexOf('('); return i > 0 ? [s.slice(0, i).trim(), s.slice(i)] : [s]; };
-// «Öppnas i <gatan>», eller bara gatans namn när raden inte får plats före prisknappen
-const lasText = (u, w) => { const namn = T(gataNamn(u.krav)), s = T(['Opens in {0}', 'Öppnas i {0}'], namn); return textW(s) <= w ? s : namn; };
+// «Klara bana <n>» eller «Öppnas i <gatan>», eller bara gatans namn när raden inte får plats före prisknappen
+const lasText = (u, w) => { if (u.bana) return T(['Clear level {0}', 'Klara bana {0}'], u.bana); const namn = T(gataNamn(u.krav)), s = T(['Opens in {0}', 'Öppnas i {0}'], namn); return textW(s) <= w ? s : namn; };
 function garage(nu) {
   bild(panel(V.W, V.H), 0, 0);
   const y0 = V.top + 25, gw = V.kw - 8, gx = V.kx + 4, gh = V.H >= 400 ? 152 : 128;
@@ -158,7 +158,7 @@ function garage(nu) {
       else knappa('vet-kop', gx + gw - 62, y + 3, 58, 21, priceText('veteran'), () => oppna('kop', { k: 'veteran' }), { farg: 'lila' });
       return;
     }
-    const niva = S.gar.upp[u.id] || 0, maxN = u.pris.length, last = u.krav > gataNu();
+    const niva = S.gar.upp[u.id] || 0, maxN = u.pris.length, last = !oppen(u);
     bild(ikon(u.ikon), gx + 4, y + 6);
     text(T(u.namn), gx + 22, y + 4, { color: last ? '#9c7a48' : MORK });
     text(textW(T(u.namn)) + textW(`${niva}/${maxN}`) + 24 <= gw - 66 ? `${niva}/${maxN}` : String(niva), gx + gw - 66, y + 4, { color: niva ? '#4c8a36' : '#9c7a48', align: 'r' });
@@ -166,7 +166,7 @@ function garage(nu) {
     if (niva >= maxN) { bild(ikon('bock'), gx + gw - 40, y + 6); return; }
     const pris = u.pris[niva];
     knappa('upp-' + u.id, gx + gw - 62, y + 3, 58, 21, tal(pris), () => {
-      if (last) { toast(T(['Unlock {0} first', 'Lås upp {0} först'], T(gataNamn(u.krav)))); return; }
+      if (last) { toast(u.bana ? lasText(u) : T(['Unlock {0} first', 'Lås upp {0} först'], T(gataNamn(u.krav)))); return; }
       if (S.mynt < pris) { if (guide.aktiv()) S.mynt = pris; else { forLite(); return; } }
       fryskassa(); S.mynt -= pris; S.gar.upp[u.id] = niva + 1; spara(true); ljud.kop(); st8('garage_kop'); if (UPP.every((q) => (S.gar.upp[q.id] || 0) >= q.pris.length)) window.balans8?.ingetAttKopa();
       toast(T(['{0} built!', '{0} byggd!'], T(u.namn)));

@@ -70,6 +70,8 @@ export function geProdukt(k) {
 
 // ---------- garaget ----------
 export const gataNu = () => gataFor(Math.max(1, S.bana - 1));     // senast upplåsta gatan
+// är saken upplåst? Antingen en gata (krav) eller en klarad bana (bana)
+export const oppen = (u) => (u.bana ? S.bana > u.bana : u.krav <= gataNu());
 export function timme() {
   let t = 8;   // grundavgiften: några bilar parkerar alltid
   for (const u of UPP) t += (S.gar.upp[u.id] || 0) * u.timme;

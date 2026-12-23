@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Un regalo per ogni giorno in cui giochi: +10% al giorno, fino al doppio delle monete. Se salti un giorno non perdi nulla.",
   "{0} days played: +{1}%": "{0} giorni giocati: +{1}%",
   "Only once, for 72 hours.": "Solo una volta, per 72 ore.",
+  "Clear level {0}": "Supera il livello {0}",
 };

@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Ein Geschenk für jeden Spieltag: +10 % pro Tag, bis zu doppelte Münzen. Verpasst du einen Tag, bleibt alles erhalten.",
   "{0} days played: +{1}%": "{0} Spieltage: +{1} %",
   "Only once, for 72 hours.": "Nur einmal, für 72 Stunden.",
+  "Clear level {0}": "Schaffe Level {0}",
 };

@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Een cadeau voor elke speeldag: +10% per dag, tot dubbele munten. Mis je een dag, dan houd je alles.",
   "{0} days played: +{1}%": "{0} speeldagen: +{1}%",
   "Only once, for 72 hours.": "Maar één keer, 72 uur lang.",
+  "Clear level {0}": "Haal level {0}",
 };

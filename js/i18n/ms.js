@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Hadiah untuk setiap hari kamu bermain: +10% sehari, sehingga syiling berganda. Terlepas sehari, tiada yang hilang.",
   "{0} days played: +{1}%": "{0} hari bermain: +{1}%",
   "Only once, for 72 hours.": "Sekali sahaja, selama 72 jam.",
+  "Clear level {0}": "Tamatkan tahap {0}",
 };

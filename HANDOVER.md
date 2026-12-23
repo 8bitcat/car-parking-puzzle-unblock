@@ -4,6 +4,7 @@ Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https:
 · server https://parking.8bitcat.io (Cloudflare Worker `parking`) · statistik `STATS_APP = 'parking'` · repo 8bitcat/car-parking-puzzle-unblock.
 
 ## Balansen (23 dec 2026, grenen `balans`, inte släppt)
+- I BALANS enligt `krav.mjs` (24 dec): sex saker i garaget öppnas på en klarad bana, se `oppen()` i js/spar.js.
 - Bygger på master eed4165 (1.0.2 ute som självuppdatering, appversion 1.0.1 hos Apple). Innehåller också `tools/slapp.mjs` från grenen `sjalvupp`.
 - Prov: `node tools/balansprov.mjs` (alla banor lösbara, fem gamla sparfiler, ett erbjudande per pass) och `node tools/prov.mjs`.
 - Mätning: `C:/GamesProjects/balansagenten`, `node adaptrar/carparkingunblock.mjs regular 1 --kopia carparkingunblock-balans`.

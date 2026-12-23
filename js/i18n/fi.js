@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Lahja jokaisesta pelipäivästä: +10 % päivässä, jopa tuplasti kolikoita. Jos päivä jää väliin, et menetä mitään.",
   "{0} days played: +{1}%": "{0} pelipäivää: +{1} %",
   "Only once, for 72 hours.": "Vain kerran, 72 tunnin ajan.",
+  "Clear level {0}": "Läpäise taso {0}",
 };

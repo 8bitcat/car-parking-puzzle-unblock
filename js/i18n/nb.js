@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "En gave for hver dag du spiller: +10 % per dag, opptil doble mynter. Mister du en dag, beholder du alt.",
   "{0} days played: +{1}%": "{0} spilledager: +{1} %",
   "Only once, for 72 hours.": "Bare én gang, i 72 timer.",
+  "Clear level {0}": "Klar nivå {0}",
 };

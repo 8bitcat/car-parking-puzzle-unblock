@@ -192,4 +192,5 @@ export default {
   "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.": "Oynadığın her gün bir hediye: günde +%10, iki katına kadar altın. Bir gün kaçırırsan hiçbir şey kaybetmezsin.",
   "{0} days played: +{1}%": "{0} oyun günü: +%{1}",
   "Only once, for 72 hours.": "Sadece bir kez, 72 saat boyunca.",
+  "Clear level {0}": "{0}. bölümü geç",
 };

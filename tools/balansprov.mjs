@@ -19,6 +19,10 @@ console.log(`banor: 1–${TILL}, 60 dagens och 100 veckans lösta, djup i Nattsk
 // ---- 2 ----  priserna och avgifterna i 1.0.2
 const FORR = { linjer: [[120, 350, 800], 12], blommor: [[250, 600, 1300], 16], lyktor: [[450, 1000, 2200], 22], automat: [[900, 2600], 45], kiosk: [[1800, 4500], 70], laddare: [[3200, 7000], 95], tak: [[6000, 14000], 140] };
 for (const [id, [pris]] of Object.entries(FORR)) { const u = UPP.find((q) => q.id === id); pris.forEach((p, i) => koll(u.pris[i] <= p, `${id} nivå ${i + 1}: ${u.pris[i]} mot ${p} förr`)); }
+// upplåsningen: sakerna från 1.0.2 öppnas på samma gata som då, de nya på en egen bana och högst en sak per bana
+const KRAV = { linjer: 0, blommor: 0, lyktor: 1, automat: 1, kiosk: 2, laddare: 3, tak: 4 };
+for (const [id, k] of Object.entries(KRAV)) { const u = UPP.find((q) => q.id === id); koll(!u.bana && u.krav <= k, `${id} öppnas senare än i 1.0.2`); }
+{ const b = UPP.filter((u) => !(u.id in KRAV)).map((u) => u.bana); koll(b.length === 6 && b.every((x) => x > 0 && x < SISTA) && new Set(b).size === 6, `de nya sakernas banor ${b}`); }
 for (let n = 1; n <= 400; n++) koll(myntFor(n, 3, false) >= 25 + Math.min(60, Math.floor(n * 0.9)), `bana ${n} ger mindre än förr`);
 const H = 36e5, nu = Date.now(), dag = (n) => { const d = new Date(nu - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const full = Object.fromEntries(Object.entries(FORR).map(([k, [p]]) => [k, p.length]));
