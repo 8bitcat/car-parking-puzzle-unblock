@@ -417,6 +417,35 @@ async function asn() {
   console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
 }
 
-const K = { asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+// sista kontrollen före inskick, snål med anrop: node app/tools/asc-app.mjs forkoll   (exitkod 1 = skicka inte)
+async function forkoll() {
+  const app = await appen(), v = await versionAv(app), fel = [];
+  if (v.attributes.releaseType !== 'AFTER_APPROVAL') fel.push('releaseType ' + v.attributes.releaseType);
+  const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
+  if (b?.data?.attributes.processingState !== 'VALID') fel.push('inget VALID-bygge kopplat');
+  const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`); let n = 0;
+  if (lok.length !== Object.keys(SPRAK).length) fel.push(`${lok.length} språk`);
+  for (const l of lok) {
+    if (!l.attributes.whatsNew) fel.push(`${l.attributes.locale}: Nyheter saknas`);
+    const j = await call('GET', `/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets?include=appScreenshots&limit=50&limit[appScreenshots]=10`);
+    for (const typ of ['APP_IPHONE_67', 'APP_IPAD_PRO_3GEN_129']) {
+      const ids = (j.data.find((x) => x.attributes.screenshotDisplayType === typ)?.relationships?.appScreenshots?.data || []).map((x) => x.id);
+      const klara = (j.included || []).filter((x) => ids.includes(x.id) && x.attributes.assetDeliveryState?.state === 'COMPLETE').length;
+      n += klara; if (klara !== 6 || ids.length !== 6) fel.push(`${l.attributes.locale} ${typ}: ${klara}/${ids.length} bilder klara`);
+    }
+  }
+  const rd = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/appStoreReviewDetail`));
+  if (!rd?.data?.attributes.notes || !rd.data.attributes.contactPhone) fel.push('granskningsuppgifterna är inte ifyllda');
+  const av = await alla(`/v2/appAvailabilities/${app.id}/territoryAvailabilities?include=territory&limit=200`);
+  const chn = av.find((t) => t.relationships?.territory?.data?.id === 'CHN');
+  if (!chn || chn.attributes.available) fel.push('Kina är inte avstängt');
+  const kr = await alla(`/v1/apps/${app.id}/betaFeedbackCrashSubmissions?limit=50`);
+  if (kr.length) fel.push(`${kr.length} kraschrapporter från TestFlight – läs dem`);
+  console.log(`${v.attributes.versionString} bygge ${b?.data?.attributes.version}: ${lok.length} språk, ${n} bilder klara, ${av.filter((t) => t.attributes.available).length} länder, Kina ${chn?.attributes.available ? 'PÅ' : 'av'}, ${kr.length} krascher`);
+  if (fel.length) { console.log('FEL:\n  ' + fel.join('\n  ')); process.exit(1); }
+  console.log('✓ förkollen godkänd');
+}
+
+const K = { asn, forkoll, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

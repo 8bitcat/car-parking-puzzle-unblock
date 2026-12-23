@@ -26,3 +26,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-22 Ny appikon med större bilar och Gus. Den och nya App Store-bilder går ut i appversion 1.0.1 direkt efter att 1.0 är godkänd.
 - 2026-12-22 TestFlight 1.0 (4) med omritningen är ute till Carl. Självuppdateringen 1.0.1 väntar på att 1.0 godkänns.
 - 2026-12-23 Långa ord (turkiska, spanska, malajiska, polska) gick utanför knapparna: ikonen släpps när texten behöver platsen, och turkiska julbussen heter «NOEL ARACI». Ute som 1.0.2. Kollas med `node tools/textbredd.mjs`.
+- 2026-12-23 1.0 godkänd. Självuppdatering 1.0.2 ute och appversion 1.0.1 (5) inskickad (3397f375) med ny ikon och nya bilder. App Store-texterna i övrigt oförändrade, bara Nyheter är ny.
