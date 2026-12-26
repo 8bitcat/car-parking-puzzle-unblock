@@ -1,25 +1,16 @@
-# Car Parking Puzzle: Unblock – överlämning (2026-12-23)
+# Car Parking Puzzle: Unblock – överlämning (2026-12-26)
 
 Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https://8bitcat.github.io/car-parking-puzzle-unblock/
 · server https://parking.8bitcat.io (Cloudflare Worker `parking`) · statistik `STATS_APP = 'parking'` · repo 8bitcat/car-parking-puzzle-unblock.
 
-## Balansen (23 dec 2026, grenen `balans`, inte släppt)
-- I BALANS enligt `krav.mjs` (24 dec): sex saker i garaget öppnas på en klarad bana, se `oppen()` i js/spar.js.
-- Bygger på master eed4165 (1.0.2 ute som självuppdatering, appversion 1.0.1 hos Apple). Innehåller också `tools/slapp.mjs` från grenen `sjalvupp`.
-- Prov: `node tools/balansprov.mjs` (alla banor lösbara, fem gamla sparfiler, ett erbjudande per pass) och `node tools/prov.mjs`.
-- Mätning: `C:/GamesProjects/balansagenten`, `node adaptrar/carparkingunblock.mjs regular 1 --kopia carparkingunblock-balans`.
-- Släpp från master: `git merge --ff-only balans` och sedan `node tools/slapp.mjs 1.0.3 "Nattskiftet: 100 nya banor, och mycket mer att bygga i garaget."`.
-  Skriptet stannar om en version ligger hos App Review.
-
-## Läget nu (23 dec 2026)
-- **1.0 är godkänd och ute** (bygge 3 + 6 köp, inskick 9cc47838 COMPLETE).
-- **Självuppdatering 1.0.2 är ute** (omritningen + långa ord får plats i knapparna). Kollad: 1.0-koden hämtar paketet och sha256 stämmer.
-- **Appversion 1.0.1 bygge 5 är inskickad** 23 dec 11:06, inskick `3397f375-d2e8-4de4-9c85-83dce52ef32a`, WAITING_FOR_REVIEW,
-  AFTER_APPROVAL. Ny appikon, 180 nya App Store-bilder och Nyheter på 15 språk. Bygget innehåller spelversion 1.0.2.
-- TestFlight: bygge 5 VALID och IN_BETA_TESTING, Carl INSTALLED.
-- App Store-bilderna byts när 1.0.1 godkänns: siffrorna före och efter går inte att jämföra rakt av.
-- Spelet har inget Game Center. Allt ligger på `master`; grenen `omritning` är mergad.
-- Medan 1.0.1 granskas går ingen självuppdatering ut, bara TestFlight-byggen.
+## Läget nu (26 dec 2026)
+- **Appversion 1.0.1 är godkänd och ute.** Inget väntar hos Apple.
+- **Självuppdatering 1.0.4 är ute:** Nattskiftet (bana 101–200) från 1.0.3 och köpskyddet.
+- **I BALANS** på 1.0.4 (`krav.mjs carparkingunblock`, mätt 26 dec): 15 mål klaras, 4 gäller inte, 0 missar. Sex saker i garaget
+  öppnas på en klarad bana, se `oppen()` i js/spar.js. Prov: `node tools/balansprov.mjs` och `node tools/prov.mjs`.
+- **Apprapporten är klar:** https://kingensdator.taildec823.ts.net/rapport/car-parking-puzzle-unblock/ med 32 förslag.
+  Underlag och byggskript: `C:/GamesProjects/kontrolltorn/app/rapporter/_verktyg/carparking/` (`bygg.py`, `ux.mjs`, `film.mjs`, `mock.mjs`).
+- Spelet har inget Game Center. Allt ligger på `master`.
 
 ## Släppa och kolla
 - Självuppdatering: höj VERSION i js/config.js, `node app/paket.mjs`, skriv version, zip och sha256 i version.json, committa, `bash tools/push.sh origin master`.
@@ -36,14 +27,8 @@ Apple ID 6850263712 · bundle `io.eightbitcat.carparkingunblock` · Pages https:
   gratis i 174 länder utan Kina, App Privacy (6 rader, inget kopplat), DSA, serveraviseringar till /asn, push på App ID:t.
 - Server driftsatt och testad (`node server/test.mjs` → SERVERTEST GODKÄNT). Pages med privacy/support/version.json.
 
-## Väntar
-- **På Apple:** granskningen av 1.0.1. Inget att göra förrän Apple svarar.
-
 ## Nästa steg när jag väcks
-- **Godkänd:** 1.0.1 släpps själv. Kolla att butiken visar nya ikonen och bilderna.
-- **Avslag:** läs avslaget (`node app/tools/asc-app.mjs inskick`), slå upp i `D:\GamesProjects\APPLE-FEL.md`, rätta,
-  bygg nytt (byggkön, `ios-linux/kor-bygg.sh 1.0.1`), `asc-app.mjs bygge` och `skicka` (skickar om samma inskick).
-  Ett 4.3-avslag besvaras inte – visa Carl en plan först.
+- Bygg förslagen i rapporten när tornet skickar listan. Allt som ändrar myntflödet mäts av «balans fixaren» först.
 - Senare: AI-ljud (ACE-Step + Stable Audio) som självuppdatering när GPU-kön öppnar (`node app/paket.mjs` + version.json).
 
 ## Öppna frågor
