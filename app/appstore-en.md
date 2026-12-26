@@ -35,7 +35,7 @@ YOUR OWN CAR PARK
 Coins paint fresh lines, plant flower boxes, light street lamps and build a ticket machine, an ice cream kiosk, chargers and a solar roof. Drivers pay parking fees even while you are away. There are 13 things to build, and then a second car park down by the harbour with a crane, a lighthouse and a car ferry.
 
 A REASON TO COME BACK
-A harder daily jam that is the same for everyone, a daily gift that grows through the week, and Rush Hour, where new cars roll in for 75 seconds. The vehicle of the week has its own street: the Christmas bus in December, then the school bus, the caravan, the bin truck, the ice cream truck and the fire truck take turns. Every vehicle you get out counts towards the car album with 24 stickers.
+A harder daily jam that is the same for everyone, a daily gift that grows through the week, and Peak Hour, where new cars roll in for 75 seconds. The vehicle of the week has its own street: the Christmas bus in December, then the school bus, the caravan, the bin truck, the ice cream truck and the fire truck take turns. Every vehicle you get out counts towards the car album with 24 stickers.
 
 HELPERS WHEN YOU ARE STUCK
 Hint shows a car that can go, Undo takes back a crash and the tow truck lifts any car away. Every level can be solved without them and replayed for free.
@@ -59,7 +59,7 @@ car escape,traffic,puzzle games,unpark,logic,brain,bus,jam,pixel,parking lot,sli
 ```
 • 100 new levels: the Night Shift
 • A second car park by the harbour with eight things to build
-• Rush Hour: 75 seconds of new cars rolling in
+• Peak Hour: 75 seconds of new cars rolling in
 • The car album with 24 stickers
 • The same daily jam as your friends, and build your own jam to send to a friend
 • Four new vehicles of the week, starting with the school bus
@@ -85,7 +85,7 @@ https://8bitcat.github.io/car-parking-puzzle-unblock/
 ```
 1) No account or login. The first start goes straight into level 1 with a short guide by Gus the cat that points at the real car and buttons (the player taps them to continue). It can be skipped, and started again under Settings (gear, top right) → "Guide with Gus".
 
-2) How to play (portrait, one hand): every vehicle has an arrow. Tap a vehicle and it drives that way: out of the car park if the road is clear, otherwise it bumps into the first vehicle in the way (a crash; three per level). The bottom row has "Tow" (lift any car away), "Undo" (take back a crash) and "Hint" (shows a car that can go). There are 200 levels: five streets with 20 levels each and the Night Shift with 100. Rush Hour (75 seconds, opens after level 15), the daily jam and the vehicle of the week are on the map screen. Every level is generated to be solvable and can be replayed for free.
+2) How to play (portrait, one hand): every vehicle has an arrow. Tap a vehicle and it drives that way: out of the car park if the road is clear, otherwise it bumps into the first vehicle in the way (a crash; three per level). The bottom row has "Tow" (lift any car away), "Undo" (take back a crash) and "Hint" (shows a car that can go). There are 200 levels: five streets with 20 levels each and the Night Shift with 100. Peak Hour (75 seconds, opens after level 15), the daily jam and the vehicle of the week are on the map screen. Every level is generated to be solvable and can be replayed for free.
 
 3) Purpose and audience: a cosy car parking puzzle for all ages. No violence, no chat, no text or pictures from players, no gambling, no random rewards bought with money and no ads.
 

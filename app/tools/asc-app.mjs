@@ -438,7 +438,7 @@ async function forkoll() {
     for (const typ of ['APP_IPHONE_67', 'APP_IPAD_PRO_3GEN_129']) {
       const ids = (j.data.find((x) => x.attributes.screenshotDisplayType === typ)?.relationships?.appScreenshots?.data || []).map((x) => x.id);
       const klara = (j.included || []).filter((x) => ids.includes(x.id) && x.attributes.assetDeliveryState?.state === 'COMPLETE').length;
-      n += klara; if (klara !== 6 || ids.length !== 6) fel.push(`${l.attributes.locale} ${typ}: ${klara}/${ids.length} bilder klara`);
+      n += klara; if (klara !== 8 || ids.length !== 8) fel.push(`${l.attributes.locale} ${typ}: ${klara}/${ids.length} bilder klara`);
     }
   }
   const rd = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/appStoreReviewDetail`));

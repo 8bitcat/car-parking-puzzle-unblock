@@ -440,7 +440,7 @@
   "sv": "Allt klart den här veckan!"
  },
  {
-  "en": "RUSH",
+  "en": "PEAK",
   "sv": "RUSNING"
  },
  {
@@ -1068,7 +1068,7 @@
   "sv": "Dagens stockning {0} i Car Parking Puzzle: {1}, krockar: {2}. Alla får samma bana. Slår du mig?"
  },
  {
-  "en": "Rush hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.",
+  "en": "Peak hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.",
   "sv": "Rusningstid! Nya bilar rullar in i 75 sekunder. Kör ut dem innan parkeringen är full."
  },
  {
@@ -1100,7 +1100,7 @@
   "sv": "VECKANS {0}/5"
  },
  {
-  "en": "RUSH HOUR",
+  "en": "PEAK HOUR",
   "sv": "RUSNINGSTID"
  },
  {

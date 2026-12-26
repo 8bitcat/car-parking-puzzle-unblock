@@ -41,7 +41,7 @@ function forstaDagens() { return gor({ ...recept(6), seed: Number(idag().replace
 
 // ---------- Gus råd: en mening första gången något nytt står på banan ----------
 const RAD = {
-  rus: ['Rush hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.', 'Rusningstid! Nya bilar rullar in i 75 sekunder. Kör ut dem innan parkeringen är full.'],
+  rus: ['Peak hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.', 'Rusningstid! Nya bilar rullar in i 75 sekunder. Kör ut dem innan parkeringen är full.'],
   prov: ['Test drive! In this jam every car is a vintage car.', 'Provkörning! På den här banan är alla bilar veteranbilar.'],
   glass: ['New! The ice cream van drives out whichever way is free.', 'Nytt! Glassbilen kör ut åt det håll som är fritt.'],
   bom: ['New! The gate opens when a car in the same colour has left.', 'Nytt! Bommen öppnas när en bil i samma färg har kört ut.'],
@@ -316,7 +316,7 @@ function hud(nu, L, c) {
   const B = P.B, y = V.top;
   bild(panel(V.W, y + 41, 'ner'), 0, 0); bild(panel(V.W, V.bot + 65, 'upp'), 0, V.H - V.bot - 65);
   ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'orange' });
-  const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : P.rus ? T(['RUSH HOUR', 'RUSNINGSTID']) : P.typ === 'jam' ? T(['FRIEND JAM', 'KOMPISBANA']) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
+  const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : P.rus ? T(['PEAK HOUR', 'RUSNINGSTID']) : P.typ === 'jam' ? T(['FRIEND JAM', 'KOMPISBANA']) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
   const pw = textW(tal(S.mynt)) + 24, rw = Math.max(60, textW(rub) + 20), rcx = Math.max(31 + rw / 2, Math.min(V.W / 2, V.W - pw - 9 - rw / 2));   // aldrig bakom mynten
   rubrik(rub, rcx, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
   myntPill(V.W - 4 - pw, y + 4, visMynt());

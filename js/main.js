@@ -147,7 +147,7 @@ function start(nu) {
   const sy = kortY + kortH + 6;
   // rusningstid öppnas efter bana 15 och ligger bredvid Spela
   const rusW = S.bana >= RUS.fran ? 58 : 0;
-  if (rusW) knappa('kort-rus', kx + kw - rusW, sy, rusW, spelaH, T(['RUSH', 'RUSNING']), () => spela('rus'), { farg: 'orange', undertext: S.rus.rek ? T(['Best {0}', 'Bäst {0}'], S.rus.rek) : T(['New!', 'Nytt!']), prick: !S.rus.n });
+  if (rusW) knappa('kort-rus', kx + kw - rusW, sy, rusW, spelaH, T(['PEAK', 'RUSNING']), () => spela('rus'), { farg: 'orange', undertext: S.rus.rek ? T(['Best {0}', 'Bäst {0}'], S.rus.rek) : T(['New!', 'Nytt!']), prick: !S.rus.n });
   knappa('spela', kx, sy, kw - (rusW ? rusW + 4 : 0), spelaH, arBoss(S.bana) ? T(['PLAY  BOSS {0}', 'SPELA  BOSS {0}'], S.bana) : T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => spela(), { farg: 'gron', ikon: 'pil' });
   topp();
   flikar();

@@ -7,9 +7,9 @@ N = {
 'en': ("200 traffic jams to solve, a second car park by the harbour and an album with 24 car stickers. Tap the cars out of jam-packed car parks in the right order.",
  "200 LEVELS, NEW RULES", "After Hill Road the Night Shift opens: 100 more levels under the street lamps, with several rules at once.",
  "There are 13 things to build, and then a second car park down by the harbour with a crane, a lighthouse and a car ferry.",
- "A harder daily jam that is the same for everyone, a daily gift that grows through the week, and Rush Hour, where new cars roll in for 75 seconds. The vehicle of the week has its own street: the Christmas bus in December, then the school bus, the caravan, the bin truck, the ice cream truck and the fire truck take turns. Every vehicle you get out counts towards the car album with 24 stickers.",
+ "A harder daily jam that is the same for everyone, a daily gift that grows through the week, and Peak Hour, where new cars roll in for 75 seconds. The vehicle of the week has its own street: the Christmas bus in December, then the school bus, the caravan, the bin truck, the ice cream truck and the fire truck take turns. Every vehicle you get out counts towards the car album with 24 stickers.",
  "Compare your result in the daily jam, or build your own jam and send it to a friend.",
- "• 100 new levels: the Night Shift\n• A second car park by the harbour with eight things to build\n• Rush Hour: 75 seconds of new cars rolling in\n• The car album with 24 stickers\n• The same daily jam as your friends, and build your own jam to send to a friend\n• Four new vehicles of the week, starting with the school bus\n• All of Pixelport is redrawn"),
+ "• 100 new levels: the Night Shift\n• A second car park by the harbour with eight things to build\n• Peak Hour: 75 seconds of new cars rolling in\n• The car album with 24 stickers\n• The same daily jam as your friends, and build your own jam to send to a friend\n• Four new vehicles of the week, starting with the school bus\n• All of Pixelport is redrawn"),
 'sv': ("200 stockningar att lösa, en andra parkering nere i hamnen och ett album med 24 bilmärken. Tryck ut bilarna ur proppfulla parkeringar i rätt ordning.",
  "200 BANOR, NYA REGLER", "Efter Bergsvägen öppnar Nattskiftet: 100 banor till i lyktornas sken, med flera regler på en gång.",
  "Det finns 13 saker att bygga, och sedan en andra parkering nere i hamnen med kran, fyr och bilfärja.",
@@ -123,7 +123,7 @@ for l, n in N.items():
         p = byt('Promotional Text', lambda _: n[0]); d = byt('Description', lambda x: beskr(x, n)); w = byt("What's New", lambda _: n[6])
         if l == 'en':
             def noter(x):
-                x = x.replace('The map has five streets with 20 levels each.', 'There are 200 levels: five streets with 20 levels each and the Night Shift with 100. Rush Hour (75 seconds, opens after level 15), the daily jam and the vehicle of the week are on the map screen.')
+                x = x.replace('The map has five streets with 20 levels each.', 'There are 200 levels: five streets with 20 levels each and the Night Shift with 100. Peak Hour (75 seconds, opens after level 15), the daily jam and the vehicle of the week are on the map screen.')
                 x = x.replace('no user generated content, no gambling', 'no text or pictures from players, no gambling')
                 x = x.replace('Adding a friend\'s code shows how far the friend has come.', 'Adding a friend\'s code shows how far the friend has come and the result in today\'s daily jam. A player can also place vehicles on an empty car park and send that puzzle to a friend they have added, or share a six-character code for it; it holds only vehicles and arrows, no text or pictures, and there is no public list of player puzzles.')
                 assert x.count('200 levels') == 1 and 'no public list' in x and 'no text or pictures from players' in x
