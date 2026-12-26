@@ -157,6 +157,36 @@ try {
   check((await post('/byten', { id: T1.id })).ut.length === 0, '/byte/klar tar bort bytet');
   for (let i = 0; i < 5; i++) await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 });
   check((await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 })).fel === 'manga', 'högst fem öppna erbjudanden');
+  // ---- dagens stockning (s3) ----
+  const J1 = await ny('Jam Ett', 'sv', TZ_DAG, tok()), J2 = await ny('Jam Två', 'en', TZ_DAG, tok()), J3 = await ny('Jam Tre', 'en', TZ_NATT, tok());
+  await post('/van', { id: J1.id, kod: J2.kod }); await post('/van', { id: J1.id, kod: J3.kod });
+  const kompis = async (a, b) => (await get(`/vanner?id=${a.id}&dag=${idag}`)).vanner.find((v) => v.kod === b.kod);
+  check((await kompis(J1, J2)).dagens === null, 'dagens är null innan kompisen har spelat');
+  check((await post('/dagens', { id: J2.id, dag: idag, krock: 1, tid: 42 })).ok, '/dagens sparar krockar och tid');
+  await post('/dagens', { id: J2.id, dag: idag, krock: 0, tid: 9 });
+  check(JSON.stringify((await kompis(J1, J2)).dagens) === '{"krock":1,"tid":42}', 'första resultatet per dag gäller och syns för kompisen');
+  check((await post('/dagens', { id: J2.id, dag: '2020-01-01', krock: 0, tid: 9 })).fel === 'dag', "/dagens med fel datum → fel:'dag'");
+  // ---- egna stockningar (s7) ----
+  const BANA = '67.b000r.b203b.s320y.g412g.k55';
+  check((await post('/jam', { id: J1.id, bana: '67.b999r' })).fel === 'bana', '/jam med trasig bana nekas');
+  check((await post('/jam', { id: J2.id, bana: BANA, till: J3.kod })).fel === 'van', '/jam till någon som inte är kompis nekas');
+  const j1 = await post('/jam', { id: J1.id, bana: BANA, till: J2.kod, nyckel, torr: true });
+  check(j1.ok && /^[A-Z0-9]{6}$/.test(j1.jam) && /[A-Z]/.test(j1.jam), `/jam ger en kod med minst en bokstav (${j1.jam})`);
+  check(j1.push === 'Jam Ett built a traffic jam just for you. Can you clear it?', `push till kompisen: «${j1.push}»`);
+  check((await post('/jam', { id: J1.id, bana: BANA, till: J3.kod, nyckel, torr: true })).push === null, 'ingen push under tysta timmar');
+  const h1 = await get('/jam?kod=' + String(j1.jam).toLowerCase());
+  check(h1.ok && h1.bana === BANA && h1.namn === 'Jam Ett', 'GET /jam?kod= ger banan och vem som byggde');
+  check((await get('/jam?kod=ZZZZZZ')).fel === 'kod' && (await get('/jam?kod=1')).fel === 'kod', 'okänd eller trasig kod nekas');
+  check((await post('/jamar', { id: J2.id })).in[0]?.jam === j1.jam, 'mottagaren ser stockningen i sin lista');
+  const k1 = await post('/jam/klar', { id: J2.id, jam: j1.jam, krock: 2, tid: 63, nyckel, torr: true });
+  check(k1.ok && k1.push === 'Jam Två har löst stockningen du byggde. Krockar: 2', `push till byggaren: «${k1.push}»`);
+  await post('/jam/klar', { id: J2.id, jam: j1.jam, krock: 0, tid: 5 });
+  const u1 = (await post('/jamar', { id: J1.id })).ut.find((x) => x.jam === j1.jam);
+  check(u1 && u1.losta === 1 && u1.krock === 2 && u1.tid === 63 && u1.till === 'Jam Två', 'byggaren ser resultatet, och första försöket gäller');
+  await post('/jam', { id: J1.id, bana: BANA, till: J2.kod, nyckel, torr: true }); await post('/jam', { id: J1.id, bana: BANA, till: J2.kod, nyckel, torr: true });
+  check((await post('/jam', { id: J1.id, bana: BANA, till: J2.kod, nyckel, torr: true })).push === null, 'högst tre jam-push per dag och mottagare');
+  await post('/bort', { id: J1.id });
+  check((await get('/jam?kod=' + j1.jam)).fel === 'kod', '/bort tar bort stockningarna man har byggt');
 } catch (e) { check(false, 'testet kraschade: ' + (e?.stack || e)); }
 
 // ---- städning ----

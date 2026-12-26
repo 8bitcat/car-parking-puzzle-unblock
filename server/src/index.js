@@ -12,6 +12,11 @@
 //   POST /byten     {id}                  → {ok, in:[{bid, kod, namn, ge, vill, t}], ut:[{bid, kod, namn, ge, vill, status, t}]}
 //   POST /byte/svar {id, bid, ja}                                           → {ok}   (bara mottagaren, bara öppna byten)
 //   POST /byte/klar {id, bid}                                               → {ok}   (avsändaren har tagit emot svaret)
+//   POST /dagens    {id, dag, krock, tid}      → {ok}   (dagens stockning, första gången per dag; syns i /vanner som «dagens»)
+//   POST /jam       {id, bana, till?}         → {ok, jam} | {ok:false, fel:'bana'|'van'|'manga'}   (en egen stockning, sex tecken som kod)
+//   GET  /jam?kod=                            → {ok, jam, bana, namn}
+//   POST /jamar     {id}   → {ok, in:[{jam, namn, t, krock, tid}], ut:[{jam, till, t, losta, krock, tid}]}
+//   POST /jam/klar  {id, jam, krock, tid}     → {ok}   (+ push till den som byggde)
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
@@ -31,6 +36,9 @@ function cors(req) {
 const ID_RE = /^[0-9A-Za-z-]{16,64}$/;
 const KOD_RE = /^[0-9]{6}$/;
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
+const JAM_RE = /^[A-HJ-NP-Z2-9]{6}$/, JAM_TECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// banan: bredd och höjd, sedan .<typ><x><y><riktning><färg> per fordon och .<k|h><x><y> per hinder
+const BANA_RE = /^[4-7][5-9](\.[btgs][0-6][0-8][0-3][rbyglo]){4,22}(\.[kh][0-6][0-8]){0,4}$/;
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H;
 const MAX_VANNER = 30, INNE = 5 * MIN;
@@ -56,6 +64,41 @@ const TEXT = {
     tr: (n, t) => `${n} bu hafta trafikten ${t} araba çıkardı. Geçebilir misin?`,
     id: (n, t) => `${n} mengeluarkan ${t} mobil dari kemacetan minggu ini. Bisa kalahkan?`,
     ms: (n, t) => `${n} mengeluarkan ${t} kereta dari kesesakan minggu ini. Boleh kamu atasi?`,
+  },
+  // en kompis har byggt en stockning åt mottagaren (rapporten s7), och någon har löst den mottagaren byggde
+  jam: {
+    en: (n) => `${n} built a traffic jam just for you. Can you clear it?`,
+    sv: (n) => `${n} har byggt en stockning åt dig. Klarar du den?`,
+    de: (n) => `${n} hat einen Stau nur für dich gebaut. Schaffst du ihn?`,
+    fr: (n) => `${n} a construit un bouchon rien que pour toi. Tu y arrives ?`,
+    es: (n) => `${n} ha montado un atasco solo para ti. ¿Puedes resolverlo?`,
+    it: (n) => `${n} ha creato un ingorgo apposta per te. Riesci a risolverlo?`,
+    pt: (n) => `${n} montou um engarrafamento só para você. Você consegue resolver?`,
+    nl: (n) => `${n} heeft een file speciaal voor jou gebouwd. Krijg jij hem weg?`,
+    da: (n) => `${n} har bygget en kø kun til dig. Kan du løse den?`,
+    nb: (n) => `${n} har bygget en kø bare til deg. Klarer du den?`,
+    fi: (n) => `${n} rakensi ruuhkan juuri sinulle. Selvitätkö sen?`,
+    pl: (n) => `${n} – ten korek czeka specjalnie na ciebie. Rozładujesz go?`,
+    tr: (n) => `${n} sana özel bir trafik sıkışıklığı kurdu. Çözebilir misin?`,
+    id: (n) => `${n} membuat kemacetan khusus untukmu. Bisa mengurainya?`,
+    ms: (n) => `${n} membina kesesakan khas untuk kamu. Boleh selesaikan?`,
+  },
+  jamklar: {
+    en: (n, k) => `${n} cleared the jam you built. Crashes: ${k}`,
+    sv: (n, k) => `${n} har löst stockningen du byggde. Krockar: ${k}`,
+    de: (n, k) => `${n} hat deinen Stau aufgelöst. Unfälle: ${k}`,
+    fr: (n, k) => `${n} a résolu ton bouchon. Accrochages : ${k}`,
+    es: (n, k) => `${n} ha resuelto tu atasco. Choques: ${k}`,
+    it: (n, k) => `${n} ha risolto il tuo ingorgo. Scontri: ${k}`,
+    pt: (n, k) => `${n} resolveu o seu engarrafamento. Batidas: ${k}`,
+    nl: (n, k) => `${n} heeft jouw file opgelost. Botsingen: ${k}`,
+    da: (n, k) => `${n} har løst den kø, du byggede. Sammenstød: ${k}`,
+    nb: (n, k) => `${n} har løst køen du bygde. Kollisjoner: ${k}`,
+    fi: (n, k) => `${n} selvitti rakentamasi ruuhkan. Kolareita: ${k}`,
+    pl: (n, k) => `${n} – twój korek rozładowany. Stłuczki: ${k}`,
+    tr: (n, k) => `${n} kurduğun trafiği çözdü. Kaza: ${k}`,
+    id: (n, k) => `${n} mengurai kemacetan buatanmu. Tabrakan: ${k}`,
+    ms: (n, k) => `${n} menyelesaikan kesesakan yang kamu bina. Perlanggaran: ${k}`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
@@ -149,7 +192,7 @@ async function skickaPush(env, token, body, typ) {
         authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
         'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': typ, 'content-type': 'application/json',
       },
-      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: 'dagens', typ }),
+      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: typ === 'jam' || typ === 'jamklar' ? 'jamar' : 'dagens', typ }),
     });
     if (r.status === 200) return { status: 200 };
     const f = await r.json().catch(() => ({}));
@@ -166,6 +209,11 @@ async function kompisPush(env, namn, tips, lista) {
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
   if (bort.length) await hubOf(env).glomToken(bort);
   return res;
+}
+// en push till en enda mottagare (egna stockningar); en död pushkod glöms
+async function enPush(env, p, typ, ...a) {
+  const svar = await skickaPush(env, p.token, text(typ, p.sprak, ...a), typ);
+  if (borta(svar)) await hubOf(env).glomToken([p.token]);
 }
 // kom tillbaka-push (Durable Object-larm var 20:e minut): efter 3, 7 och 14 dagar utan besök, sedan tyst
 async function tillbaka(env, nu) {
@@ -221,6 +269,10 @@ export default {
         const id = url.searchParams.get('id') || '', vecka = url.searchParams.get('vecka') || '';
         if (!ID_RE.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(vecka)) return svar({ ok: false, fel: 'id', topp: [] }, 400);
         return svar(await hub.pott(id, veckaAv(vecka), nu));
+      }
+      if (sok === '/jam') {
+        const kod = (url.searchParams.get('kod') || '').toUpperCase();
+        return svar(JAM_RE.test(kod) ? await hub.jamHamta(kod) : { ok: false, fel: 'kod' });
       }
       if (sok === '/test/asn') return svar({ ok: true, rader: await hub.asnLista() });
       return svar({ ok: false, fel: 'okänd adress' }, 404);
@@ -297,6 +349,29 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));
+    // dagens stockning (rapporten s3): krockar och tid, lika bana för alla
+    if (sok === '/dagens') {
+      const dag = String(d.dag || '');
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      return svar(await hub.dagens(id, dag, heltal(d.krock, 0, 9), heltal(d.tid, 1, 5999), nu));
+    }
+    // egna stockningar till kompisar (rapporten s7)
+    if (sok === '/jam') {
+      const bana = String(d.bana || ''), till = d.till == null ? null : String(d.till).replace(/\D/g, '');
+      if (!BANA_RE.test(bana)) return svar({ ok: false, fel: 'bana' });
+      if (till != null && !KOD_RE.test(till)) return svar({ ok: false, fel: 'van' });
+      const r = await hub.jamNy(id, bana, till, nu);
+      if (r.push && !(test && d.torr)) ctx.waitUntil(enPush(env, r.push, 'jam', r.namn));
+      return svar(r.ok ? { ok: true, jam: r.jam, ...(test && d.torr ? { push: r.push ? text('jam', r.push.sprak, r.namn) : null } : {}) } : r);
+    }
+    if (sok === '/jamar') return svar(await hub.jamar(id, nu));
+    if (sok === '/jam/klar') {
+      const jam = String(d.jam || '').toUpperCase();
+      if (!JAM_RE.test(jam)) return svar({ ok: false, fel: 'kod' });
+      const k = heltal(d.krock, 0, 9), r = await hub.jamKlar(id, jam, k, heltal(d.tid, 1, 5999), nu);
+      if (r.push && !(test && d.torr)) ctx.waitUntil(enPush(env, r.push, 'jamklar', r.namn, k));
+      return svar(r.ok ? { ok: true, ...(test && d.torr ? { push: r.push ? text('jamklar', r.push.sprak, r.namn, k) : null } : {}) } : r);
+    }
     // byten av dubbletter med kompisar (rapporten s3)
     const kortId = (v) => (Number.isInteger(v) && v >= 0 && v < 1000 ? v : null);
     if (sok === '/dubb') {
@@ -344,6 +419,12 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
       CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
+    // dagens stockning (dd = dagen) och räknaren för högst tre jam-push per dag och mottagare
+    for (const k of ['dd TEXT', 'dkrock INTEGER', 'dtid INTEGER', 'jpush TEXT', 'jpushn INTEGER']) { try { this.sql.exec('ALTER TABLE spelare ADD COLUMN ' + k); } catch { /* finns redan */ } }
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS jam (jam TEXT PRIMARY KEY, fran TEXT NOT NULL, till TEXT, bana TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS jam_till ON jam (till, t);
+      CREATE INDEX IF NOT EXISTS jam_fran ON jam (fran, t);
+      CREATE TABLE IF NOT EXISTS jamres (jam TEXT NOT NULL, kod TEXT NOT NULL, krock INTEGER NOT NULL, tid INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (jam, kod));`);
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -395,10 +476,11 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb, s.dd, s.dkrock, s.dtid
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, dubb: (() => { try { return JSON.parse(s.dubb || '[]'); } catch { return []; } })(),
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
+      dagens: s.dd && s.dd === dag ? { krock: s.dkrock, tid: s.dtid } : null,
       inne: nu - s.sedd < INNE,
     }));
   }
@@ -513,9 +595,66 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM byten WHERE bid = ? AND fran = ? AND status <> 'ny'", bid, jag.kod);
     return { ok: true };
   }
+  // ---------- dagens stockning och egna stockningar (rapporten 26 dec 2026: s3 och s7) ----------
+  dagens(id, dag, krock, tid, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!jag.dd || dag > jag.dd) this.sql.exec('UPDATE spelare SET dd = ?, dkrock = ?, dtid = ? WHERE id = ?', dag, krock, tid, id);
+    return { ok: true };
+  }
+  // vem som får push nu: bara 08–22 hos mottagaren och högst tre om dagen
+  jamPush(kod, nu) {
+    const f = this.rad('SELECT id, token, sprak, tz, jpush, jpushn FROM spelare WHERE kod = ? AND token IS NOT NULL', kod);
+    if (!f) return null;
+    const l = lokal(nu, f.tz), n = f.jpush === l.dag ? f.jpushn || 0 : 0;
+    if (l.h < 8 || l.h >= 22 || n >= 3) return null;
+    this.sql.exec('UPDATE spelare SET jpush = ?, jpushn = ? WHERE id = ?', l.dag, n + 1, f.id);
+    return { token: f.token, sprak: f.sprak };
+  }
+  jamNy(id, bana, till, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (till && !this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, till)) return { ok: false, fel: 'van' };
+    if (this.rad('SELECT COUNT(*) AS n FROM jam WHERE fran = ? AND t > ?', jag.kod, nu - DAG).n >= 20) return { ok: false, fel: 'manga' };
+    let jam = '';
+    do {
+      const b = new Uint8Array(6); crypto.getRandomValues(b); jam = [...b].map((x) => JAM_TECKEN[x % JAM_TECKEN.length]).join('');
+    } while (!/[A-Z]/.test(jam) || this.rad('SELECT 1 AS x FROM jam WHERE jam = ?', jam));   // minst en bokstav: aldrig samma form som en kompiskod
+    this.sql.exec('INSERT INTO jam (jam, fran, till, bana, t) VALUES (?, ?, ?, ?, ?)', jam, jag.kod, till, bana, nu);
+    return { ok: true, jam, namn: jag.namn, push: till ? this.jamPush(till, nu) : null };
+  }
+  jamHamta(jam) {
+    const j = this.rad('SELECT j.jam, j.bana, s.namn FROM jam j LEFT JOIN spelare s ON s.kod = j.fran WHERE j.jam = ?', jam);
+    return j ? { ok: true, jam: j.jam, bana: j.bana, namn: j.namn || '?' } : { ok: false, fel: 'kod' };
+  }
+  jamar(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', in: [], ut: [] };
+    return {
+      ok: true,
+      in: this.rader(`SELECT j.jam, s.namn, j.t, r.krock, r.tid FROM jam j JOIN spelare s ON s.kod = j.fran LEFT JOIN jamres r ON r.jam = j.jam AND r.kod = ?
+        WHERE j.till = ? OR (r.kod IS NOT NULL AND j.fran <> ?) ORDER BY j.t DESC LIMIT 20`, jag.kod, jag.kod, jag.kod).map((r) => ({ jam: r.jam, namn: r.namn, t: r.t, krock: r.krock ?? null, tid: r.tid ?? null })),
+      ut: this.rader(`SELECT j.jam, s.namn AS till, j.t, (SELECT COUNT(*) FROM jamres r WHERE r.jam = j.jam) AS losta,
+        (SELECT r.krock FROM jamres r WHERE r.jam = j.jam ORDER BY r.krock, r.tid LIMIT 1) AS krock, (SELECT r.tid FROM jamres r WHERE r.jam = j.jam ORDER BY r.krock, r.tid LIMIT 1) AS tid
+        FROM jam j LEFT JOIN spelare s ON s.kod = j.till WHERE j.fran = ? ORDER BY j.t DESC LIMIT 20`, jag.kod).map((r) => ({ jam: r.jam, till: r.till ?? null, t: r.t, losta: r.losta, krock: r.krock ?? null, tid: r.tid ?? null })),
+    };
+  }
+  jamKlar(id, jam, krock, tid, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    const j = this.rad('SELECT fran FROM jam WHERE jam = ?', jam);
+    if (!j) return { ok: false, fel: 'kod' };
+    if (j.fran === jag.kod || this.rad('SELECT 1 AS x FROM jamres WHERE jam = ? AND kod = ?', jam, jag.kod)) return { ok: true };   // första försöket gäller
+    this.sql.exec('INSERT INTO jamres (jam, kod, krock, tid, t) VALUES (?, ?, ?, ?, ?)', jam, jag.kod, krock, tid, nu);
+    return { ok: true, namn: jag.namn, push: this.jamPush(j.fran, nu) };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) {
+      this.sql.exec('DELETE FROM jamres WHERE kod = ? OR jam IN (SELECT jam FROM jam WHERE fran = ?)', r.kod, r.kod); this.sql.exec('DELETE FROM jam WHERE fran = ?', r.kod);
+      this.sql.exec('DELETE FROM veckopoang WHERE id = ?', id);
+      this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
+    }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
@@ -524,6 +663,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM byten WHERE t < ?', nu - 30 * DAG);
+    this.sql.exec('DELETE FROM jamres WHERE jam IN (SELECT jam FROM jam WHERE t < ?)', nu - 60 * DAG);   // egna stockningar sparas i 60 dagar
+    this.sql.exec('DELETE FROM jam WHERE t < ?', nu - 60 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst. Bara 17–20 i mottagarens egen tid.
   plan(nu, bara) {
