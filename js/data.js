@@ -33,6 +33,19 @@ export const UPP = [
   { id: 'cafe', ikon: 'cafe', namn: ['Gus\'s Café', 'Gus kafé'], pris: trappa(480, 1050, 16), timme: 1, bonus: 1, bana: 135 },
   { id: 'stuga', ikon: 'hem', namn: ['Night Cabin', 'Nattstugan'], pris: trappa(500, 1100, 16), timme: 1, bonus: 1, bana: 146 },
 ];
+// Hamnparkeringen: den andra tomten. Den kan köpas när allt som är öppet i garaget är byggt, så att den aldrig tar mynt
+// från garaget. Åtta egna byggen med tolv nivåer var.
+export const TOMT_PRIS = 5000;
+export const HAMN = [
+  { id: 'kaj', ikon: 'kaj', namn: ['Wooden Quay', 'Träkajen'], pris: trappa(900, 2400, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'pollare', ikon: 'pollare', namn: ['Bollards', 'Pollare'], pris: trappa(1000, 2500, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'segel', ikon: 'segel', namn: ['Sailboats', 'Segelbåtar'], pris: trappa(1100, 2700, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'fisk', ikon: 'fisk', namn: ['Fish Market', 'Fiskmarknad'], pris: trappa(1200, 2900, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'kran', ikon: 'kran', namn: ['Harbour Crane', 'Hamnkran'], pris: trappa(1300, 3100, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'fyr', ikon: 'fyr', namn: ['Lighthouse', 'Fyren'], pris: trappa(1400, 3300, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'slinga', ikon: 'slinga', namn: ['String Lights', 'Ljusslingor'], pris: trappa(1500, 3400, 12), timme: 1, bonus: 1, tomt: 1 },
+  { id: 'farja', ikon: 'farja', namn: ['Car Ferry', 'Bilfärjan'], pris: trappa(1600, 3600, 12), timme: 1, bonus: 1, tomt: 1 },
+];
 export const BORTA_MAX_H = 8;       // garaget samlar avgifter i högst 8 timmar
 export const FORTSATT_PRIS = 150;   // en krock till när alla tre är förbrukade
 export const KROCKAR = 3;

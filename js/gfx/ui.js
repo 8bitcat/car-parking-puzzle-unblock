@@ -128,6 +128,16 @@ const IK = {
   bank: ['............', '............', '.pPPPPPPPPu.', '.uuuuuuuuuU.', '.pPPPPPPPPu.', '.uuuuuuuuuU.', '..tT....tT..', 'pPPPPPPPPPPu', 'uuuuuuuuuuuU', '.tT......tT.', '.tT......tT.', '.TT......TT.'],
   cafe: ['....s..s....', '...s..s.....', '....s..s....', '............', '.wwwwwwwww..', '.wuuuuuuuWW.', '.wwwwwwwwW.W', '.wwwwwwwwW.W', '.wwwwwwwwWW.', '..wwwwwwW...', '...wwwwW....', 'sSSSSSSSSSt.'],
   sol: ['..Y..Y......', '...yYYo..Y..', '.YyYYYYo....', '..YYYooo.Y..', '..nbBnBBnBBN', '..BBNBBNBBN.', '.nNNNNNNNNN.', '.bBnBBnBBN..', 'nBBNBBNBBN..', 'NNNNNNNNN...', '...T...T....', '...T...T....'],
+  album: ['.qqqqqqqqqq.', 'qRRRRRRRRRRQ', 'qRffffffffRQ', 'qRfBBBffffRQ', 'qRBcBcBfffRQ', 'qRBBBBBfYfRQ', 'qRkfffkYyYRQ', 'qRffffffYfRQ', 'qRFFFFFFFFRQ', 'qRRRRRRRRRRQ', 'qffffffffffQ', '.QQQQQQQQQQ.'],
+  ankare: ['....sSSt....', '....S..t....', '....sSSt....', '.....St.....', '..sSSSSSSt..', '.....St.....', 's....St....t', 'Ss...St...tt', '.SS..St..tt.', '.SSSSStttt..', '..tSSSttt...', '....tTT.....'],
+  kaj: ['pPPPPPPPPPPu', 'uuuuuuuuuuuU', 'pPPPPuPPPPPu', 'uuuuuUuuuuuU', 'pPPuPPPPuPPu', 'uuuUuuuuUuuU', '.uU..uU..uU.', '.uU..uU..uU.', 'cuUccuUccuUc', 'CuUCCuUCCuUC', 'BBBBBBBBBBBB', 'nnnnnnnnnnnn'],
+  pollare: ['...sSSSSt...', '..sSSSSSSt..', '..tttttttT..', '...sSStT....', '...sSStT....', '..pPpPpPu...', '..uPuPuPU...', '...sSStT.pP.', '...sSStT.uPu', '..sSSSttT.PU', '.sSSSSSttTu.', '.TTTTTTTTT..'],
+  segel: ['.....u......', '.....urR....', '....wurRR...', '....wurRRR..', '...wWuwwww..', '...wWuwwwww.', '..wwWurRRRRR', '.....u......', 'wwwwwuwwwwww', '.BBBBBBBBBn.', '..BnnnnnnN..', 'cCcCcCcCcCcC'],
+  fisk: ['............', '.....BB.....', '..bbbBBB..B.', '.bBBBBBBBBBn', 'bBkBBBBBBBn.', 'bBBBcBBBBBBn', '.bBcccBBn.Bn', '..nccccn....', '.....nn.....', 'wcwccwcwccwc', 'pPPPPPPPPPPu', '.uuuuuuuuuU.'],
+  kran: ['.........yYo', 'yY.....yYo.k', '.YYo.yYo...k', '..YyYYo....k', '..yYYo.....k', '.bBYYo....kk', '.BCYYo...gGG', '.yYYYo...GGh', '..Y..o......', '..Yo.o......', '..Y.oo......', '.YYo.YYo....'],
+  fyr: ['....qRQ.....', '...qRRRQ....', '...TyyYT....', '...TyYYT....', '..TTTTTTT...', '...wwwWW....', '...RRRqq....', '...wwwWW....', '..RRRRqqq...', '..wwwwWWW...', '..RRRRqqqQ..', '.sSSSSSttTT.'],
+  slinga: ['uU........uU', 'uUk......kuU', 'uU.kk..kk.uU', 'uUR..kk..BuU', 'uUq.Y..G.nuU', 'uU..o..h..uU', 'uU........uU', 'uUk......kuU', 'uU.kk..kk.uU', 'uUG..kk..RuU', 'uUh.B..Y.quU', 'uU..n..o..uU'],
+  farja: ['......qR....', '......qR....', '....wwwwwW..', '....wBwBwW..', '..wwwwwwwwW.', '..wBwBwBwBW.', 'wwwwwwwwwwww', 'RRkRRkRRkRRq', '.RRRRRRRRRq.', '.qqqqqqqqqQ.', 'cCcCcCcCcCcC', 'BBBBBBBBBBBB'],
 };
 export function ikon(namn) {
   return minns(`i${namn}`, () => {

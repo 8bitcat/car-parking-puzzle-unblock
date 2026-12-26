@@ -470,6 +470,89 @@ export function garageBild(W, H, upp, gata) {
     ut.park = park; ut.over = oc; ut.gusX = lx + 6 * bw - 2; ut.bilar = bilar; return ut;
   });
 }
+// ---------- hamnparkeringen: den andra tomten, vid vattnet ----------
+// samma mått på gatan och parkeringen som garaget, men med kaj, båtar och bilfärja ovanför
+export function hamnBild(W, H, upp) {
+  return minns(`hamn${W}x${H}${Object.entries(upp).filter(([k]) => HAMNSAK.includes(k)).map(([k, v]) => k + v).join()}`, () => {
+    const { Pix, rng, hash } = A(), P = Pix(W, H), rnd = rng(9), pa = [], over = [], n = (k) => upp[k] || 0, steg = (k) => (n(k) >= 8 ? 3 : n(k) >= 4 ? 2 : n(k) ? 1 : 0);
+    const dy = H - 128, gy = H - 21, kol = 8, bw = min(20, floor((W - 26) / kol)), lx = round((W - kol * bw) / 2), ly = 37 + dy, lh = gy - ly - 7, l2 = ly + lh - 31, kaj = ly - 17;
+    // marken: sand tills kajen är byggd, sedan plank vid vattnet och till sist över hela tomten
+    mark(P, 0, kaj, W, H - kaj, steg('kaj') === 3 ? 'hamn' : 'strand', 31); if (steg('kaj') && steg('kaj') < 3) mark(P, 0, kaj, W, steg('kaj') === 2 ? 22 : 14, 'hamn', 31);
+    vatten(P, 0, 0, W, kaj, 12);
+    if (steg('kaj')) { P.rect(0, kaj, W, 1, PLANK[0]); P.rect(0, kaj + 1, W, 1, PLANK[1]); P.rect(0, kaj - 3, W, 3, PLANK[4]); for (let x = 5; x < W; x += 17) { P.rect(x, kaj - 5, 4, 7, PLANK[3]); P.rect(x, kaj - 5, 4, 1, PLANK[0]); P.rect(x, kaj - 4, 1, 6, PLANK[1]); } }
+    else for (let x = 0; x < W; x++) { const y = kaj - 1 + round(sin(x / 9) * 1.4 + sin(x / 4) * 0.6); for (let j = y - 3; j < kaj + 3; j++) P.px(x, j, j < y - 1 ? VATTEN[1] : j < y + 1 ? 0xfffcf2 : SAND[1]); }
+    // gatan
+    P.rect(0, gy - 3, W, 3, KANT[1]); P.rect(0, gy - 3, W, 1, KANT[0]); P.rect(0, gy - 1, W, 1, KANT[3]); for (let x = 7; x < W; x += 9) P.rect(x, gy - 3, 1, 2, KANT[2]);
+    for (let y = gy; y < H; y++) for (let x = 0; x < W; x++) P.px(x, y, asfalt(VAG, 6)(x, y)); for (let x = 3; x < W; x += 13) P.rect(x, gy + 10, 7, 1, GUL[2]);
+    // parkeringen, med blå rutor
+    kantsten(P, lx - 7, ly - 4, kol * bw + 14, lh + 8, 5); rrect(P, lx - 4, ly - 1, kol * bw + 8, lh + 2, 3, asfalt(ASFALT, 14));
+    const ux = lx + kol * bw - 22; for (let y = ly + lh; y < gy; y++) P.rect(ux, y, 20, 1, ASFALT[2]); P.rect(ux - 1, ly + lh + 1, 1, gy - ly - lh - 1, KANT[0]); P.rect(ux + 20, ly + lh + 1, 1, gy - ly - lh - 1, KANT[0]);
+    const tot = HAMNSAK.reduce((a, k) => a + n(k), 0), platser = min(15, 5 + floor(tot / 8)), plats = [];
+    for (let i = 0; i < 15; i++) plats.push([lx + (i < 8 ? i : i - 8) * bw, i < 8 ? ly : l2, i < 8 ? 0 : 1]);
+    for (const [x, y, r] of plats) for (const xx of [x, x + bw]) for (let j = 0; j < 27; j++) P.px(xx, y + j + (r ? 3 : 0), BLA[1]);
+    const farger = ['bla', 'vit', 'rod', 'gul', 'orange', 'gron', 'lila', 'rosa'], bilar = [];
+    let kvar = platser; plats.forEach(([x, y, r], i) => { if (kvar <= 0 || rnd() < 0.2) return; kvar--; bilar.push({ f: { typ: i % 6 === 4 ? 'taxi' : 'bil', farg: farger[floor(rnd() * 8)], len: 2, dir: r ? 0 : 2, id: i }, x: x + ((bw - 14) >> 1), y: y - 1 }); });
+    // på vattnet
+    if (n('farja')) pa.push([farja(steg('farja')), -4, kaj - 31]);
+    for (let i = 0; i < steg('segel'); i++) pa.push([segelbat(i), [66, 88, 47 + 62][i] + (W > 200 ? 8 : 0), kaj - 25 - [0, 5, 2][i]]);
+    // på kajen
+    if (n('fyr')) pa.push([litenFyr(steg('fyr')), W - 21, ly - 37]);
+    if (n('kran')) pa.push([hamnkran(steg('kran')), W - 56, ly - 36]);
+    if (n('fisk')) pa.push([fiskbod(steg('fisk')), round(W / 2) - 34, ly - 27]);
+    if (n('pollare')) { const m = 2 + steg('pollare') * 2, avst = (W - 26) / m; for (let i = 0; i <= m; i++) { const x = round(6 + i * avst); pa.push([liten(), x, kaj - 5]); if (i < m && steg('pollare') > 1) over.push([rep(round(avst) - 6), x + 7, kaj]); } }
+    const ut = P.canvas(), ug = ut.getContext('2d'); for (const [Q, x, y] of pa.sort((a, b) => a[2] + a[0].h - b[2] - b[0].h)) ug.drawImage(Q, x, y);
+    const O = Pix(W, H);
+    // ljusslingorna hänger över bilarna, mellan stolpar vid kanten
+    for (let r = 0; r < steg('slinga'); r++) {
+      const y0 = [ly + 24, ly + lh - 14, ly - 6][r], delar = 4, L = (kol * bw + 8) / delar;
+      for (let d = 0; d < delar; d++) for (let i = 0; i <= L; i++) { const t = i / L, x = round(lx - 4 + d * L + i), y = y0 + round(sin(t * PI) * 6); O.px(x, y, TRA[4]); if (i % 7 === 3) { const R = [ROD, GUL, RAMP.gron, BLA][(floor(i / 7) + d) % 4]; O.rect(x - 1, y + 1, 3, 3, R[1]); O.px(x - 1, y + 1, R[0]); O.px(x + 1, y + 3, R[3]); O.px(x, y + 4, R[2]); } }
+      for (let d = 0; d <= delar; d++) { const x = round(lx - 4 + d * L); O.rect(x - 1, y0 - 3, 3, 14, TRA[2]); O.rect(x - 1, y0 - 3, 1, 14, TRA[0]); O.rect(x + 1, y0 - 2, 1, 13, TRA[4]); O.px(x, y0 - 4, GUL[1]); }
+    }
+    const oc = O.canvas(), og = oc.getContext('2d'); for (const [Q, x, y] of over) og.drawImage(Q, x, y);
+    void hash; ut.park = true; ut.over = oc; ut.gusX = lx + 6 * bw - 2; ut.bilar = bilar; return ut;
+  });
+}
+const HAMNSAK = ['kaj', 'pollare', 'segel', 'fisk', 'kran', 'fyr', 'slinga', 'farja'];
+// bilfärjan från sidan: skrov, bildäck och hytter. Fler våningar och bilar på däck med nivåerna
+const farja = (s) => minns('farja' + s, () => med(68, 34, (Q) => {
+  for (let y = 0; y < 9; y++) for (let x = 2 + (y > 5 ? y - 5 : 0); x < 64 - floor(y * 0.8); x++) Q.px(x, 21 + y, y === 0 ? VIT[0] : y < 4 ? val(ROD, 1 + y * 0.5) : y === 4 ? VIT[1] : val(BLA, 1.2 + y * 0.28));
+  for (let x = 8; x < 56; x += 7) { Q.rect(x, 23, 2, 2, PLAT[0]); Q.px(x + 1, 24, PLAT[2]); }
+  // bildäcket
+  Q.rect(3, 20, 60, 1, STEN[2]); for (let x = 4; x < 62; x += 4) Q.rect(x, 18, 1, 2, VIT[1]); Q.rect(3, 17, 60, 1, VIT[0]);
+  lada(Q, 24, 9, 32, 9, VIT); for (let x = 27; x < 54; x += 5) fonster(Q, x, 12, 3, 3, true);
+  if (s > 1) { lada(Q, 30, 3, 20, 7, VIT); for (let x = 33; x < 48; x += 5) fonster(Q, x, 5, 3, 2, false); }
+  const sy = s > 1 ? 0 : 3; ror(Q, 43, sy, 5, s > 1 ? 4 : 7, ROD); Q.rect(43, sy, 5, 1, MORK);
+  if (s > 2) for (const [x, R] of [[5, ROD], [14, GUL]]) { Q.rect(x, 16, 8, 3, R[2]); Q.rect(x + 1, 14, 5, 2, R[1]); Q.rect(x + 2, 14, 2, 2, PLAT[0]); Q.rect(x, 16, 8, 1, R[0]); Q.px(x + 1, 19, MORK); Q.px(x + 6, 19, MORK); }
+  Q.rect(58, 13, 1, 5, STEN[2]); Q.rect(59, 13, 4, 2, GUL[1]); Q.rect(59, 15, 4, 1, BLA[2]);
+}, false));
+const segelbat = (i) => minns('segelbat' + i, () => med(22, 26, (Q) => {
+  const R = [ROD, RAMP.gron, LILA][i];
+  Q.rect(10, 1, 1, 19, TRA[2]); for (let y = 2; y < 18; y++) { const b = floor((y - 1) * 0.5); for (let x = 0; x < b; x++) Q.px(11 + x, y, floor(y / 4) & 1 ? val(R, 1 + x / 5) : val(VIT, x / 4)); if (y > 5) for (let x = 0; x < (y - 5) * 0.45; x++) Q.px(9 - x, y, val(VIT, 1.4)); }
+  for (let y = 0; y < 4; y++) Q.rect(2 + y, 19 + y, 18 - 2 * y, 1, val(i ? TRA : BLA, y + 0.4)); Q.rect(2, 19, 18, 1, VIT[0]);
+}, false));
+const litenFyr = (s) => minns('litenfyr' + s, () => med(20, 36, (Q) => {
+  for (let y = 10; y < 31; y++) { const t = (y - 10) / 21, b = round(4 + t * 2.4), rod = floor((y - 10) / 5) % 2 === 0; for (let x = -b; x < b; x++) Q.px(10 + x, y, val(rod ? ROD : VIT, 1 + (x / b) * 1.6 + ((y % 5) === 4 ? 0.4 : 0))); }
+  Q.rect(8, 25, 4, 6, TRA[3]); Q.rect(9, 25, 3, 6, TRA[2]); if (s > 1) { Q.rect(9, 17, 2, 3, MORK); Q.px(9, 17, LJUS[1]); }
+  for (let i = 0; i < 3; i++) Q.rect(2 + (i ? 0 : 1), 31 + i, 16 - (i ? 0 : 2), 1, val(STEN, i + 0.4));
+  lada(Q, 4, 9, 12, 2, STEN); Q.rect(7, 4, 6, 5, LJUS[1]); Q.rect(7, 4, 2, 5, LJUS[0]); Q.rect(11, 4, 2, 5, LJUS[2]); Q.rect(9, 4, 1, 5, TRA[3]);
+  for (let j = 0; j < 3; j++) Q.rect(8 - j, 1 + j, 4 + j * 2, 1, val(TEGEL, 0.5 + j * 0.8)); if (s > 2) { Q.rect(0, 5, 5, 2, LJUS[0]); Q.rect(15, 5, 5, 2, LJUS[0]); Q.px(0, 4, LJUS[1]); Q.px(19, 7, LJUS[1]); }
+}, 8));
+const hamnkran = (s) => minns('hamnkran' + s, () => med(38, 34, (Q) => {
+  for (const x of [17, 27]) ror(Q, x, 18, 3, 13, GUL, 0.4); Q.rect(17, 23, 13, 2, GUL[3]); Q.linje(19, 30, 28, 24, GUL[3]);
+  lada(Q, 16, 10, 15, 9, GUL); fonster(Q, 18, 12, 4, 3, false); Q.rect(25, 13, 4, 3, MORK); Q.rect(16, 17, 15, 1, GUL[3]);
+  for (let i = 0; i < 24; i++) { const y = 10 - round(i * 0.34); Q.px(27 - i, y, GUL[1]); Q.px(27 - i, y + 3, GUL[3]); if (i % 3 === 0) { Q.px(27 - i, y + 1, GUL[2]); Q.px(27 - i, y + 2, GUL[2]); } }
+  Q.rect(5, 5, 1, 13, STEN[3]); Q.linje(3, 20, 5, 17, STEN[3]); Q.linje(8, 20, 5, 17, STEN[3]); const R = [RAMP.gron, ROD, BLA][s - 1]; lada(Q, 1, 20, 10, 6, R); for (let x = 3; x < 10; x += 2) Q.rect(x, 21, 1, 4, R[2]);
+  if (s > 1) { lada(Q, 2, 27, 11, 5, BLA); for (let x = 4; x < 12; x += 2) Q.rect(x, 28, 1, 3, BLA[3]); }
+}, 12));
+const fiskbod = (s) => minns('fiskbod' + s, () => med(38, 30, (Q) => {
+  for (const x of [4, 32]) ror(Q, x, 9, 2, 18, TRA); Q.rect(6, 10, 26, 9, 0x6a4030); if (s > 1) for (let i = 0; i < 3; i++) { const x = 10 + i * 8; Q.rect(x, 11, 1, 2, STEN[1]); klot(Q, x, 15, 1, 2, [BLA, RAMP.orange, PLAT][i]); Q.px(x, 18, [BLA, RAMP.orange, PLAT][i][3]); }
+  lada(Q, 3, 19, 32, 8, TRA); for (let x = 7; x < 34; x += 5) Q.rect(x, 21, 1, 5, TRA[2]); Q.rect(3, 18, 32, 2, VIT[0]); for (let i = 0; i < 6; i++) { const R = [PLAT, RAMP.orange, BLA][i % 3]; Q.rect(5 + i * 5, 17, 3, 1, R[1]); Q.px(8 + i * 5, 17, R[2]); Q.px(5 + i * 5, 17, MORK); }
+  markis(Q, 1, 3, 36, 8, BLA); Q.rect(3, 2, 32, 1, TRA[0]); if (s > 2) { lada(Q, 13, 0, 12, 4, VIT); Q.rect(16, 1, 5, 2, RAMP.orange[2]); Q.px(21, 1, RAMP.orange[2]); Q.px(22, 2, RAMP.orange[3]); }
+}));
+const liten = () => minns('litenpollare', () => med(9, 11, (Q) => { ror(Q, 3, 3, 3, 6, STEN, 1); Q.rect(2, 2, 5, 2, STEN[1]); Q.rect(2, 2, 5, 1, STEN[0]); Q.rect(2, 9, 5, 1, STEN[3]); Q.rect(3, 6, 3, 1, TRA[0]); }, false));
+const rep = (w) => minns('rep' + w, () => { const Q = A().Pix(max(4, w), 7); for (let i = 0; i < w; i++) { const y = round(sin((i / w) * PI) * 4); Q.px(i, y, i % 3 ? TRA[1] : TRA[3]); Q.px(i, y + 1, TRA[3]); } const c = Q.canvas(); c.w = w; c.h = 7; return c; });
+// loket till bilalbumet
+export const lokBild = () => minns('lok', () => { const T = tagBild(60, 20), w = 40, c = document.createElement('canvas'); c.width = w; c.height = T.height; c.getContext('2d').drawImage(T, 0, 0, w, T.height, 0, 0, w, T.height); return c; });
 const lykta = () => PROP.gatulykta();
 const automat = () => minns('automat', () => med(16, 26, (Q) => { lada(Q, 3, 6, 10, 17, BLA); Q.rect(4, 9, 8, 5, MORK); Q.rect(5, 10, 6, 3, 0x9cf0a0); Q.rect(5, 16, 3, 3, GUL[1]); Q.rect(9, 16, 2, 1, ROD[1]); Q.rect(9, 18, 2, 1, RAMP.gron[1]); Q.rect(5, 20, 6, 1, VIT[0]); klot(Q, 8, 4, 4, 3, BLA); Q.rect(7, 2, 1, 5, VIT[0]); Q.rect(8, 2, 2, 1, VIT[0]); Q.rect(8, 4, 2, 1, VIT[0]); Q.px(9, 3, VIT[0]); }));
 const laddare = () => minns('laddare', () => med(12, 16, (Q) => { lada(Q, 2, 2, 7, 11, VIT); Q.rect(3, 3, 5, 4, RAMP.gron[2]); Q.px(6, 3, GUL[0]); Q.px(5, 4, GUL[0]); Q.px(4, 5, GUL[0]); Q.px(6, 5, GUL[0]); Q.px(5, 6, GUL[0]); Q.rect(9, 5, 1, 6, MORK); Q.px(8, 11, MORK); }));

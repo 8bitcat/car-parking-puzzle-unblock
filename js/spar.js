@@ -1,6 +1,6 @@
 // Sparfilen (localStorage «parkering.spar»): mynt, hjälpmedel, stjärnor per bana, garaget, gåvan, svit, köp och guiden.
 // spara() skriver högst en gång i sekunden, spara(true) direkt.
-import { START, UPP, BORTA_MAX_H, KOP } from './data.js';
+import { START, UPP, HAMN, TOMT_PRIS, BORTA_MAX_H, KOP } from './data.js';
 import { gataFor } from './banor.js';
 
 const NYCKEL = 'parkering.spar';
@@ -11,7 +11,7 @@ const ny = () => ({
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, nick: '', skapad: Date.now(),
   speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0, slut: 0 }, ljud: { musik: true, eff: true },
   skin: 'vanlig', forstaAngra: false, visaNyckel: false, sedd: {}, eko: 2,
-  rus: { rek: 0, n: 0, datum: '' }, utkast: '',
+  rus: { rek: 0, n: 0, datum: '' }, utkast: '', album: { n: {}, serier: [], nya: 0 },
 });
 function las() {
   try { const o = JSON.parse(localStorage.getItem(NYCKEL) || 'null'); if (o && o.v === 1) return { ...ny(), ...o, eko: o.eko || 1, gar: { ...ny().gar, ...o.gar }, kop: { ...ny().kop, ...o.kop } }; } catch { /* trasig sparfil: börja om */ }
@@ -72,14 +72,21 @@ export function geProdukt(k) {
 // ---------- garaget ----------
 export const gataNu = () => gataFor(Math.max(1, S.bana - 1));     // senast upplåsta gatan
 // är saken upplåst? Antingen en gata (krav) eller en klarad bana (bana)
-export const oppen = (u) => (u.bana ? S.bana > u.bana : u.krav <= gataNu());
+export const oppen = (u) => (u.tomt ? harTomt() : u.bana ? S.bana > u.bana : u.krav <= gataNu());
+// ---------- hamnparkeringen ----------
+export const ALLT = [...UPP, ...HAMN];
+export const byggt = (u) => (S.gar.upp[u.id] || 0) >= u.pris.length;
+export const harTomt = () => !!S.gar.hamn;
+// tomten kan köpas när allt som är öppet i garaget är byggt, tidigast på Flygfältet
+export const tomtRedo = () => !harTomt() && gataNu() >= 3 && UPP.every((u) => !oppen(u) || byggt(u));
+export function kopTomt() { if (!tomtRedo() || S.mynt < TOMT_PRIS) return false; S.mynt -= TOMT_PRIS; S.gar.hamn = 1; spara(true); return true; }
 export function timme() {
   let t = 8;   // grundavgiften: några bilar parkerar alltid
-  for (const u of UPP) t += (S.gar.upp[u.id] || 0) * u.timme;
+  for (const u of ALLT) t += (S.gar.upp[u.id] || 0) * u.timme;
   return Math.round(t * myntFaktor());
 }
 // garagets påslag på mynten från varje stockning, i procent
-export const garBonus = () => UPP.reduce((a, u) => a + (S.gar.upp[u.id] || 0) * u.bonus, 0);
+export const garBonus = () => ALLT.reduce((a, u) => a + (S.gar.upp[u.id] || 0) * u.bonus, 0);
 export const medBonus = (mynt) => Math.round(mynt * (1 + garBonus() / 100));
 // det som samlats i kassan sedan sist (högst 8 timmar)
 export function kassa(nu = Date.now()) {
