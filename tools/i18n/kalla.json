@@ -40,6 +40,30 @@
   "sv": "Allt på en gång, på de största parkeringarna"
  },
  {
+  "en": "Night Shift",
+  "sv": "Nattskiftet"
+ },
+ {
+  "en": "Tourist buses in every jam",
+  "sv": "Turistbussar i varje stockning"
+ },
+ {
+  "en": "Ice cream vans everywhere, and gates",
+  "sv": "Glassbilar överallt, och bommar"
+ },
+ {
+  "en": "Three gates in every jam",
+  "sv": "Tre bommar i varje stockning"
+ },
+ {
+  "en": "The train stands in every jam",
+  "sv": "Tåget står i varje stockning"
+ },
+ {
+  "en": "Fire trucks, trains and gates at once",
+  "sv": "Brandbilar, tåg och bommar på en gång"
+ },
+ {
   "en": "Tow Pack",
   "sv": "Bogserpaket"
  },
@@ -128,6 +152,14 @@
   "sv": "Gus säljer glass till bilisterna"
  },
  {
+  "en": "Pennants",
+  "sv": "Vimplar"
+ },
+ {
+  "en": "Palm Trees",
+  "sv": "Palmer"
+ },
+ {
   "en": "Chargers",
   "sv": "Laddstolpar"
  },
@@ -136,12 +168,28 @@
   "sv": "Elbilarna parkerar här nu"
  },
  {
+  "en": "Fountain",
+  "sv": "Fontän"
+ },
+ {
+  "en": "Benches",
+  "sv": "Parkbänkar"
+ },
+ {
   "en": "Solar Roof",
   "sv": "Solcellstak"
  },
  {
   "en": "Shade for the cars and power for the chargers",
   "sv": "Skugga åt bilarna och ström åt laddarna"
+ },
+ {
+  "en": "Gus's Café",
+  "sv": "Gus kafé"
+ },
+ {
+  "en": "Night Cabin",
+  "sv": "Nattstugan"
  },
  {
   "en": "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!",
@@ -176,6 +224,10 @@
   "sv": "HOPPA ÖVER"
  },
  {
+  "en": "Not enough coins",
+  "sv": "Inte tillräckligt med mynt"
+ },
+ {
   "en": "PLAY",
   "sv": "SPELA"
  },
@@ -186,6 +238,14 @@
  {
   "en": "SHOP",
   "sv": "BUTIK"
+ },
+ {
+  "en": "DAY",
+  "sv": "DAG"
+ },
+ {
+  "en": "NIGHT",
+  "sv": "NATT"
  },
  {
   "en": "{0}/20 to {1}",
@@ -244,6 +304,18 @@
   "sv": "SPELA  BANA {0}"
  },
  {
+  "en": "Till: {0} (max {1} h)",
+  "sv": "Kassan: {0} (högst {1} h)"
+ },
+ {
+  "en": "Clear level {0}",
+  "sv": "Klara bana {0}"
+ },
+ {
+  "en": "Opens in {0}",
+  "sv": "Öppnas i {0}"
+ },
+ {
   "en": "MY GARAGE",
   "sv": "MITT GARAGE"
  },
@@ -252,8 +324,8 @@
   "sv": "{0} mynt / timme"
  },
  {
-  "en": "Till: {0} (max {1} h)",
-  "sv": "Kassan: {0} (högst {1} h)"
+  "en": "Jams: +{0}% coins",
+  "sv": "Stockningar: +{0} % mynt"
  },
  {
   "en": "COLLECT",
@@ -276,10 +348,6 @@
   "sv": "AV"
  },
  {
-  "en": "Opens in {0}",
-  "sv": "Öppnas i {0}"
- },
- {
   "en": "hour",
   "sv": "timme"
  },
@@ -288,16 +356,8 @@
   "sv": "Lås upp {0} först"
  },
  {
-  "en": "Not enough coins",
-  "sv": "Inte tillräckligt med mynt"
- },
- {
   "en": "{0} built!",
   "sv": "{0} byggd!"
- },
- {
-  "en": "POPULAR",
-  "sv": "POPULÄRAST"
  },
  {
   "en": "BEST VALUE",
@@ -344,20 +404,20 @@
   "sv": "Köpet gick inte igenom"
  },
  {
-  "en": "DAILY GIFT",
-  "sv": "DAGENS GÅVA"
+  "en": "A gift for every day you play: +10% each day, up to double coins. Miss a day and you keep it all.",
+  "sv": "En gåva varje dag du spelar: +10 % per dag, upp till dubbla mynt. Missar du en dag står allt kvar."
  },
  {
-  "en": "A gift for every day you play. Days in a row give up to double coins.",
-  "sv": "En gåva för varje dag du spelar. Dagar i rad ger upp till dubbla mynt."
+  "en": "DAILY GIFT",
+  "sv": "DAGENS GÅVA"
  },
  {
   "en": "Day {0}",
   "sv": "Dag {0}"
  },
  {
-  "en": "{0} days in a row: +{1}%",
-  "sv": "{0} dagar i rad: +{1} %"
+  "en": "{0} days played: +{1}%",
+  "sv": "{0} speldagar: +{1} %"
  },
  {
   "en": "TAKE GIFT",
@@ -504,8 +564,8 @@
   "sv": "ERBJUDANDE: NYA GARAGET"
  },
  {
-  "en": "Only once, for 72 hours. Worth more than three times the price.",
-  "sv": "Bara en gång, i 72 timmar. Värt mer än tre gånger priset."
+  "en": "Only once, for 72 hours.",
+  "sv": "Bara en gång, i 72 timmar."
  },
  {
   "en": "NOTIFICATIONS",

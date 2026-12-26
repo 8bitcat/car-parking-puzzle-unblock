@@ -12,9 +12,22 @@ export const GATOR = [
   { id: 'flyg', namn: ['The Airfield', 'Flygfältet'], nytt: ['The train leaves when enough cars are out', 'Tåget går när tillräckligt många bilar är ute'] },
   { id: 'berg', namn: ['Hill Road', 'Bergsvägen'], nytt: ['Everything at once, on the biggest car parks', 'Allt på en gång, på de största parkeringarna'] },
 ];
+// Nattskiftet: samma fem gator efter solnedgången (bana 101–200), med fler specialfordon och djupare stockningar.
+export const NATT = ['Night Shift', 'Nattskiftet'];
+const NATTNYTT = [
+  ['Tourist buses in every jam', 'Turistbussar i varje stockning'],
+  ['Ice cream vans everywhere, and gates', 'Glassbilar överallt, och bommar'],
+  ['Three gates in every jam', 'Tre bommar i varje stockning'],
+  ['The train stands in every jam', 'Tåget står i varje stockning'],
+  ['Fire trucks, trains and gates at once', 'Brandbilar, tåg och bommar på en gång'],
+];
+for (let i = 0; i < 5; i++) GATOR.push({ ...GATOR[i], nytt: NATTNYTT[i], natt: true });
+// namnet i «{0}/20 till …» och «Öppnas i …»: första nattgatan presenterar hela Nattskiftet
+export const gataNamn = (i) => (i === 5 ? NATT : GATOR[i].namn);
 export const gataFor = (n) => Math.min(GATOR.length - 1, Math.floor((n - 1) / PER_GATA));
 export const arBoss = (n) => n % 10 === 0;
-export const SISTA = GATOR.length * PER_GATA;   // efter bana 100 fortsätter Bergsvägen med allt svårare banor
+export const SISTA = GATOR.length * PER_GATA;   // efter bana 200 fortsätter Bergsvägen i Nattskiftet
+const DAG = 100;   // de första hundra banorna är oförändrade sedan 1.0
 
 // bana 1: fem bilar som nästan alla har fri väg (kroken)
 function bana1() {
@@ -46,7 +59,8 @@ function bana2() {
 
 // receptet för bana n (n ≥ 3); svar = 0…1 lägger på svårighet (dagens stockning)
 export function recept(n, svar = 0) {
-  const g = gataFor(n), i = (n - 1) % PER_GATA, extra = Math.max(0, n - SISTA);
+  if (n > DAG && !svar) return nattRecept(n);
+  const g = Math.min(4, gataFor(n)), i = (n - 1) % PER_GATA, extra = Math.max(0, n - DAG);
   const C = Math.min(7, 4 + Math.floor((n + 4) / 20) + (svar > 0.5 ? 1 : 0));
   const R = Math.min(9, C + 1 + (n > 30 ? 1 : 0));
   const fyll = Math.min(0.86, 0.5 + n * 0.0045 + svar * 0.12 + Math.min(0.06, extra * 0.002));
@@ -68,6 +82,21 @@ export function recept(n, svar = 0) {
     seed: 7919 * n + 104729 + Math.round(svar * 1000),
   };
 }
+function nattRecept(n) {
+  const g = Math.min(4, gataFor(n) - 5), i = (n - 1) % PER_GATA;
+  const typer = { bil: 5, taxi: 1, buss: 1.6, glass: g === 1 ? 5 : 1.4, traktor: 0.6 };
+  if (g === 0 || g === 4) typer.turist = 0.9;
+  if (g === 4) typer.brand = 1.4;
+  const djup = Math.min(11, 7 + Math.ceil((n - DAG) / 25));
+  return {
+    C: 7, R: 9, antal: 24, typer, djup: [djup, djup + 4], fria: 1,
+    hinder: 1 + (i % 2),
+    bommar: g === 2 ? 3 : g === 0 ? 0 : 1 + (i % 2),
+    tag: g === 3 || (g === 4 && i % 2) ? 3 + (i % 5) : 0,
+    boss: arBoss(n),
+    seed: 7919 * n + 104729,
+  };
+}
 const cache = new Map();
 export function bana(n) {
   if (n === 1) return bana1();
@@ -77,7 +106,7 @@ export function bana(n) {
 }
 // dagens stockning: en svårare bana ur datumet (lika för alla spelare samma dag)
 export function dagensBana(datum, niva) {
-  const n = Math.max(8, Math.min(SISTA + 20, (niva | 0) + 8));
+  const n = Math.max(8, Math.min(DAG + 20, (niva | 0) + 8));
   const r = recept(n, 0.8);
   r.seed = Number(String(datum).replace(/\D/g, '')) % 2147483647;
   r.boss = false;

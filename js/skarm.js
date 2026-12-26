@@ -46,6 +46,9 @@ export function stycke(s, x, y, maxW, o = {}) {
 // genomskinlig ton över allt (för rutor)
 export function tona(a = 0.55, c = '#2a1c1e') { g.globalAlpha = a; rect(0, 0, V.W, V.H, c); g.globalAlpha = 1; }
 
+// Nattskiftet: en blå skymningston över marken och husen (bilarna ritas ovanpå och syns lika bra som på dagen)
+export function skymning(x, y, w, h) { g.globalAlpha = 0.42; rect(x, y, w, h, '#1c1c50'); g.globalAlpha = 1; }
+
 // ---------- tryck ----------
 let zoner = [], ner = null, haller = null;
 let rullar = [], rull = null;

@@ -377,7 +377,7 @@ export function scen(tema, W, H, L, c, r, seed = 1, yta = [0, H]) {
     };
     // ont om plats: de höga husen står bakom panelens kant, så att man ser gatans fasader och dörrar
     const bakom = { strand: ['kiosk', 'badtorn'], hamn: ['lador', 'kiosk', 'pollare'], gamla: ['hus0', 'hus1', 'hus2'], flyg: ['hangar', 'tunnor', 'torn'], berg: ['stuga', 'tall', 'sten'] }[tema];
-    if (uppe < 30 && uppe >= 13) { let x = 3 + floor(rnd() * 8), i = floor(rnd() * 3); for (;;) { const Q = hamta(bakom[i++ % 3]); if (x + Q.w > W) break; pa.push([Q, x, ry - 3 - Q.h]); x += Q.w + 4 + floor(rnd() * 12); } }
+    if (uppe < 30 && uppe >= 13) { let x = 3 + floor(rnd() * 8), i = floor(rnd() * 3); for (;;) { const Q = hamta(bakom[i++ % bakom.length]); if (x + Q.w > W) break; pa.push([Q, x, ry - 3 - Q.h]); x += Q.w + 4 + floor(rnd() * 12); } }
     else satt(ovan, yta[0] + 1, uppe - 1, W - 62, true);
     if (nere > 12) satt(under, nere0 + (tema === 'hamn' ? 9 : 0), nere - (tema === 'hamn' ? 9 : 0), W, false);
     const s = PROP.skylt(); if (uppe >= s.h - 2) pa.push([s, W - s.w - 1, ry - s.h - 2]);
@@ -425,14 +425,17 @@ export function kartaBild(W, H) {
 // ---------- garaget: spelarens egen parkering, som växer med uppgraderingarna ----------
 // ut.bilar = de parkerade bilarna, ut.over = det som ska ligga ovanpå bilarna (solcellstaket, lyktorna)
 export function garageBild(W, H, upp, gata) {
-  return minns(`gar${W}x${H}${JSON.stringify(upp)}${gata}`, () => {
-    const { Pix, rng } = A(), P = Pix(W, H), rnd = rng(5), pa = [], over = [], n = (k) => upp[k] || 0;
+  return minns(`gar${W}x${H}${Object.entries(upp).map(([k, v]) => k + min(6, v)).join()}${gata}`, () => {
+    const { Pix, rng } = A(), P = Pix(W, H), rnd = rng(5), pa = [], over = [], NY = ['vimplar', 'palmer', 'fontan', 'bankar', 'cafe', 'stuga'], MAX = { linjer: 3, blommor: 3, lyktor: 3, automat: 2, kiosk: 2, laddare: 2, tak: 2 };
+    // varje sak har bilder för 1–3 nivåer, resten av nivåerna syns på avgifterna
+    const n = (k) => min(MAX[k] || 1, upp[k] || 0);
+    const dy = H - 128, park = NY.some((k) => upp[k]);
     mark(P, 0, 0, W, H, 'gras', 21);
     // gatan längst ner
     const gy = H - 21; P.rect(0, gy - 3, W, 3, KANT[1]); P.rect(0, gy - 3, W, 1, KANT[0]); P.rect(0, gy - 1, W, 1, KANT[3]); for (let x = 7; x < W; x += 9) P.rect(x, gy - 3, 1, 2, KANT[2]);
     for (let y = gy; y < H; y++) for (let x = 0; x < W; x++) P.px(x, y, asfalt(VAG, 6)(x, y)); for (let x = 3; x < W; x += 13) P.rect(x, gy + 10, 7, 1, GUL[2]);
     // parkeringen
-    const platser = 6 + gata * 2, kol = 8, bw = min(20, floor((W - 26) / kol)), lx = round((W - kol * bw) / 2), ly = 29, lh = gy - ly - 7, l2 = ly + lh - 31;
+    const platser = 6 + gata * 2, kol = 8, bw = min(20, floor((W - 26) / kol)), lx = round((W - kol * bw) / 2), ly = 29 + dy, lh = gy - ly - 7, l2 = ly + lh - 31;
     kantsten(P, lx - 7, ly - 4, kol * bw + 14, lh + 8, 5); rrect(P, lx - 4, ly - 1, kol * bw + 8, lh + 2, 3, asfalt(ASFALT, 8));
     const ux = lx + kol * bw - 22; for (let y = ly + lh; y < gy; y++) P.rect(ux, y, 20, 1, ASFALT[2]); P.rect(ux - 1, ly + lh + 1, 1, gy - ly - lh - 1, KANT[0]); P.rect(ux + 20, ly + lh + 1, 1, gy - ly - lh - 1, KANT[0]);
     const nl = n('linjer'), farg = nl >= 3 ? 0xfffcf2 : nl === 2 ? GUL[1] : nl === 1 ? VIT[1] : ASFALT[0];
@@ -444,9 +447,17 @@ export function garageBild(W, H, upp, gata) {
     let kvar = min(platser, 2 + Object.values(upp).reduce((s, v) => s + v, 0)); const farger = ['rod', 'bla', 'gul', 'gron', 'lila', 'orange', 'rosa', 'vit'], bilar = [];
     plats.forEach(([x, y, r], i) => { if (kvar <= 0 || rnd() < 0.18) return; kvar--; bilar.push({ f: { typ: i % 5 === 3 ? 'taxi' : 'bil', farg: farger[floor(rnd() * 8)], len: 2, dir: r ? 0 : 2, id: i }, x: x + ((bw - 14) >> 1), y: y - 1 }); });
     // häck och träd längst upp
-    for (let x = 0; x < W - 12; x += 15) if (x < 34 || x > W - 40) pa.push([PROP.buske(x % 3), x - 2, 7]);
-    if (n('kiosk')) pa.push([PROP.kiosk(), 1, -3]); else pa.push([PROP.tall(1), 2, -2]);
-    pa.push([PROP.bjork(), W - 29, -9]);
+    for (let x = 0; x < W - 12; x += 15) if (x < 34 || x > W - 40) pa.push([PROP.buske(x % 3), x - 2, 7 + dy]);
+    if (n('kiosk')) pa.push([PROP.kiosk(), 1, -3 + dy]); else pa.push([PROP.tall(1), 2, -2 + dy]);
+    pa.push([PROP.bjork(), W - 29, -9 + dy]);
+    // parkremsan ovanför infarten: det som kommer efter Gamla stan
+    const fot = ly - 5, stall = (Q, x) => pa.push([Q, x, fot - Q.h + 2]);
+    if (n('palmer')) { stall(PROP.palm(0), W - 52); if (upp.palmer > 5) stall(PROP.palm(1), 28); }
+    if (n('stuga')) stall(PROP.stuga(), 38);
+    if (n('cafe')) stall(PROP.cafe(), 106);
+    if (n('fontan')) stall(PROP.fontan(), 78);
+    if (n('bankar')) { stall(PROP.bank(), 62); if (upp.bankar > 5) stall(PROP.bank(), 130); }
+    if (n('vimplar')) { stall(PROP.vimpel(), 0); if (upp.vimplar > 5) stall(PROP.vimpel(), W - 22); }
     if (n('automat')) { pa.push([automat(), lx + kol * bw - 14, l2 + 5]); if (n('automat') > 1) pa.push([automat(), lx + kol * bw - 27 + (rader > 1 ? 13 : 0), rader > 1 ? ly + 32 : l2 + 5]); }
     for (let i = 0; i < n('blommor') * 3; i++) { const x = lx + 26 + i * 15; if (x < ux - 14) over.push([hinderBild('blomlada', 16), x, ly + lh - 9]); }
     for (let i = 0; i < n('lyktor') * 2; i++) { const m = max(1, n('lyktor') * 2 - 1); over.push([lykta(), round(lx - 7 + (i * (kol * bw + 3)) / m), ly + lh - 23]); }
@@ -455,7 +466,7 @@ export function garageBild(W, H, upp, gata) {
     const O = Pix(W, H);
     if (n('tak')) { const kx = n('tak') > 1 ? kol : 4, tw = kx * bw; O.rect(lx + 3, ly + 17, tw - 2, 3, 0x1e1a14, 0.3); for (let k = 0; k < kx; k++) { const x = lx + k * bw + 1; O.rect(x, ly - 3, bw, 19, STEN[0]); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const pw = (bw - 4) >> 1; for (let b = 0; b < 7; b++) for (let a = 0; a < pw; a++) O.px(x + 1 + i * (pw + 1) + a, ly - 2 + j * 8 + b, a + b === 5 || a + b === 6 ? 0x8cc4f0 : b === 3 ? BLA[4] : BLA[3]); } O.rect(x, ly + 15, bw, 1, STEN[3]); } }
     const oc = O.canvas(), og = oc.getContext('2d'); for (const [Q, x, y] of over.sort((a, b) => a[2] + a[0].h - b[2] - b[0].h)) og.drawImage(Q, x, y);
-    ut.over = oc; ut.gusX = lx + 6 * bw - 2; ut.bilar = bilar; return ut;
+    ut.park = park; ut.over = oc; ut.gusX = lx + 6 * bw - 2; ut.bilar = bilar; return ut;
   });
 }
 const lykta = () => PROP.gatulykta();

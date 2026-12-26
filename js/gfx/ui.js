@@ -122,6 +122,11 @@ const IK = {
   automat: ['..bBBBBBBn..', '.bBwwwBBBBn.', '.bBwBwBBBBn.', '.bBwwwBBBBn.', '.bkkkkkkkBn.', '.bkgGgGgkBn.', '.bkkkkkkkBn.', '.bBYYBBrBBn.', '.bBYYBBgBBn.', '.bBwwwwwBBn.', '.BBwWWWwBnn.', '..NNNNNNNN..'],
   glass: ['....rrrR....', '...rwrRRR...', '..rwrRRRRq..', '..rrRRRRRq..', '.wffwfffwfW.', '.wwffffffFW.', '..pPuPuPuU..', '..PpPuPuPU..', '...PuPuPU...', '...uPuPuU...', '....PuPU....', '.....uU.....'],
   laddare: ['.sssssst....', '.sGGGGSt.k..', '.sGGyGSt..k.', '.sGyyGSt.kk.', '.sGyyyyt.kk.', '.sGGyGSt..k.', '.sGyGGSt..k.', '.sSSSSStkk..', '.sSSSSSt....', '.sSSSSSt....', '.SSSSStt....', 'TTTTTTTTT...'],
+  vimpel: ['tT..........', 'tTrrRR......', 'tTrRRRRR....', 'tTRRRRRRRq..', 'tTqqRRqq....', 'tTqq........', 'tT..........', 'tTbbBB......', 'tTbBBBBBn...', 'tTnnBnn.....', 'tT..........', 'TTT.........'],
+  palm: ['..gGG..gGG..', '.gGhhGgGhhG.', 'gGh.gGGGh.hG', 'Gh.gGuUGGh.h', '..gGhuUhGG..', '..Gh.uU.hG..', '..h..uU..h..', '.....pu.....', '....puU.....', '....puU.....', '...ppuUU....', '..FFFFFFFF..'],
+  fontan: ['.....b......', '...b.wb.b...', '..b.bwbb.b..', '..b..wb..b..', '.....wb.....', '...sSSSSt...', '.....St.....', '.bBbbStbBbn.', 'sbBBbbbBBbnt', 'sSSSSSSSSSSt', '.sSStSStSSt.', '..tttttttt..'],
+  bank: ['............', '............', '.pPPPPPPPPu.', '.uuuuuuuuuU.', '.pPPPPPPPPu.', '.uuuuuuuuuU.', '..tT....tT..', 'pPPPPPPPPPPu', 'uuuuuuuuuuuU', '.tT......tT.', '.tT......tT.', '.TT......TT.'],
+  cafe: ['....s..s....', '...s..s.....', '....s..s....', '............', '.wwwwwwwww..', '.wuuuuuuuWW.', '.wwwwwwwwW.W', '.wwwwwwwwW.W', '.wwwwwwwwWW.', '..wwwwwwW...', '...wwwwW....', 'sSSSSSSSSSt.'],
   sol: ['..Y..Y......', '...yYYo..Y..', '.YyYYYYo....', '..YYYooo.Y..', '..nbBnBBnBBN', '..BBNBBNBBN.', '.nNNNNNNNNN.', '.bBnBBnBBN..', 'nBBNBBNBBN..', 'NNNNNNNNN...', '...T...T....', '...T...T....'],
 };
 export function ikon(namn) {
