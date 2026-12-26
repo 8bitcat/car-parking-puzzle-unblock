@@ -67,6 +67,11 @@ inget riktigt namn, ingen IP-adress, ingen plats.
 
 En installation som varit tyst i 180 dagar tas bort helt. `POST /bort { id }` tar bort den direkt.
 
+**Dagens stockning och kompisbanor (1.0.6):** `POST /dagens` tar emot krockar och tid för dagens bana, och kompisarnas resultat
+följer med i kompislistan. `POST /jam` sparar en egen stockning och ger en kod på sex tecken, `GET /jam?kod=` hämtar den,
+`POST /jamar` listar skickade och mottagna, och `POST /jam/klar` säger till den som byggde. Banorna innehåller bara fordon och
+pilar, aldrig text. Högst 20 skickade och tre notiser om dagen, inga notiser 22–08.
+
 **App Privacy** (deklareras av huvudsessionen): Identifiers → User ID (installations-id och kompiskod) och Device ID
 (pushkoden), Gameplay Content (dagens resultat, rang, streak) och smeknamnet under Other User Content. Syfte App
 Functionality, kopplat till användarens id men inte till identiteten, ingen spårning. Samma sak på `privacy.html`.
