@@ -5,11 +5,11 @@ import { S } from './spar.js';
 
 const bil = (farg, n) => ({ k: 'bil-' + farg, typ: 'bil', farg, n }), buss = (farg, n) => ({ k: 'buss-' + farg, typ: 'buss', farg, n });
 export const SERIER = [
-  { id: 'smabilar', namn: ['Small Cars', 'Småbilar'], mynt: 500, bilar: [bil('rod', 8), bil('bla', 16), bil('gul', 24), bil('gron', 36), bil('orange', 48), bil('lila', 60)] },
-  { id: 'bussar', namn: ['Buses', 'Bussar'], mynt: 800, bilar: [buss('gul', 3), buss('bla', 6), buss('rod', 9), buss('gron', 12), buss('lila', 15), buss('orange', 18)] },
+  { id: 'smabilar', namn: ['Small Cars', 'Småbilar'], mynt: 500, bilar: [bil('rod', 8), bil('bla', 25), bil('gul', 45), bil('gron', 70), bil('orange', 100), bil('lila', 140)] },
+  { id: 'bussar', namn: ['Buses', 'Bussar'], mynt: 800, bilar: [buss('gul', 3), buss('bla', 7), buss('rod', 12), buss('gron', 18), buss('lila', 25), buss('orange', 35)] },
   { id: 'special', namn: ['Specials', 'Specialare'], mynt: 1200, bilar: [
-    { k: 'taxi', typ: 'taxi', farg: 'gul', n: 12 }, { k: 'veteran', typ: 'bil', farg: 'bla', vet: true, n: 1 }, { k: 'glass', typ: 'glass', farg: 'rosa', n: 20 },
-    { k: 'traktor', typ: 'traktor', farg: 'gron', n: 10 }, { k: 'tag', typ: 'tag', n: 5 }, { k: 'turist', typ: 'turist', farg: 'bla', n: 8 }] },
+    { k: 'taxi', typ: 'taxi', farg: 'gul', n: 25 }, { k: 'veteran', typ: 'bil', farg: 'bla', vet: true, n: 1 }, { k: 'glass', typ: 'glass', farg: 'rosa', n: 30 },
+    { k: 'traktor', typ: 'traktor', farg: 'gron', n: 15 }, { k: 'tag', typ: 'tag', n: 8 }, { k: 'turist', typ: 'turist', farg: 'bla', n: 12 }] },
   { id: 'veckan', namn: ['Weekly Vehicles', 'Veckans fordon'], mynt: 1500, bilar: ['skol', 'husvagn', 'sop', 'truck', 'brand', 'jul'].map((k) => ({ k, typ: k, farg: k === 'brand' || k === 'jul' ? 'rod' : k === 'sop' ? 'gron' : k === 'skol' ? 'gul' : 'bla', n: 4 })) },
 ];
 export const MARKEN = SERIER.flatMap((s) => s.bilar);
