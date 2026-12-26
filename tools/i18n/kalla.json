@@ -1,5 +1,21 @@
 [
  {
+  "en": "Small Cars",
+  "sv": "Småbilar"
+ },
+ {
+  "en": "Buses",
+  "sv": "Bussar"
+ },
+ {
+  "en": "Specials",
+  "sv": "Specialare"
+ },
+ {
+  "en": "Weekly Vehicles",
+  "sv": "Veckans fordon"
+ },
+ {
   "en": "Beach Road",
   "sv": "Strandvägen"
  },
@@ -260,6 +276,38 @@
   "sv": "Nattstugan"
  },
  {
+  "en": "Wooden Quay",
+  "sv": "Träkajen"
+ },
+ {
+  "en": "Bollards",
+  "sv": "Pollare"
+ },
+ {
+  "en": "Sailboats",
+  "sv": "Segelbåtar"
+ },
+ {
+  "en": "Fish Market",
+  "sv": "Fiskmarknad"
+ },
+ {
+  "en": "Harbour Crane",
+  "sv": "Hamnkran"
+ },
+ {
+  "en": "Lighthouse",
+  "sv": "Fyren"
+ },
+ {
+  "en": "String Lights",
+  "sv": "Ljusslingor"
+ },
+ {
+  "en": "Car Ferry",
+  "sv": "Bilfärjan"
+ },
+ {
   "en": "DAILY JAM",
   "sv": "DAGENS STOCKNING"
  },
@@ -428,8 +476,16 @@
   "sv": "timme"
  },
  {
+  "en": "HARBOUR LOT",
+  "sv": "HAMNPARKERINGEN"
+ },
+ {
   "en": "MY GARAGE",
   "sv": "MITT GARAGE"
+ },
+ {
+  "en": "HARBOUR",
+  "sv": "HAMNEN"
  },
  {
   "en": "{0} coins / hour",
@@ -446,6 +502,26 @@
  {
   "en": "+{0} coins",
   "sv": "+{0} mynt"
+ },
+ {
+  "en": "Harbour Lot",
+  "sv": "Hamnparkeringen"
+ },
+ {
+  "en": "Your second car park",
+  "sv": "Din andra parkering"
+ },
+ {
+  "en": "Finish builds: {0}/{1}",
+  "sv": "Bygg klart: {0}/{1}"
+ },
+ {
+  "en": "Build everything that is open first",
+  "sv": "Bygg allt som är öppet först"
+ },
+ {
+  "en": "The harbour lot is yours!",
+  "sv": "Hamnparkeringen är din!"
  },
  {
   "en": "Looks and horn",
@@ -710,6 +786,30 @@
  {
   "en": "Your record: {0}",
   "sv": "Ditt rekord: {0}"
+ },
+ {
+  "en": "Series full: {0}",
+  "sv": "Full serie: {0}"
+ },
+ {
+  "en": "{0} new stickers!",
+  "sv": "{0} nya klistermärken!"
+ },
+ {
+  "en": "New sticker!",
+  "sv": "Nytt klistermärke!"
+ },
+ {
+  "en": "Car album {0}/{1}",
+  "sv": "Bilalbumet {0}/{1}"
+ },
+ {
+  "en": "CAR ALBUM",
+  "sv": "BILALBUMET"
+ },
+ {
+  "en": "Drive cars out to collect stickers. A full series gives coins.",
+  "sv": "Kör ut bilar och samla klistermärken. En full serie ger mynt."
  },
  {
   "en": "FRIEND JAMS",

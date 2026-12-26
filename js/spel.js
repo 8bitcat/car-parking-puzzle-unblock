@@ -13,6 +13,7 @@ import { T, tal, klock } from './sprak.js';
 import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu, medBonus } from './spar.js';
 import { vanner } from './vanner.js';
 import { RUS, nyRusning, rullaIn, takt, upptaget } from './rusning.js';
+import { klistra } from './album.js';
 import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT, RUS_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -23,7 +24,7 @@ export function koppla(h) { H = h; }
 export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? (S.dag.n ? dagensBana(idag(), S.bana) : forstaDagens()) : typ === 'vecka' ? veckoBana(veckoNr(), k, veckansFordon()) : typ === 'rus' ? nyRusning() : typ === 'jam' ? klon(k.bana) : bana(nr);
-  P.tid = 0; P.igang = false; P.sistT = 0; P.rus = typ === 'rus' ? { nasta: takt(0), ut: 0, krock: 0 } : null; P.borjan = typ === 'dag' ? klon(P.B) : null;
+  P.tid = 0; P.igang = false; P.sistT = 0; P.rus = typ === 'rus' ? { nasta: takt(0), ut: 0, krock: 0, bilar: [] } : null; P.borjan = typ === 'dag' ? klon(P.B) : null;
   P.anim.clear(); P.eff = []; P.traffat = []; P.traffT = P.skak = P.angraT = 0;
   // efter första bossen: en bana med veteranbilar på prov
   if (typ === 'bana' && nr > 10 && nr === S.bana && !harVeteran() && !S.sedd.prov) { S.sedd.prov = nr; st8('veteran_prov'); }
@@ -125,7 +126,7 @@ function tryckFordon(f) {
     P.anim.set(f.id, { typ: 'ut', t0: nu, dir: svar.dir, f }); efterUt(tagStod, stangda, nu);
     if (P.tipsId === f.id) P.tipsId = -1;
     H?.guideHandelse('ut', f);
-    if (P.rus) { P.rus.ut++; f.syns = true; if (klar(B)) P.rus.nasta = 0; } else if (klar(B)) P.slutT = nu + 950;
+    if (P.rus) { P.rus.ut++; P.rus.bilar.push({ typ: f.typ, farg: f.farg }); f.syns = true; if (klar(B)) P.rus.nasta = 0; } else if (klar(B)) P.slutT = nu + 950;
   } else {
     ljud.tut(f.typ, vet());
     setTimeout(() => ljud.krock(), 150);
@@ -155,7 +156,8 @@ function slutaRus(nu, skal) {
   const n = P.rus.ut, forsta = S.rus.datum !== idag(), nytt = n > S.rus.rek && n > 0;
   const mynt = forsta ? medBonus(Math.min(RUS_MYNT, n)) * myntFaktor() : 0;   // bara dagens första runda ger mynt
   S.mynt += mynt; S.rus = { rek: Math.max(S.rus.rek, n), n: S.rus.n + 1, datum: idag() }; spara(true);
-  P.resultat = { skal, ut: n, krock: P.rus.krock, mynt, nytt, rek: S.rus.rek };
+  const marken = klistra(P.rus.bilar); spara(true);
+  P.resultat = { skal, ut: n, krock: P.rus.krock, mynt, nytt, rek: S.rus.rek, marken };
   if (skal === 'tid') ljud.fanfar(); else ljud.krock();
   const B = P.B; setTimeout(() => { if (P.B === B) H?.modal('rusklar', P.resultat); }, 900);
 }
@@ -208,13 +210,14 @@ function bokfor() {
   mynt = medBonus(mynt) * myntFaktor();   // garagets påslag, sedan Guldnyckeln
   S.mynt += mynt; if (P.typ === 'jam') { spara(true); return { stj, mynt: 0, gar: 0, prov: false, boss: false, nyGata: false, krock: B.krock }; }
   S.glada++;
+  const marken = klistra(B.fordon, { tag: B.tag?.borta, vet: prov || S.sedd.provKlar || harVeteran() });
   // veckans utkörda bilar (kompislistan och kompispushen på servern)
   const v = veckoNr(); if (!S.vbilar || S.vbilar.v !== v) S.vbilar = { v, n: 0 };
   S.vbilar.n += B.fordon.length;
   spara(true);
   const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
   vanner.rapportera({ stjarnor: totStj, tips: S.vbilar.n, streak: svitNu(), rang: S.bana }).catch(() => {});
-  return { stj, mynt, gar, prov, boss, nyGata, krock: B.krock };
+  return { stj, mynt, gar, prov, boss, nyGata, krock: B.krock, marken };
 }
 
 // ---------- rita ----------

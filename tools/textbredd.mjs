@@ -31,6 +31,12 @@ async function en(lang, w, h) {
   await pg.evaluate(() => { window.__test.spela('jam', 1, { bana: window.__spel.P.B, jam: 'X', namn: 'Sunny Parker 21' }); window.__test.oppna('klar', { stj: 3, mynt: 0, krock: 0, jam: { egen: true } }); }); await pg.waitForTimeout(80);
   await pg.evaluate(() => window.__test.oppna('klar', { stj: 3, mynt: 0, krock: 0, jam: { namn: 'Sunny Parker 21', jam: 'X' } })); await pg.waitForTimeout(80);
   await pg.evaluate(() => { window.__test.spela('dag'); window.__test.oppna('klar', { stj: 2, mynt: 200, krock: 1, dagens: { krock: 1, tid: 44 }, kompisar: [], bild: {} }); }); await pg.waitForTimeout(80);
+  // hamnparkeringen och bilalbumet: raderna i listan (bildens bredd − ikon − knapp), beskeden och märkesraden
+  await pg.evaluate(async () => { const [{ textW, V }, { T }, D, AL] = await Promise.all(['skarm', 'sprak', 'data', 'album'].map((f) => import(`/js/${f}.js`))); const gw = V.kw - 8, m = (s, plats) => { if (textW(s) > plats) window.__trangt[s] = [s, textW(s), plats]; };
+    for (const u of D.HAMN) m(T(u.namn), gw - 88); m(T(['Harbour Lot']), gw - 86); m(T(['Your second car park']), gw - 86); m(T(['Finish builds: {0}/{1}'], 11, 13), gw - 86);
+    m(T(['HARBOUR LOT']), V.W - 50); m(T(['HARBOUR']), 80); for (const s of [T(['Build everything that is open first']), T(['The harbour lot is yours!'])]) m(s, V.W - 36);
+    const rw = Math.min(200, V.W - 8) - 12; m(T(['Car album {0}/{1}'], 24, 24), rw - 66); m(T(['New sticker!']), rw - 66); m(T(['{0} new stickers!'], 3), rw - 66); for (const s of AL.SERIER) { m(T(['Series full: {0}'], T(s.namn)), rw - 34); m(T(s.namn), rw - 50); } });
+  await pg.evaluate(() => window.__test.oppna('album')); await pg.waitForTimeout(80);
   // byggarens tre besked, mätta direkt
   await pg.evaluate(async () => { const [{ textW, V }, { T }] = await Promise.all([import('/js/skarm.js'), import('/js/sprak.js')]); for (const [s, plus] of [[T(['Place at least four vehicles']), 0], [T(['Tap a square to place a car']), 0], [T(['It can be solved!']), 34], [T(['Stuck vehicles: {0}. Tap to turn.'], 12), 0], [T(['The car park is full']), 0], [T(['No jam has that code']), 16], [T(['You have sent 20 jams today']), 16], [T(['How full the car park is']), 0], [T(['Compare with a friend']), 16]]) if (textW(s) + plus > V.W - 6 - (plus === 16 ? 12 : 0)) window.__trangt[s] = [s, textW(s) + plus, V.W - 6]; });
   const t = await pg.evaluate(() => window.__trangt); await pg.close();
