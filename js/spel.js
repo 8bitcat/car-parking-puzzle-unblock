@@ -357,7 +357,7 @@ function hud(nu, L, c) {
 // rusningstid: klockan, bilarna ut, hur full parkeringen är och rekordet
 function hudRus(nu, y2) {
   const kvarT = Math.max(0, Math.ceil(RUS.tid - P.tid)), snart = kvarT <= 10 && Math.floor(nu / 250) % 2, u = upptaget(P.B), del = u / RUS.grans, by = V.H - V.bot - 60, w = Math.min(200, V.W - 16), x = Math.round((V.W - w) / 2);
-  bild(ikon('klocka'), 6, y2); text(klock(kvarT), 22, y2 + 4, { color: snart ? '#ffb49a' : '#fff8ec', outline: '#2a1c1e' });
+  bild(ikon('ur'), 6, y2); text(klock(kvarT), 22, y2 + 4, { color: snart ? '#ffb49a' : '#fff8ec', outline: '#2a1c1e' });
   text(T(['CARS OUT {0}', 'UTKÖRDA {0}'], P.rus.ut), V.W - 6, y2 + 4, { color: '#fff8ec', align: 'r', outline: '#2a1c1e' });
   text(T(['How full the car park is', 'Så full är parkeringen']), V.W / 2, by + 2, { color: '#e8d8bc', align: 'c', outline: '#2a1c1e' });
   const varna = del > 0.75, f = Math.round((w - 2) * Math.min(1, del));

@@ -14,7 +14,7 @@ Kör ut bilarna ur stockningen
 
 **Promotional Text** (högst 170)
 ```
-Tryck ut bilarna ur proppfulla parkeringar i rätt ordning. Lös Pixelports trafikstockningar gata för gata och bygg stadens finaste parkering.
+200 stockningar att lösa, en andra parkering nere i hamnen och ett album med 24 bilmärken. Tryck ut bilarna ur proppfulla parkeringar i rätt ordning.
 ```
 
 **Description** (högst 4 000)
@@ -27,20 +27,20 @@ Varje bil har en pil. Tryck på en bil så tutar den och kör åt det håll pile
 TRE KROCKAR PER BANA
 Ett fel tryck är en krock, och du har tre. Klara stockningen utan krock för tre stjärnor och mest mynt.
 
-FEM GATOR, NYA REGLER
-Strandvägen, Hamnen, Gamla stan, Flygfältet och Bergsvägen, med 20 banor var. Långa bussar blockerar hela rader, glassbilar kör åt båda hållen, bommar öppnas när bilen i samma färg kör ut och tåget går först när tillräckligt många bilar är ute. Var tionde bana är en bossbana med en jättestor turistbuss.
+200 BANOR, NYA REGLER
+Strandvägen, Hamnen, Gamla stan, Flygfältet och Bergsvägen, med 20 banor var. Långa bussar blockerar hela rader, glassbilar kör åt båda hållen, bommar öppnas när bilen i samma färg kör ut och tåget går först när tillräckligt många bilar är ute. Var tionde bana är en bossbana med en jättestor turistbuss. Efter Bergsvägen öppnar Nattskiftet: 100 banor till i lyktornas sken, med flera regler på en gång.
 
 DIN EGEN PARKERING
-Mynten målar nya linjer, planterar blomlådor, tänder lyktstolpar och bygger biljettautomat, glasskiosk, laddstolpar och solcellstak. Bilisterna betalar parkeringsavgifter även när du är borta.
+Mynten målar nya linjer, planterar blomlådor, tänder lyktstolpar och bygger biljettautomat, glasskiosk, laddstolpar och solcellstak. Bilisterna betalar parkeringsavgifter även när du är borta. Det finns 13 saker att bygga, och sedan en andra parkering nere i hamnen med kran, fyr och bilfärja.
 
 SKÄL ATT KOMMA TILLBAKA
-En svårare stockning varje dag med extra belöning, en daglig gåva som växer under veckan och veckans fordon med en egen gata att klara: julbussen i december och brandbilen resten av året.
+En svårare stockning varje dag som är likadan för alla, en daglig gåva som växer under veckan och Rusningstid, där nya bilar rullar in i 75 sekunder. Veckans fordon har en egen gata: julbussen i december, sedan turas skolbussen, husvagnen, sopbilen, glasstrucken och brandbilen om. Varje fordon du kör ut räknas i bilalbumet med 24 märken.
 
 HJÄLP NÄR DU FASTNAR
 Tips visar en bil som kan köra ut, Ångra tar tillbaka en krock och bärgaren lyfter bort valfri bil. Alla banor går att klara utan dem och spela om gratis.
 
 SPELA MED KOMPISAR
-Byt sexsiffriga kompiskoder och se hur långt kompisarna har kommit. Inga konton och ingen chatt.
+Byt sexsiffriga kompiskoder och se hur långt kompisarna har kommit. Inga konton och ingen chatt. Jämför resultatet i dagens stockning, eller bygg en egen stockning och skicka den till en kompis.
 
 Varm handgjord pixelgrafik, glad strandmusik och korta banor på 30 till 90 sekunder.
 
@@ -56,7 +56,13 @@ parkering,bilspel,pussel,trafik,stockning,kör ut,logik,hjärngympa,buss,parkeri
 
 **What's New**
 ```
-Hela Pixelport är omritat: nya bilar och bussar, mer liv på gatorna, ett finare garage och tydligare menyer. Gus har fått keps, tåget går på riktig räls och alla knappar är lättare att träffa.
+• 100 nya banor: Nattskiftet
+• En andra parkering i hamnen med åtta saker att bygga
+• Rusningstid: nya bilar rullar in i 75 sekunder
+• Bilalbumet med 24 märken
+• Samma dagliga stockning som kompisarna, och bygg en egen att skicka till en kompis
+• Fyra nya fordon som veckans fordon, med skolbussen först
+• Hela Pixelport är omritat
 ```
 
 **Support URL**

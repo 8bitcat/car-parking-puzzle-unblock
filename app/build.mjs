@@ -23,6 +23,11 @@ if (fs.existsSync(XC)) {
   const ikon = path.join(ROOT, 'assets', 'ui', 'appicon.png'), splash = path.join(ROOT, 'assets', 'ui', 'splash.png');
   if (!fs.existsSync(ikon) || !fs.existsSync(splash)) throw new Error('assets/ui/appicon.png eller splash.png saknas – kör node tools/ikon.mjs');
   fs.copyFileSync(ikon, path.join(XC, 'AppIcon.appiconset', 'AppIcon-512@2x.png'));
+  // ikonen till sidtestet (App Store kräver att den ligger i bygget): AppIcon-Krock
+  const krock = path.join(ROOT, 'assets', 'ui', 'appicon-krock.png'), kset = path.join(XC, 'AppIcon-Krock.appiconset');
+  fs.mkdirSync(kset, { recursive: true });
+  fs.copyFileSync(krock, path.join(kset, 'AppIcon-512@2x.png'));
+  fs.copyFileSync(path.join(XC, 'AppIcon.appiconset', 'Contents.json'), path.join(kset, 'Contents.json'));
   for (const n of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) fs.copyFileSync(splash, path.join(XC, 'Splash.imageset', n));
 }
 

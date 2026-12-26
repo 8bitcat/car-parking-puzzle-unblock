@@ -103,6 +103,7 @@ const IK = {
   las: ['...sSSSt....', '..sSTTTSt...', '..sT...St...', '..sT...St...', '.yyyyyyyyyo.', '.yYYYYYYYYo.', '.yYYYkkYYYo.', '.yYYYkkYYYo.', '.yYYYYkYYYo.', '.YYYYYYYYYo.', '.oYYYYYYYoO.', '..OOOOOOOO..'],
   ljud: ['.....sT.....', '....sST..n..', '...sSST...n.', 'sssSSST.n..n', 'sSSSSST..n.n', 'sSSSSST..n.n', 'SSSSSST..n.n', 'StttSST.n..n', '...tSST...n.', '....tST..n..', '.....TT.....', '............'],
   musik: ['....lLLLLLm.', '....lLLLLLm.', '....LmmmmLm.', '....Lm...Lm.', '....Lm...Lm.', '....Lm...Lm.', '....Lm.lLLm.', '.lLLLmlLLLm.', 'lLLLLmLLLLm.', 'LLLLLm.mmm..', '.mmmm.......', '............'],
+  ur: ['...oOOOO...', '..OffffFO..', '.OffffffFO.', 'OffffkfffFO', 'OffffkfffFO', 'OffffkfffFO', 'OffffkkkkFO', 'OfffffffFFO', '.OffffffFO.', '..OFFFFFO..', '...OOOOO...'],
   klocka: ['.....yo.....', '....yYYo....', '...yyYYYo...', '..yyYYYYYo..', '..yYYYYYYo..', '..yYYYYYYo..', '..yYYYYYYo..', '.yyYYYYYYoo.', 'yYYYYYYYYYoO', 'oooooooooOOO', '....YYoO....', '.....oO.....'],
   spel: ['............', '.....T......', '.....TT.....', '.lLLLLLLLLm.', 'lLLLLLLLLLLm', 'lLLwLLLLYLLm', 'lLwwwLLLLLRm', 'LLLwLLLLYLLm', 'LLLLLmmLLLLm', 'LLLLm..mLLLm', '.mmm....mmm.', '............'],
   kalender: ['..T.....T...', '.rTrrrrrTrR.', 'rRTRRRRRTRRq', 'RRRRRRRRRRqq', 'fffffffffffF', 'ffWfWfWfWffF', 'fffffffffffF', 'ffWfWfRRRffF', 'fffffRRRqffF', 'ffWfWfRqqffF', 'fffffffffffF', '.FFFFFFFFFF.'],

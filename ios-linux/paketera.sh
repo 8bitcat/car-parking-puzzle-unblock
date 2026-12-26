@@ -25,8 +25,11 @@ find "$APP/Frameworks" -name _CodeSignature -type d -prune -exec rm -rf {} +
 KAT="$UT/tmp/Assets.xcassets"
 cp -a "$REPO/app/ios/App/App/Assets.xcassets" "$KAT"
 cp -a "$HAR/mall/LaunchBackground.colorset" "$KAT/"
+# fler ikonuppsättningar än AppIcon (ikontest i App Store) följer med som alternativa ikoner (CFBundleAlternateIcons)
+ALLA_IKONER=""
+[ "$(ls -d "$KAT"/*.appiconset | wc -l)" -gt 1 ] && ALLA_IKONER="--include-all-app-icons"
 accord --compile "$APP" --platform iphoneos --minimum-deployment-target 15.0 \
-  --app-icon AppIcon --target-device iphone --target-device ipad \
+  --app-icon AppIcon $ALLA_IKONER --target-device iphone --target-device ipad \
   --output-partial-info-plist "$UT/tmp/partial.plist" "$KAT" > "$UT/tmp/accord-resultat.plist"
 ls -la "$APP" | grep -E 'Assets.car|AppIcon' || true
 # accord skriver ikonerna som RGBA även när källan är RGB → inskickskoll varnar för ITMS-90396 (12-13)

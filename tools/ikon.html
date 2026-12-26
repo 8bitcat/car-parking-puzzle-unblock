@@ -22,6 +22,20 @@ function motiv() {
   g.drawImage(gus(1, true), 0, 34);
   return k;
 }
+// ikonen till sidtestet i App Store (AppIcon-Krock): närbild på en krock, utan Gus
+function motivKrock() {
+  const { Pix, hash, mix, PAL } = window.ARK, P = Pix(N, N), Z = 32;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = hash(x, y, 7), c = r < 0.03 ? ASFALT[0] : r > 0.96 ? ASFALT[3] : ASFALT[2]; P.px(x, y, (Math.floor(x / Z) + Math.floor(y / Z)) & 1 ? c : mix(c, 0xb4a698, 0.22)); }
+  for (let j = 0; j < N; j++) { P.px(j, 32, 0xf0e4cc); P.px(j, 31, 0xf0e4cc); }
+  const k = P.canvas(), g = k.getContext('2d'); g.imageSmoothingEnabled = false;
+  const bil = (typ, farg, len, dir, x, y) => g.drawImage(fordonBild({ typ, farg, len, dir }, Z), x, y);
+  bil('bil', 'bla', 2, 3, -26, -7); bil('taxi', 'gul', 2, 0, 33, 1); bil('bil', 'rod', 2, 1, -23, 27);
+  const Q = Pix(N, N), S = [[0, -11], [3, -4], [10, -7], [5, 0], [11, 5], [4, 4], [1, 11], [-3, 4], [-10, 7], [-5, 0], [-11, -5], [-4, -4]];
+  const inne = (px, py, s) => { let r = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) { const [xi, yi] = S[i].map((v) => v * s), [xj, yj] = S[j].map((v) => v * s); if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) r = !r; } return r; };
+  for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++) { const c = inne(x, y, 0.5) ? 0xfff8ec : inne(x, y, 0.8) ? PAL.gul[1] : inne(x, y, 1) ? 0xe8742c : inne(x, y, 1.18) ? 0x5a2430 : null; if (c !== null) Q.px(36 + x, 42 + y, c); }
+  g.drawImage(Q.canvas(), 0, 0);
+  return k;
+}
 function upp(src, skala, W, H, bg) {
   const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
   c.fillStyle = bg; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false;
@@ -31,6 +45,7 @@ function upp(src, skala, W, H, bg) {
 }
 window.__ut = {
   ikon: () => upp(motiv(), 16, 1024, 1024, '#887d74'),
+  krock: () => upp(motivKrock(), 16, 1024, 1024, '#887d74'),
   splash: () => upp(motiv(), 32, 2732, 2732, '#9c9282'),
 };
 </script></body></html>

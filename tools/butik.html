@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<script src="../js/kit.js"></script>
+<script type="module">
+// Bilderna till sidtestet och händelsen i App Store, ritade med spelets egna ritfunktioner (tools/butiksbilder.mjs sparar dem).
+import { fordonBild } from '../js/gfx/fordon.js';
+import { scen, hinderBild } from '../js/gfx/stad.js';
+import { text, textW, wrap } from '../js/font.js';
+const duk = (W, H) => { const k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); g.imageSmoothingEnabled = false; return [k, g]; };
+const STJ = [[0, -11], [3, -4], [10, -7], [5, 0], [11, 5], [4, 4], [1, 11], [-3, 4], [-10, 7], [-5, 0], [-11, -5], [-4, -4]];
+function krock(g, cx, cy, s) {
+  const R = Math.ceil(13 * s), inne = (px, py, m) => { let r = false; for (let i = 0, j = 11; i < 12; j = i++) { const [xi, yi] = STJ[i].map((v) => v * m * s), [xj, yj] = STJ[j].map((v) => v * m * s); if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) r = !r; } return r; };
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const c = inne(x, y, 0.5) ? '#fff8ec' : inne(x, y, 0.8) ? '#f8d048' : inne(x, y, 1) ? '#e8742c' : inne(x, y, 1.15) ? '#5a2430' : null; if (c) { g.fillStyle = c; g.fillRect(cx + x, cy + y, 1, 1); } }
+}
+function bilar(g, L, c, lista) { for (const [typ, farg, len, dir, x, y, dx = 0] of lista.sort((a, b) => a[5] - b[5])) g.drawImage(typ === 'kon' || typ === 'lador' ? hinderBild(typ, c) : fordonBild({ typ, farg, len, dir }, c), L.x + x * c + dx, L.y + y * c); }
+function skylt(g, W, y, s, max) {   // rubriken på en träskylt med gräddvitt papper
+  let sk = 4, rader; const plats = (n) => n * 11 * sk + 16 <= max; for (;;) { rader = wrap(s, W - 34, sk); if (sk === 2 || (plats(rader.length) && rader.every((r) => textW(r, sk) <= W - 34))) break; sk--; }
+  const lh = 11 * sk, h = rader.length * lh + 16, r = (x, y2, w, h2, c) => { g.fillStyle = c; g.fillRect(x, y2, w, h2); };
+  r(8, y + 3, W - 16, h, 'rgba(30,26,20,.35)'); r(7, y + 1, W - 14, h - 2, '#5a3a24'); r(8, y, W - 16, h, '#5a3a24'); r(8, y + 1, W - 16, h - 2, '#b07844'); r(8, y + 1, W - 16, 1, '#d8a468');
+  r(12, y + 5, W - 24, h - 10, '#5a3a24'); r(13, y + 6, W - 26, h - 12, '#fff8ec'); r(13, y + h - 8, W - 26, 2, '#ecd8b4');
+  rader.forEach((rad, i) => text(g, rad, W / 2, y + 9 + i * lh, { color: '#5a3a1c', align: 'c', scale: sk }));
+  return y + h;
+}
+const upp = (k, m, typ) => { const [u, g] = duk(k.width * m, k.height * m); g.drawImage(k, 0, 0, u.width, u.height); return u.toDataURL(typ, 0.94); };
+// en riktig liten stockning: den gröna kan köra först, sedan den blå, taxin och den röda
+const STOCK = [['bil', 'gron', 2, 0, 0, 0], ['bil', 'bla', 2, 3, 2, 0], ['taxi', 'gul', 2, 0, 2, 1], ['bil', 'rod', 2, 1, 0, 2, 5], ['bil', 'lila', 2, 2, 3, 2], ['kon', '', 1, 0, 1, 3], ['buss', 'orange', 3, 1, 0, 4]];
+window.__ut = {
+  ppo(s, ipad) {
+    const [W, H, m, c, topp] = ipad ? [258, 344, 8, 42, 8] : [220, 478, 6, 50, 34], [k, g] = duk(W, H), lh = 5 * c, L = { x: (W - 4 * c) >> 1, y: ipad ? H - lh - 14 : H - lh - 50, w: 4 * c, h: lh };
+    g.drawImage(scen('gamla', W, H, L, c, 9, 3, [ipad ? 40 : 90, H]), 0, 0); bilar(g, L, c, STOCK.map((x) => [...x]));
+    krock(g, L.x + 2 * c, L.y + Math.round(2.5 * c), 2); skylt(g, W, topp, s, L.y - 14 - topp); return upp(k, m, 'image/png');
+  },
+  kort() {
+    const W = 320, H = 180, c = 42, [k, g] = duk(W, H), L = { x: 34, y: 66, w: 6 * c, h: 2 * c };
+    g.drawImage(scen('gamla', W, H, L, c, 9, 5, [0, H]), 0, 0);
+    bilar(g, L, c, [['bil', 'rod', 2, 0, 0, 0], ['skol', 'gul', 3, 1, 1, 0], ['bil', 'bla', 2, 3, 1, 1], ['glass', 'rosa', 2, 1, 3, 1], ['bil', 'gron', 2, 2, 5, 0]]); return upp(k, 6, 'image/jpeg');
+  },
+  sida() {
+    const W = 216, H = 384, c = 46, [k, g] = duk(W, H), L = { x: 16, y: 84, w: 4 * c, h: 5 * c };
+    g.drawImage(scen('gamla', W, H, L, c, 9, 4, [10, H]), 0, 0);
+    bilar(g, L, c, [['skol', 'gul', 3, 0, 1, 1], ['bil', 'rod', 2, 1, 0, 0], ['bil', 'bla', 2, 2, 0, 1], ['taxi', 'gul', 2, 0, 3, 0], ['glass', 'rosa', 2, 0, 2, 1], ['bil', 'gron', 2, 1, 2, 3], ['bil', 'lila', 2, 3, 0, 4], ['kon', '', 1, 0, 3, 4]]); return upp(k, 5, 'image/jpeg');
+  },
+};
+</script></body></html>

@@ -740,8 +740,22 @@ if (guide.aktiv() && S.bana === 1) spela('bana', 1); else till('start');
 // från andra speldagen börjar dagen med gåvan
 const dagensStart = () => { if (S.guide.klar && svitNu() > 1 && S.gava.datum !== idag() && G.scen === 'start' && !G.modal) oppna('gava'); };
 dagensStart();
+// länken från App Store-händelsen: parking://vecka öppnar veckans fordon (från bana 6, annars kartan)
+let lankT = 0;
+function lank(url) {
+  if (!/^parking:\/\/vecka/i.test(url || '') || Date.now() - lankT < 3000) return;
+  lankT = Date.now(); st8('lank_vecka');
+  if (guide.aktiv()) return;   // den nya spelaren börjar med guiden
+  while (G.modal) stang();
+  if (S.bana >= 6 && S.vecka.klara < 5) spela('vecka', S.bana, S.vecka.klara); else { till('start'); if (S.bana < 6) toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 6)); }
+}
+try {
+  const App = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App : null;
+  App?.addListener?.('appUrlOpen', (e) => lank(e?.url));
+  App?.getLaunchUrl?.().then((e) => lank(e?.url)).catch(() => {});
+} catch { /* ingen länk */ }
 setInterval(kolla, 1500);
 requestAnimationFrame(ritaAllt);
 // testerna: hoppa direkt till en bana eller skärm
-window.__test = { byggare, spela, till, oppna, stang, G, S, guide, los: () => los(spel.P.B).ordning.flat(), fast: () => { const B = spel.P.B, K = karta(B); const f = B.fordon.find((f) => !f.ute && friUt(B, f, K) < 0); return f ? f.id : null; } };
+window.__test = { lank, byggare, spela, till, oppna, stang, G, S, guide, los: () => los(spel.P.B).ordning.flat(), fast: () => { const B = spel.P.B, K = karta(B); const f = B.fordon.find((f) => !f.ute && friUt(B, f, K) < 0); return f ? f.id : null; } };
 window.__guide = () => S.guide.steg + (S.guide.klar ? ' klar' : '');
