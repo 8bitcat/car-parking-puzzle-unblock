@@ -179,6 +179,15 @@ export const vanner = {
   async bytSvar(bid, ja) { const j = await anrop('POST', '/byte/svar', { id: this.id(), bid, ja: !!ja }); return !!(j && j.ok); },
   async bytKlar(bid) { const j = await anrop('POST', '/byte/klar', { id: this.id(), bid }); return !!(j && j.ok); },
 
+  // dagens stockning (rapporten s3): krockar och tid, syns för kompisarna som `dagens` i lista()
+  async dagens(dag, krock, tid) { const j = await anrop('POST', '/dagens', { id: this.id(), dag, krock, tid }); return !!(j && j.ok); },
+  // egna stockningar till kompisar (rapporten s7). Allt svarar { ok:false, fel } eller null vid nätfel.
+  async jamNy(bana, till) { const j = await anrop('POST', '/jam', { id: this.id(), bana, ...(till ? { till } : {}) }); return j || { ok: false, fel: 'nat' }; },
+  async jamHamta(kod) { const j = await anrop('GET', `/jam?kod=${encodeURIComponent(kod)}`); return j || { ok: false, fel: 'nat' }; },
+  async jamar() { const j = await anrop('POST', '/jamar', { id: this.id() }); if (j && j.ok && Array.isArray(j.in) && Array.isArray(j.ut)) { skriv('jamar', JSON.stringify(j)); return j; } return this.jamarCachad(); },
+  jamarCachad() { const c = lasJson('jamar'); return c && Array.isArray(c.in) && Array.isArray(c.ut) ? c : null; },
+  async jamKlar(jam, krock, tid) { const j = await anrop('POST', '/jam/klar', { id: this.id(), jam, krock, tid }); return !!(j && j.ok); },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

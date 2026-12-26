@@ -11,6 +11,7 @@ const ny = () => ({
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, nick: '', skapad: Date.now(),
   speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0, slut: 0 }, ljud: { musik: true, eff: true },
   skin: 'vanlig', forstaAngra: false, visaNyckel: false, sedd: {}, eko: 2,
+  rus: { rek: 0, n: 0, datum: '' }, utkast: '',
 });
 function las() {
   try { const o = JSON.parse(localStorage.getItem(NYCKEL) || 'null'); if (o && o.v === 1) return { ...ny(), ...o, eko: o.eko || 1, gar: { ...ny().gar, ...o.gar }, kop: { ...ny().kop, ...o.kop } }; } catch { /* trasig sparfil: börja om */ }

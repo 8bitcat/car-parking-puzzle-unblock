@@ -49,4 +49,5 @@ export const GAVOR = [
   { mynt: 200, bogser: 1, angra: 1, overrask: true }, { mynt: 400 }, { mynt: 800, bogser: 3, stor: true },
 ];
 export const DAGENS_MYNT = 200;      // dagens stockning
+export const RUS_MYNT = 60;          // rusningstid: ett mynt per bil i dagens första runda, högst så här många
 export const VECKA_MYNT = 120;       // varje bana i veckans fordon

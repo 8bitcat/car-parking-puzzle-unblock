@@ -16,7 +16,23 @@ async function en(lang, w, h) {
   for (const s of ['start', 'garage', 'butik']) { await pg.evaluate((s) => window.__test.till(s), s); await pg.waitForTimeout(150); if (s === 'garage') { await pg.evaluate(() => { window.__G.rull = 999; }); await pg.waitForTimeout(150); } }
   await pg.evaluate(() => window.__test.spela('bana', 47)); await pg.waitForTimeout(200);
   // kortet för veckans fordon byter namn efter årstiden: mät båda (57 bildpunkter brett på minsta skärmen, 53 för texten)
-  await pg.evaluate(async () => { const [{ textW }, { T }] = await Promise.all([import('/js/skarm.js'), import('/js/sprak.js')]); for (const k of [['XMAS BUS', 'JULBUSS'], ['FIRE TRUCK', 'BRANDBIL']]) { const s = T(k); if (textW(s) > 53) window.__trangt[k[0]] = [s, textW(s), 53]; } });
+  await pg.evaluate(async () => { const [{ textW }, { T }] = await Promise.all([import('/js/skarm.js'), import('/js/sprak.js')]); const { VECKOFORDON } = await import('/js/banor.js'); for (const k of Object.values(VECKOFORDON)) { const s = T(k); if (textW(s) > 53) window.__trangt[k[0]] = [s, textW(s), 53]; } });
+  // 1.0.6: rusningstid, kompisbanorna, byggaren och dagens resultat
+
+  await pg.evaluate(() => window.__test.spela('rus')); await pg.waitForTimeout(120);
+  await pg.evaluate(() => window.__test.oppna('rusklar', { skal: 'full', ut: 48, krock: 2, mynt: 48, nytt: true, rek: 48 })); await pg.waitForTimeout(80);
+  await pg.evaluate(() => window.__test.oppna('rusklar', { skal: 'tid', ut: 48, krock: 2, mynt: 0, nytt: false, rek: 88 })); await pg.waitForTimeout(80);
+  await pg.evaluate(() => { localStorage.setItem('parking.jamar', JSON.stringify({ ok: true, in: [{ jam: 'K7MQ2X', namn: 'Sunny Parker 21', tid: null }, { jam: 'ABC234', namn: 'Zippy', krock: 1, tid: 52 }], ut: [{ jam: 'QRS567', till: 'Lucky Honker 90', losta: 0, tid: null }, { jam: 'TUV789', till: null, losta: 3, krock: 0, tid: 33 }] })); });
+  for (const m of ['vanner', 'jamar']) { await pg.evaluate((m) => window.__test.oppna(m), m); await pg.waitForTimeout(80); }
+  await pg.evaluate(() => { window.__test.byggare.oppna(); window.__test.till('bygg'); }); await pg.waitForTimeout(80);
+  await pg.evaluate(() => { const B = window.__test.byggare.banan(), f = (id, x, y, dir) => ({ id, typ: 'bil', len: 2, x, y, dir, farg: 'rod', tva: false, ute: false }); B.fordon.push(f(0, 0, 0, 2)); }); await pg.waitForTimeout(80);
+  await pg.evaluate(() => { const T = window.__test; T.till('bygg'); T.oppna('skicka', { bana: '67' }); }); await pg.waitForTimeout(80);
+  await pg.evaluate(() => window.__test.oppna('skickad', { jam: 'HJK345', namn: 'Sunny Parker 21' })); await pg.waitForTimeout(80);
+  await pg.evaluate(() => { window.__test.spela('jam', 1, { bana: window.__spel.P.B, jam: 'X', namn: 'Sunny Parker 21' }); window.__test.oppna('klar', { stj: 3, mynt: 0, krock: 0, jam: { egen: true } }); }); await pg.waitForTimeout(80);
+  await pg.evaluate(() => window.__test.oppna('klar', { stj: 3, mynt: 0, krock: 0, jam: { namn: 'Sunny Parker 21', jam: 'X' } })); await pg.waitForTimeout(80);
+  await pg.evaluate(() => { window.__test.spela('dag'); window.__test.oppna('klar', { stj: 2, mynt: 200, krock: 1, dagens: { krock: 1, tid: 44 }, kompisar: [], bild: {} }); }); await pg.waitForTimeout(80);
+  // byggarens tre besked, mätta direkt
+  await pg.evaluate(async () => { const [{ textW, V }, { T }] = await Promise.all([import('/js/skarm.js'), import('/js/sprak.js')]); for (const [s, plus] of [[T(['Place at least four vehicles']), 0], [T(['Tap a square to place a car']), 0], [T(['It can be solved!']), 34], [T(['Stuck vehicles: {0}. Tap to turn.'], 12), 0], [T(['The car park is full']), 0], [T(['No jam has that code']), 16], [T(['You have sent 20 jams today']), 16], [T(['How full the car park is']), 0], [T(['Compare with a friend']), 16]]) if (textW(s) + plus > V.W - 6 - (plus === 16 ? 12 : 0)) window.__trangt[s] = [s, textW(s) + plus, V.W - 6]; });
   const t = await pg.evaluate(() => window.__trangt); await pg.close();
   for (const [k, v] of Object.entries(t)) { n++; console.log(`${lang} ${w}: ${k} «${v[0]}» ${v[1]} > ${v[2]}`); }
 }

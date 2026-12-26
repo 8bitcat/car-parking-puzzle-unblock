@@ -64,6 +64,74 @@
   "sv": "Brandbilar, tåg och bommar på en gång"
  },
  {
+  "en": "XMAS BUS",
+  "sv": "JULBUSS"
+ },
+ {
+  "en": "FIRE TRUCK",
+  "sv": "BRANDBIL"
+ },
+ {
+  "en": "SCHOOL BUS",
+  "sv": "SKOLBUSS"
+ },
+ {
+  "en": "CARAVAN",
+  "sv": "HUSVAGN"
+ },
+ {
+  "en": "BIN TRUCK",
+  "sv": "SOPBIL"
+ },
+ {
+  "en": "ICE TRUCK",
+  "sv": "GLASSTRUCK"
+ },
+ {
+  "en": "At most four cones",
+  "sv": "Högst fyra koner"
+ },
+ {
+  "en": "The car park is full",
+  "sv": "Parkeringen är full"
+ },
+ {
+  "en": "BUILD A JAM",
+  "sv": "BYGG EN BANA"
+ },
+ {
+  "en": "Place at least four vehicles",
+  "sv": "Ställ ut minst fyra fordon"
+ },
+ {
+  "en": "Tap a square to place a car",
+  "sv": "Tryck på en ruta för att ställa ut en bil"
+ },
+ {
+  "en": "It can be solved!",
+  "sv": "Den går att lösa!"
+ },
+ {
+  "en": "Stuck vehicles: {0}. Tap to turn.",
+  "sv": "Fordon som sitter fast: {0}. Tryck och vrid."
+ },
+ {
+  "en": "CLEAR",
+  "sv": "RENSA"
+ },
+ {
+  "en": "RANDOM",
+  "sv": "SLUMPA"
+ },
+ {
+  "en": "TRY IT",
+  "sv": "PROVA"
+ },
+ {
+  "en": "SEND",
+  "sv": "SKICKA"
+ },
+ {
   "en": "Tow Pack",
   "sv": "Bogserpaket"
  },
@@ -192,6 +260,18 @@
   "sv": "Nattstugan"
  },
  {
+  "en": "DAILY JAM",
+  "sv": "DAGENS STOCKNING"
+ },
+ {
+  "en": "1 crash",
+  "sv": "1 krock"
+ },
+ {
+  "en": "{0} crashes",
+  "sv": "{0} krockar"
+ },
+ {
   "en": "Hi, I'm Gus! A car drives where its arrow points. Tap the red car!",
   "sv": "Hej, jag är Gus! Bilen kör dit pilen pekar. Tryck på den röda bilen!"
  },
@@ -224,28 +304,20 @@
   "sv": "HOPPA ÖVER"
  },
  {
-  "en": "kopStart",
-  "sv": "kop_start"
- },
- {
-  "en": "kopAvbrutet",
-  "sv": "kop_avbrutet"
- },
- {
-  "en": "kopFel",
-  "sv": "kop_fel"
- },
- {
-  "en": "kopVantar",
-  "sv": "kop_vantar"
- },
- {
-  "en": "kop",
-  "sv": "kop"
- },
- {
   "en": "Not enough coins",
   "sv": "Inte tillräckligt med mynt"
+ },
+ {
+  "en": "Loading the jam…",
+  "sv": "Hämtar banan …"
+ },
+ {
+  "en": "No connection",
+  "sv": "Inget nät"
+ },
+ {
+  "en": "No jam has that code",
+  "sv": "Ingen bana har den koden"
  },
  {
   "en": "PLAY",
@@ -316,16 +388,20 @@
   "sv": "Öppnas vid bana {0}"
  },
  {
-  "en": "XMAS BUS",
-  "sv": "JULBUSS"
- },
- {
-  "en": "FIRE TRUCK",
-  "sv": "BRANDBIL"
- },
- {
   "en": "All done this week!",
   "sv": "Allt klart den här veckan!"
+ },
+ {
+  "en": "RUSH",
+  "sv": "RUSNING"
+ },
+ {
+  "en": "Best {0}",
+  "sv": "Bäst {0}"
+ },
+ {
+  "en": "New!",
+  "sv": "Nytt!"
  },
  {
   "en": "PLAY  BOSS {0}",
@@ -572,6 +648,22 @@
   "sv": "garaget +{0}"
  },
  {
+  "en": "Your own jam",
+  "sv": "Din egen bana"
+ },
+ {
+  "en": "Built by {0}",
+  "sv": "Byggd av {0}"
+ },
+ {
+  "en": "You",
+  "sv": "Du"
+ },
+ {
+  "en": "Compare with a friend",
+  "sv": "Jämför med en kompis"
+ },
+ {
   "en": "Can be built!",
   "sv": "Går att bygga!"
  },
@@ -580,8 +672,124 @@
   "sv": "Med nyckeln: +{0}"
  },
  {
+  "en": "BACK TO BUILDING",
+  "sv": "TILLBAKA TILL BYGGET"
+ },
+ {
   "en": "NEXT LEVEL",
   "sv": "NÄSTA BANA"
+ },
+ {
+  "en": "BUILD ONE",
+  "sv": "BYGG EN"
+ },
+ {
+  "en": "SHARE",
+  "sv": "DELA"
+ },
+ {
+  "en": "Copied!",
+  "sv": "Kopierat!"
+ },
+ {
+  "en": "CAR PARK FULL!",
+  "sv": "PARKERINGEN ÄR FULL!"
+ },
+ {
+  "en": "TIME IS UP!",
+  "sv": "TIDEN ÄR SLUT!"
+ },
+ {
+  "en": "cars out",
+  "sv": "bilar ut"
+ },
+ {
+  "en": "NEW RECORD!",
+  "sv": "NYTT REKORD!"
+ },
+ {
+  "en": "Your record: {0}",
+  "sv": "Ditt rekord: {0}"
+ },
+ {
+  "en": "FRIEND JAMS",
+  "sv": "KOMPISBANOR"
+ },
+ {
+  "en": "ENTER CODE",
+  "sv": "SKRIV KOD"
+ },
+ {
+  "en": "The code of the jam (six characters)",
+  "sv": "Banans kod (sex tecken)"
+ },
+ {
+  "en": "Place the cars yourself and send the jam to a friend. Gus checks that it can be solved.",
+  "sv": "Ställ ut bilarna själv och skicka banan till en kompis. Gus kollar att den går att lösa."
+ },
+ {
+  "en": "To {0}",
+  "sv": "Till {0}"
+ },
+ {
+  "en": "Code {0}",
+  "sv": "Kod {0}"
+ },
+ {
+  "en": "You:",
+  "sv": "Du:"
+ },
+ {
+  "en": "Solved: {0}",
+  "sv": "Löst: {0}"
+ },
+ {
+  "en": "New jam for you!",
+  "sv": "Ny bana till dig!"
+ },
+ {
+  "en": "Not solved yet",
+  "sv": "Inte löst än"
+ },
+ {
+  "en": "You have sent 20 jams today",
+  "sv": "Du har skickat 20 banor i dag"
+ },
+ {
+  "en": "SEND THE JAM",
+  "sv": "SKICKA BANAN"
+ },
+ {
+  "en": "Who gets to solve it?",
+  "sv": "Vem får lösa den?"
+ },
+ {
+  "en": "Share it with a code",
+  "sv": "Dela den med en kod"
+ },
+ {
+  "en": "GET A CODE TO SHARE",
+  "sv": "FÅ EN KOD ATT DELA"
+ },
+ {
+  "en": "JAM SENT!",
+  "sv": "BANAN ÄR SKICKAD!"
+ },
+ {
+  "en": "{0} will find it under Friends. This code works for everyone else.",
+  "sv": "{0} hittar den under Kompisar. Koden fungerar för alla andra."
+ },
+ {
+  "en": "Anyone with this code can play your jam.",
+  "sv": "Alla som har koden kan spela din bana."
+ },
+ {
+  "en": "SHARE THE CODE",
+  "sv": "DELA KODEN"
+ },
+ {
+  "en": "DONE",
+  "sv": "KLAR"
  },
  {
   "en": "Only {0} cars left! Carry on for at least one star, or start again and go for three.",
@@ -680,6 +888,10 @@
   "sv": "Kunde inte lägga till koden"
  },
  {
+  "en": "FRIEND JAMS: {0} NEW",
+  "sv": "KOMPISBANOR: {0} NYA"
+ },
+ {
   "en": "No friends yet. Share your code and see who clears the most streets of Pixelport.",
   "sv": "Inga kompisar än. Dela din kod och se vem som klarar flest gator i Pixelport."
  },
@@ -702,10 +914,6 @@
  {
   "en": "New code: {0}",
   "sv": "Ny kod: {0}"
- },
- {
-  "en": "No connection",
-  "sv": "Inget nät"
  },
  {
   "en": "MORE GAMES FROM 8BITCAT",
@@ -752,6 +960,18 @@
   "sv": "Hjälp mig lösa trafikstockningarna i Pixelport! Lägg till min kompiskod {0} i Car Parking Puzzle, så ser vi vem som klarar flest gator."
  },
  {
+  "en": "I built a traffic jam for you in Car Parking Puzzle! Tap Friends, then Friend jams, and enter the code {0}.",
+  "sv": "Jag har byggt en stockning åt dig i Car Parking Puzzle! Tryck på Kompisar, sedan Kompisbanor, och skriv koden {0}."
+ },
+ {
+  "en": "Daily jam {0} in Car Parking Puzzle: {1}, crashes: {2}. Everyone gets the same one. Can you beat me?",
+  "sv": "Dagens stockning {0} i Car Parking Puzzle: {1}, krockar: {2}. Alla får samma bana. Slår du mig?"
+ },
+ {
+  "en": "Rush hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.",
+  "sv": "Rusningstid! Nya bilar rullar in i 75 sekunder. Kör ut dem innan parkeringen är full."
+ },
+ {
   "en": "Test drive! In this jam every car is a vintage car.",
   "sv": "Provkörning! På den här banan är alla bilar veteranbilar."
  },
@@ -776,12 +996,16 @@
   "sv": "Fastnat? Tryck på Tips så visar jag en bil som kan köra ut."
  },
  {
-  "en": "DAILY JAM",
-  "sv": "DAGENS STOCKNING"
- },
- {
   "en": "WEEKLY {0}/5",
   "sv": "VECKANS {0}/5"
+ },
+ {
+  "en": "RUSH HOUR",
+  "sv": "RUSNINGSTID"
+ },
+ {
+  "en": "FRIEND JAM",
+  "sv": "KOMPISBANA"
  },
  {
   "en": "BOSS {0}",
@@ -822,5 +1046,13 @@
  {
   "en": "Tap the car the tow truck should lift away",
   "sv": "Tryck på bilen som bärgaren ska lyfta bort"
+ },
+ {
+  "en": "CARS OUT {0}",
+  "sv": "UTKÖRDA {0}"
+ },
+ {
+  "en": "How full the car park is",
+  "sv": "Så full är parkeringen"
  }
 ]

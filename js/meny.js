@@ -55,6 +55,7 @@ export function matare(x, y, w, h, del, s) {
 // rubrik på en blå vägskylt, centrerad
 export function rubrik(s, cx, y, farg = 'bla') {
   const w = Math.max(60, textW(s) + 20);
+  if (window.__trangt && w > V.W - 50) window.__trangt['rubrik ' + s] = [s, w, V.W - 50];
   bild(skylt(w, 19, farg), Math.round(cx - w / 2) - 1, y - 1);
   text(s, cx, y + 6, { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.5)' });
   return w;
@@ -66,6 +67,7 @@ export function ruta(titel, w, h, farg = 'orange', stang) {
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + (V.H - V.top - V.bot - h) / 2);
   zon('ruta-bakom', 0, 0, V.W, V.H, () => {});
   bild(biljett(w, h, farg), x - 1, y - 1);
+  if (window.__trangt && textW(titel) > w - (stang ? 36 : 8)) window.__trangt['ruta ' + titel] = [titel, textW(titel), w - (stang ? 36 : 8)];
   text(titel, x + w / 2, y + 5, farg === 'gul' ? { color: MORK, align: 'c' } : { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.5)' });
   if (stang) { const id = 'stang'; bild(markor('stang', nedtryckt(id) ? 1 : 0), x + w - 15, y + 1); zon(id, x + w - 26, y - 6, 30, 24, () => { ljud.stang(); stang(); }); }
   return { x: x + 6, y: y + 19, w: w - 12, h: h - 23 };

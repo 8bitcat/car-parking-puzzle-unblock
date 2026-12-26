@@ -34,12 +34,12 @@ function brus(t0, len, vol = 0.2, filt = 900) {
   gn.gain.setValueAtTime(vol, t0); gn.gain.exponentialRampToValueAtTime(0.0008, t0 + len);
   s.connect(f); f.connect(gn); gn.connect(effGain); s.start(t0);
 }
-const TUT = { bil: 440, taxi: 494, glass: 660, buss: 220, turist: 175, traktor: 262, brand: 330, jul: 392 };
+const TUT = { bil: 440, taxi: 494, glass: 660, buss: 220, turist: 175, traktor: 262, brand: 330, jul: 392, skol: 247, husvagn: 415, sop: 196, truck: 587 };
 export const ljud = {
   tut(typ = 'bil', veteran = false) {
     if (!init()) return; const t = ctx.currentTime, f = TUT[typ] || 440;
     if (veteran) { ton(f * 0.75, t, 0.16, { typ: 'sawtooth', vol: 0.12, glid: f * 0.2 }); ton(f, t + 0.18, 0.22, { typ: 'sawtooth', vol: 0.12, glid: -f * 0.25 }); return; }
-    if (typ === 'glass') { [0, 0.11, 0.22].forEach((d, i) => ton(f * [1, 1.25, 1.5][i], t + d, 0.1, { typ: 'triangle', vol: 0.16 })); return; }
+    if (typ === 'glass' || typ === 'truck') { [0, 0.11, 0.22].forEach((d, i) => ton(f * [1, 1.25, 1.5][i], t + d, 0.1, { typ: 'triangle', vol: 0.16 })); return; }
     ton(f, t, 0.18, { vol: 0.1 }); ton(f * 1.26, t, 0.18, { vol: 0.07 });
   },
   motor(len = 0.5) { if (!init()) return; const t = ctx.currentTime; ton(70, t, len, { typ: 'sawtooth', vol: 0.06, glid: 60 }); brus(t, len * 0.8, 0.05, 400); },

@@ -8,7 +8,10 @@ import { fordonBild } from './gfx/fordon.js';
 import * as spel from './spel.js';
 import { los, karta, friUt } from './pussel.js';
 import * as guide from './guide.js';
-import { GATOR, PER_GATA, gataFor, SISTA, arBoss, gataNamn, NATT, veckansFordon } from './banor.js';
+import { GATOR, PER_GATA, gataFor, SISTA, arBoss, gataNamn, NATT, veckansFordon, VECKOFORDON } from './banor.js';
+import * as byggare from './byggare.js';
+import { dagsBild } from './delabild.js';
+import { RUS } from './rusning.js';
 import { medBonus, S, spara, befintlig, startaDag, svitNu, speldagar, idag, harNyckel, harVeteran, ge, timme, kassa, hamtaKassa, fryskassa, gataNu, oppen, garBonus, farErbjuda, harErbjudit, nollstall } from './spar.js';
 import { myntFor, KOP, KOP_ORDNING, UPP, GAVOR, FORTSATT_PRIS, BORTA_MAX_H, DAGENS_MYNT } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, sprakNamn, bytSprak, klock } from './sprak.js';
@@ -17,7 +20,7 @@ import { canBuy, buy, restore, startShop, priceText } from './shop.js';
 import { startNotify, askOnce, canAsk, declineAsk, notisOn, setNotis, tellServer } from './notify.js';
 import { gladStund } from './rate.js';
 import { vanner } from './vanner.js';
-import { bjudIn } from './share.js';
+import { bjudIn, delaDagens, delaJam } from './share.js';
 import { startaAppuppdatering, appinfo } from './appupdate.js';
 import { flygMynt, visMynt, ritaMynt, lapp, damm, pill } from './effekt.js';
 import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './config.js';
@@ -39,11 +42,26 @@ spel.koppla({
   modal: (typ, d) => { if (typ === 'fast' && G.scen !== 'spel') return; if (typ === 'klar') nyttResultat(d); if (typ === 'fast') { const kv = spel.P.B.fordon.filter((f) => !f.ute).length; G.fastPaket = kv < 5 && S.bogser === 0 && farErbjuda(); if (G.fastPaket) harErbjudit(); } oppna(typ, d); },
   till,
   toast,
+  paus: () => !!G.modal,
   guideHandelse: (namn, f) => {
     if (namn === 'ut') guide.handelse('ut');
     if (namn === 'klar') guide.handelse('klar');
   },
 });
+// egna stockningar till kompisar (rapporten s7)
+byggare.koppla({
+  toast: (s) => toast(s),
+  stang: () => { till('start'); oppna('jamar'); },
+  prova: (B) => spela('jam', 1, { bana: B, egen: true }),
+  skicka: (kod) => oppna('skicka', { bana: kod }),
+});
+const byggNy = () => { byggare.oppna(); till('bygg'); st8('bygg_oppnad'); };
+async function spelaJam(kod) {
+  toast(T(['Loading the jam…', 'Hämtar banan …']));
+  const j = await vanner.jamHamta(kod), B = j?.ok ? byggare.avkoda(j.bana) : null;
+  if (!B) { toast(j?.fel === 'nat' ? T(['No connection', 'Inget nät']) : T(['No jam has that code', 'Ingen bana har den koden'])); return; }
+  G.toastT = 0; spela('jam', 1, { bana: B, jam: j.jam, namn: j.namn });
+}
 const spela = (typ = 'bana', nr = S.bana, k = 0) => { spel.startaBana(typ, nr, k); G.scen = 'spel'; G.modal = null; };
 
 // ---------- gemensamt: flikraden längst ner (Spela, Garaget, Butik) ----------
@@ -64,7 +82,7 @@ function topp(titel) {
   const sv = svitNu();
   if (sv > 0) { bild(ikon('flamma'), 10 + w, y + 2); const lang = sv === 1 ? T(['1 day', '1 dag']) : T(['{0} days', '{0} dagar'], sv); text(26 + w + textW(lang) < V.W - 58 ? lang : String(sv), 26 + w, y + 6, { color: '#ffe070', outline: '#2a1c1e' }); }
   ikonKnapp('installningar', V.W - 28, y - 1, 'kugg', () => oppna('installningar'), { s: 22 });
-  ikonKnapp('vanner', V.W - 54, y - 1, 'vanner', () => oppna('vanner'), { s: 22, farg: 'gron' });
+  ikonKnapp('vanner', V.W - 54, y - 1, 'vanner', () => oppna('vanner'), { s: 22, farg: 'gron', prick: jamar().in.some((j) => j.tid == null) });
   if (titel) text(titel, V.W / 2 + 6, y + 6, { color: '#fff8ec', align: 'c' });
 }
 
@@ -116,7 +134,7 @@ function start(nu) {
   const kort = [
     ['kort-gava', 'gava', T(['GIFT', 'GÅVA']), gava ? T(['Ready!', 'Redo!']) : T(['Tomorrow', 'I morgon']), () => oppna('gava'), gava, 'rod'],
     ['kort-dag', 'kalender', T(['DAILY', 'DAGENS']), dagKlar ? T(['Done', 'Klar']) : `+${DAGENS_MYNT}`, () => (S.bana >= 3 ? spela('dag') : toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 3))), !dagKlar && S.bana >= 3, 'orange'],
-    ['kort-vecka', 'bil', veckansFordon() === 'jul' ? T(['XMAS BUS', 'JULBUSS']) : T(['FIRE TRUCK', 'BRANDBIL']), `${S.vecka.klara}/5`, () => (S.bana >= 6 ? (S.vecka.klara < 5 ? spela('vecka', S.bana, S.vecka.klara) : toast(T(['All done this week!', 'Allt klart den här veckan!']))) : toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 6))), S.vecka.klara < 5 && S.bana >= 6, 'lila'],
+    ['kort-vecka', 'bil', T(VECKOFORDON[veckansFordon()]), `${S.vecka.klara}/5`, () => (S.bana >= 6 ? (S.vecka.klara < 5 ? spela('vecka', S.bana, S.vecka.klara) : toast(T(['All done this week!', 'Allt klart den här veckan!']))) : toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 6))), S.vecka.klara < 5 && S.bana >= 6, 'lila'],
   ];
   kort.forEach(([id, ik, namn, under, fn, pr, farg], k) => {
     const x = kx + k * (cw + 4);
@@ -124,7 +142,10 @@ function start(nu) {
   });
   // SPELA
   const sy = kortY + kortH + 6;
-  knappa('spela', kx, sy, kw, spelaH, arBoss(S.bana) ? T(['PLAY  BOSS {0}', 'SPELA  BOSS {0}'], S.bana) : T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => spela(), { farg: 'gron', ikon: 'pil' });
+  // rusningstid öppnas efter bana 15 och ligger bredvid Spela
+  const rusW = S.bana >= RUS.fran ? 58 : 0;
+  if (rusW) knappa('kort-rus', kx + kw - rusW, sy, rusW, spelaH, T(['RUSH', 'RUSNING']), () => spela('rus'), { farg: 'orange', undertext: S.rus.rek ? T(['Best {0}', 'Bäst {0}'], S.rus.rek) : T(['New!', 'Nytt!']), prick: !S.rus.n });
+  knappa('spela', kx, sy, kw - (rusW ? rusW + 4 : 0), spelaH, arBoss(S.bana) ? T(['PLAY  BOSS {0}', 'SPELA  BOSS {0}'], S.bana) : T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => spela(), { farg: 'gron', ikon: 'pil' });
   topp();
   flikar();
 }
@@ -341,12 +362,32 @@ function nyttResultat(r) {
   G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; if (!r) return;
   flygMynt(r.mynt, V.W / 2 - 30, V.top + (V.H - V.top - V.bot) / 2 - 20, 1250);
   const bana = spel.P.typ === 'bana';
+  if (spel.P.typ === 'dag' && spel.P.dagsForsta) dagensResultat(r);
+  if (spel.P.typ === 'jam') { r.jam = spel.P.k; return; }
   // en liten rad om Guldnyckeln, högst en gång per pass och aldrig samma gång som veteranbilarna
   if (bana && r.prov && !harVeteran()) r.rad = 'veteran';
   else if (bana && !harNyckel() && !nyckelVisad && spel.P.nr >= 8 && guide.aktiv() === false) { r.rad = 'nyckel'; nyckelVisad = true; st8('nyckelrad'); }
   // nästa bygge: det billigaste som är öppet
   const u = UPP.filter((q) => oppen(q) && (S.gar.upp[q.id] || 0) < q.pris.length).sort((p, q) => p.pris[S.gar.upp[p.id] || 0] - q.pris[S.gar.upp[q.id] || 0])[0];
   if (u && !guide.aktiv()) r.bygge = { u, pris: u.pris[S.gar.upp[u.id] || 0] };
+}
+// dagens stockning: kompisarnas krockar och tid, och bilden att dela
+function dagensResultat(r) {
+  const D = S.dag, datum = new Date().toLocaleDateString(SPRAK, { day: 'numeric', month: 'short' });
+  r.dagens = { krock: D.krock, tid: D.tid, latt: D.latt };
+  r.bild = { datum, stj: r.stj, krock: D.krock, tid: D.tid, fil: null };
+  try { dagsBild(spel.P.borjan, r.bild).toBlob((b) => { if (b) r.bild.fil = new File([b], 'car-parking-puzzle.png', { type: 'image/png' }); }, 'image/png'); } catch { /* då delas bara texten */ }
+  if (D.latt) return;
+  const ordna = (l) => (l || []).map((v) => ({ namn: v.namn || v.kod, ...(v.dagens || {}), har: !!v.dagens })).sort((a, b) => b.har - a.har || a.krock - b.krock || a.tid - b.tid).slice(0, 3);
+  r.kompisar = ordna(vanner.cachad()?.vanner.map((v) => ({ ...v, dagens: null }))); const n = r.kompisar.length;
+  vanner.lista().then((l) => { if (l && !l.cachad && n) r.kompisar = ordna(l.vanner).slice(0, n); }).catch(() => {});
+}
+// en rad med namn, krockar och tid
+function resRad(x, y, w, namn, d, jag) {
+  bild(rad(w, 17, jag ? 'gul' : 'papper'), x, y); let s = String(namn); while (textW(s) > w - 74 && s.length > 3) s = s.slice(0, -1);
+  text(s, x + 6, y + 4, { color: MORK });
+  if (d) { text(klock(d.tid), x + w - 6, y + 4, { color: MORK, align: 'r' }); bild(ikon('krock'), x + w - 62, y + 1); text(String(d.krock), x + w - 46, y + 4, { color: d.krock ? '#a8383a' : '#4c8a36' }); }
+  else text('–', x + w - 6, y + 4, { color: '#9c7a48', align: 'r' });
 }
 const evigt = (x, y) => { for (const [a, b, w, h] of [[1, 1, 3, 1], [0, 2, 1, 3], [1, 5, 3, 1], [4, 2, 1, 1], [5, 3, 1, 1], [6, 4, 1, 1], [4, 4, 1, 1], [6, 2, 1, 1], [7, 1, 3, 1], [10, 2, 1, 3], [7, 5, 3, 1]]) rect(x + a, y + b, w, h, '#3c7a2c'); };
 const rakna = () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; };
@@ -355,8 +396,8 @@ function rutaKlar(nu) {
   if (r.rad && (r.rad === 'veteran' ? harVeteran() : harNyckel())) r.rad = null;
   const krockS = r.krock > 0 ? (r.krock === 1 ? T(['1 crash. No crashes gives three stars.', '1 krock. Utan krockar blir det tre stjärnor.']) : T(['{0} crashes. No crashes gives three stars.', '{0} krockar. Utan krockar blir det tre stjärnor.'], r.krock)) : '';
   const malS = nyG ? T(['{0}: {1}', '{0}: {1}'], T(gataNamn(gataFor(n + 1))), T(nyG.nytt)) : bana && GATOR[gi + 1] ? T(['{0}/20 to {1}', '{0}/20 till {1}'], n % PER_GATA, T(gataNamn(gi + 1))) : '';
-  const hoj = (s) => (s ? wrap(s, W, 1).length * 10 + 4 : 0), hk = hoj(krockS), hm = hoj(malS), hb = r.bygge ? 28 : 0, hr = r.rad ? 27 : 0;
-  const R = ruta(nyG ? T(['NEW STREET OPEN!', 'NY GATA ÖPPEN!']) : T(['JAM CLEARED!', 'STOCKNINGEN LÖST!']), 210, 19 + 54 + hk + hm + hb + hr + 28 + 6 + 26 + 10, 'gron');
+  const hoj = (s) => (s ? wrap(s, W, 1).length * 10 + 4 : 0), hk = hoj(krockS), hm = hoj(malS), hb = r.bygge ? 28 : 0, hr = r.rad ? 27 : 0, dg = r.dagens, kr = dg && !dg.latt ? Math.max(1, r.kompisar.length) : 0, hd = dg ? 20 + kr * 19 + 3 : 0, jam = r.jam;
+  const R = ruta(nyG ? T(['NEW STREET OPEN!', 'NY GATA ÖPPEN!']) : T(['JAM CLEARED!', 'STOCKNINGEN LÖST!']), 210, 19 + 54 + hk + hm + hb + hr + hd + 28 + 6 + 26 + 10, 'gron');
   bild(gus(Math.floor(nu / 400) % 2, true), R.x + 6, R.y + 14);
   const t0 = G.klarT || (G.klarT = nu);
   for (let i = 0; i < 3; i++) {
@@ -366,10 +407,17 @@ function rutaKlar(nu) {
   }
   // mynten, och hur mycket garaget lade till
   const ms = `+${tal(r.mynt)}${harNyckel() ? ' x2' : ''}`, gs = r.gar > 0 ? T(['garage +{0}', 'garaget +{0}'], tal(r.gar)) : '', mb = 16 + textW(ms) + (gs ? 8 + textW(gs) : 0), mx = Math.round(R.x + R.w / 2 + 6 - mb / 2);
-  bild(ikon('mynt'), mx, R.y + 34); text(ms, mx + 16, R.y + 38, { color: MORK }); if (gs) text(gs, mx + 24 + textW(ms), R.y + 38, { color: '#4c8a36' });
+  if (jam) text(jam.egen ? T(['Your own jam', 'Din egen bana']) : T(['Built by {0}', 'Byggd av {0}'], jam.namn), R.x + R.w / 2 + 6, R.y + 38, { color: '#7c4a2a', align: 'c' });
+  else bild(ikon('mynt'), mx, R.y + 34); if (!jam) text(ms, mx + 16, R.y + 38, { color: MORK }); if (gs) text(gs, mx + 24 + textW(ms), R.y + 38, { color: '#4c8a36' });
   let y = R.y + 54;
   if (krockS) { stycke(krockS, R.x, y, R.w, { color: '#a8383a', lh: 10, align: 'c' }); y += hk; }
   if (malS) { stycke(malS, R.x, y, R.w, { color: nyG ? '#4c8a36' : '#7c4a2a', lh: 10, align: 'c' }); y += hm; }
+  if (dg) {
+    resRad(R.x, y, R.w, T(['You', 'Du']), dg, true); y += 20;
+    if (kr && !r.kompisar.length) { bild(rad(R.w, 17), R.x, y); text(T(['Compare with a friend', 'Jämför med en kompis']), R.x + 6, y + 4, { color: '#7c4a2a' }); text('>', R.x + R.w - 6, y + 4, { color: '#9c7a48', align: 'r' }); zon('res-bjud', R.x, y - 2, R.w, 21, () => { ljud.klick(); bjudIn(vanner.kod()); }); y += 19; }
+    for (const v of r.kompisar || []) { resRad(R.x, y, R.w, v.namn, v.har ? v : null); y += 19; }
+    y += 3;
+  }
   if (r.bygge) {
     const { u, pris } = r.bygge, m = visMynt(), kan = m >= pris;
     bild(rad(R.w, 25), R.x, y); bild(ikon(u.ikon), R.x + 4, y + 5);
@@ -384,19 +432,74 @@ function rutaKlar(nu) {
     zon('res-kop', R.x, y, R.w, 24, () => { ljud.klick(); oppna('kop', { k: r.rad, tillbaka: 'klar', fran: vetr ? 'provkorning' : 'resultatet' }); }); y += hr;
   }
   const hem = !bana || nyG;   // en ny gata visas på kartan, där låset spricker
-  knappa('res-nasta', R.x, y, R.w, 28, hem ? T(['TO THE MAP', 'TILL KARTAN']) : T(['NEXT LEVEL', 'NÄSTA BANA']), () => { rakna(); efterBana(() => { if (!hem) { spela('bana', S.bana); return; } till('start'); if (nyG) G.lasupp = { gata: gataFor(S.bana), t0: performance.now() + 250 }; }); }, { farg: 'gron', ikon: hem ? 'hem' : 'pil' });
-  knappa('res-garage', R.x, y + 34, (R.w >> 1) - 2, 26, T(['GARAGE', 'GARAGET']), () => { rakna(); efterBana(() => till('garage')); }, { farg: 'bla', ikon: 'garage' });
-  knappa('res-igen', R.x + (R.w >> 1) + 2, y + 34, (R.w >> 1) - 2, 26, T(['AGAIN', 'IGEN']), () => { rakna(); spel.borjaOm(); stang(); }, { farg: 'orange', ikon: 'angra' });
+  const tillBygge = jam?.egen;
+  knappa('res-nasta', R.x, y, R.w, 28, tillBygge ? T(['BACK TO BUILDING', 'TILLBAKA TILL BYGGET']) : hem ? T(['TO THE MAP', 'TILL KARTAN']) : T(['NEXT LEVEL', 'NÄSTA BANA']), () => { rakna(); if (tillBygge) { till('bygg'); return; } efterBana(() => { if (!hem) { spela('bana', S.bana); return; } till('start'); if (nyG) G.lasupp = { gata: gataFor(S.bana), t0: performance.now() + 250 }; }); }, { farg: 'gron', ikon: hem ? 'hem' : 'pil' });
+  if (jam && !jam.egen) knappa('res-byggny', R.x, y + 34, (R.w >> 1) - 2, 26, T(['BUILD ONE', 'BYGG EN']), () => { rakna(); byggNy(); }, { farg: 'orange' });
+  else if (jam) knappa('res-skicka', R.x, y + 34, (R.w >> 1) - 2, 26, T(['SEND', 'SKICKA']), () => { rakna(); till('bygg'); oppna('skicka', { bana: byggare.koda(byggare.banan()) }); }, { farg: 'bla', ikon: 'dela' });
+  else knappa('res-garage', R.x, y + 34, (R.w >> 1) - 2, 26, T(['GARAGE', 'GARAGET']), () => { rakna(); efterBana(() => till('garage')); }, { farg: 'bla', ikon: 'garage' });
+  if (dg) knappa('res-dela', R.x + (R.w >> 1) + 2, y + 34, (R.w >> 1) - 2, 26, T(['SHARE', 'DELA']), async () => { st8('dagens_delad'); if ((await delaDagens(r.bild)) === 'kopierad') toast(T(['Copied!', 'Kopierat!'])); }, { farg: 'lila', ikon: 'dela' });
+  else knappa('res-igen', R.x + (R.w >> 1) + 2, y + 34, (R.w >> 1) - 2, 26, T(['AGAIN', 'IGEN']), () => { rakna(); spel.borjaOm(); stang(); }, { farg: 'orange', ikon: 'angra' });
   // den som hoppade över guiden får rådet om garaget här, utan att något spärras
   if (S.guide.hoppad && !S.sedd.rad_garage && n === 1 && bana) { const m = window.__zon('res-garage'); lapp(T(guide.STEG[1].text), nu, m.y + m.h + 22, 'gusrad', () => { S.sedd.rad_garage = 1; ljud.klick(); }, m.x + (m.w >> 1)); }
 }
 // efter en klarad bana: notisfrågan, betygsfrågan och erbjudandena, en sak i taget
 function efterBana(sedan) {
   const r = spel.P.resultat || {};
+  if (spel.P.typ === 'jam') { stang(); sedan(); return; }
   if (spel.P.typ === 'bana' && spel.P.nr >= 2 && canAsk() && guide.aktiv() === false) { G.flera = sedan; oppna('notis'); return; }
   if (S.visaNyckel && !harNyckel() && farErbjuda()) { S.visaNyckel = false; harErbjudit(); spara(); G.flera = sedan; oppna('kop', { k: 'nyckel', erbjud: true, fran: 'efter_angra' }); return; }
   if (r.stj === 3 || r.nyGata || spel.P.typ === 'dag') gladStund(r.nyGata ? 'gata' : spel.P.typ === 'dag' ? 'dagens' : 'tre', speldagar());
   stang(); sedan();
+}
+function rutaRus(nu) {
+  const r = G.data, full = r.skal === 'full', w = 200, R = ruta(full ? T(['CAR PARK FULL!', 'PARKERINGEN ÄR FULL!']) : T(['TIME IS UP!', 'TIDEN ÄR SLUT!']), w, 19 + 78 + (r.mynt ? 18 : 0) + 34 + 30 + 8, full ? 'rod' : 'gron');
+  bild(gus(Math.floor(nu / 400) % 2, !full), R.x + 6, R.y + 12);
+  text(String(r.ut), R.x + R.w / 2 + 8, R.y + 6, { color: '#4c8a36', align: 'c', scale: 3 }); text(T(['cars out', 'bilar ut']), R.x + R.w / 2 + 8, R.y + 34, { color: MORK, align: 'c' });
+  const puls = r.nytt && Math.floor(nu / 300) % 2; text(r.nytt ? T(['NEW RECORD!', 'NYTT REKORD!']) : T(['Your record: {0}', 'Ditt rekord: {0}'], r.rek), R.x + R.w / 2, R.y + 54, { color: r.nytt ? (puls ? '#c8642a' : '#a8383a') : '#7c4a2a', align: 'c' });
+  let y = R.y + 70; if (r.mynt) { const ms = `+${tal(r.mynt)}`, x = Math.round(R.x + R.w / 2 - (textW(ms) + 16) / 2); bild(ikon('mynt'), x, y); text(ms, x + 16, y + 4, { color: MORK }); y += 18; }
+  knappa('rus-igen', R.x, y + 4, R.w, 28, T(['AGAIN', 'IGEN']), () => spela('rus'), { farg: 'gron', ikon: 'pil' });
+  knappa('rus-hem', R.x, y + 37, R.w, 26, T(['TO THE MAP', 'TILL KARTAN']), () => till('start'), { farg: 'bla', ikon: 'hem' });
+}
+// ---------- kompisbanor: de man har fått, de man har byggt, och en kod ----------
+let JAMAR = null, jamT = 0;
+const jamar = () => { if (Date.now() - jamT > 15000) { jamT = Date.now(); vanner.jamar().then((j) => { if (j) JAMAR = j; }).catch(() => {}); } return JAMAR || vanner.jamarCachad() || { in: [], ut: [] }; };
+function rutaJamar() {
+  const R = ruta(T(['FRIEND JAMS', 'KOMPISBANOR']), 216, 290, 'orange', () => oppna('vanner')), J = jamar();
+  knappa('jam-bygg', R.x, R.y, (R.w >> 1) - 2, 26, T(['BUILD ONE', 'BYGG EN']), byggNy, { farg: 'gron' });
+  knappa('jam-kod', R.x + (R.w >> 1) + 2, R.y, (R.w >> 1) - 2, 26, T(['ENTER CODE', 'SKRIV KOD']), () => { const s = window.prompt(T(['The code of the jam (six characters)', 'Banans kod (sex tecken)'])); const k = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length === 6) spelaJam(k); else if (s) toast(T(['No jam has that code', 'Ingen bana har den koden'])); }, { farg: 'bla' });
+  const ly = R.y + 32, lh = R.h - 34, rader = [...J.in.map((j) => ['in', j]), ...J.ut.map((j) => ['ut', j])];
+  if (!rader.length) { bild(gus(Math.floor(performance.now() / 400) % 2, true), R.x + R.w / 2 - 13, ly + 14); stycke(T(['Place the cars yourself and send the jam to a friend. Gus checks that it can be solved.', 'Ställ ut bilarna själv och skicka banan till en kompis. Gus kollar att den går att lösa.']), R.x, ly + 48, R.w, { color: '#7c4a2a', lh: 10, align: 'c' }); return; }
+  const H1 = 30, max = Math.max(0, rader.length * H1 - lh); G.rull = Math.max(0, Math.min(max, G.rull));
+  g.save(); g.beginPath(); g.rect(R.x, ly, R.w, lh); g.clip();
+  rader.forEach(([typ, j], i) => {
+    const y = ly + i * H1 - G.rull; if (y > ly + lh || y + H1 < ly) return; const har = j.tid != null;
+    bild(rad(R.w, H1 - 3, typ === 'in' && !har ? 'gul' : 'papper'), R.x, y);
+    text(typ === 'in' ? j.namn : j.till ? T(['To {0}', 'Till {0}'], j.till) : T(['Code {0}', 'Kod {0}'], j.jam), R.x + 6, y + 4, { color: MORK });
+    if (har) { text(typ === 'in' ? T(['You:', 'Du:']) : T(['Solved: {0}', 'Löst: {0}'], j.losta), R.x + 6, y + 15, { color: '#9c7a48' }); const x = R.x + (typ === 'in' ? 12 + textW(T(['You:', 'Du:'])) : 12 + textW(T(['Solved: {0}', 'Löst: {0}'], j.losta))); bild(ikon('krock'), x, y + 12); text(`${j.krock}  ${klock(j.tid)}`, x + 16, y + 15, { color: '#7c4a2a' }); }
+    else text(typ === 'in' ? T(['New jam for you!', 'Ny bana till dig!']) : T(['Not solved yet', 'Inte löst än']), R.x + 6, y + 15, { color: typ === 'in' ? '#c8642a' : '#9c7a48' });
+    if (typ === 'in') knappa('jam-spela-' + j.jam, R.x + R.w - 56, y + 3, 52, 20, har ? T(['AGAIN', 'IGEN']) : T(['PLAY', 'SPELA']), () => spelaJam(j.jam), { farg: har ? 'bla' : 'gron' });
+    else knappa('jam-dela-' + j.jam, R.x + R.w - 56, y + 3, 52, 20, T(['SHARE', 'DELA']), () => delaJam(j.jam).then((s) => { if (s === 'kopierad') toast(T(['Copied!', 'Kopierat!'])); }), { farg: 'lila' });
+  });
+  g.restore(); rullZon(R.x, ly, R.w, lh, () => G.rull, (v) => { G.rull = v; });
+}
+async function skickaJam(bana, till, namn) {
+  if (G.skickar) return; G.skickar = true; const r = await vanner.jamNy(bana, till); G.skickar = false;
+  if (!r.ok) { toast(r.fel === 'manga' ? T(['You have sent 20 jams today', 'Du har skickat 20 banor i dag']) : T(['No connection', 'Inget nät'])); return; }
+  st8('bygg_skickad'); S.utkast = ''; spara(true); jamT = 0; ljud.fanfar(); G.modal = 'skickad'; G.data = { jam: r.jam, namn };
+}
+function rutaSkicka() {
+  const l = (vanner.cachad()?.vanner || []).slice(0, 6), R = ruta(T(['SEND THE JAM', 'SKICKA BANAN']), 200, 19 + 24 + l.length * 29 + 34 + 10, 'gron', stang), bana = G.data.bana;
+  text(l.length ? T(['Who gets to solve it?', 'Vem får lösa den?']) : T(['Share it with a code', 'Dela den med en kod']), R.x + R.w / 2, R.y + 4, { color: MORK, align: 'c' });
+  l.forEach((v, i) => knappa('skicka-' + v.kod, R.x, R.y + 20 + i * 29, R.w, 25, v.namn || v.kod, () => skickaJam(bana, v.kod, v.namn), { farg: 'bla' }));
+  knappa('skicka-kod', R.x, R.y + 22 + l.length * 29, R.w, 28, T(['GET A CODE TO SHARE', 'FÅ EN KOD ATT DELA']), () => skickaJam(bana, null, null), { farg: 'gron', ikon: 'dela' });
+}
+function rutaSkickad(nu) {
+  const d = G.data, R = ruta(T(['JAM SENT!', 'BANAN ÄR SKICKAD!']), 200, 178, 'gron', () => { till('start'); oppna('jamar'); });
+  bild(gus(Math.floor(nu / 400) % 2, true), R.x + R.w / 2 - 13, R.y);
+  stycke(d.namn ? T(['{0} will find it under Friends. This code works for everyone else.', '{0} hittar den under Kompisar. Koden fungerar för alla andra.'], d.namn) : T(['Anyone with this code can play your jam.', 'Alla som har koden kan spela din bana.']), R.x, R.y + 34, R.w, { color: MORK, lh: 10, align: 'c' });
+  text(d.jam, R.x + R.w / 2, R.y + 76, { color: '#4c8a36', align: 'c', scale: 2 });
+  knappa('skickad-dela', R.x, R.y + 98, R.w, 26, T(['SHARE THE CODE', 'DELA KODEN']), () => delaJam(d.jam).then((s) => { if (s === 'kopierad') toast(T(['Copied!', 'Kopierat!'])); }), { farg: 'lila', ikon: 'dela' });
+  knappa('skickad-klar', R.x, R.y + 128, R.w, 24, T(['DONE', 'KLAR']), () => { till('start'); oppna('jamar'); }, { farg: 'bla' });
 }
 function rutaFast() {
   const B = spel.P.B, kv = B.fordon.filter((f) => !f.ute).length;
@@ -463,9 +566,11 @@ function rutaVanner() {
     const r = await vanner.laggTill(k2); toast(r?.ok ? T(['Friend added!', 'Kompis tillagd!']) : T(['Could not add that code', 'Kunde inte lägga till koden']));
     vanner.lista().catch(() => {});
   }, { farg: 'bla' });
-  let y = R.y + 46;
+  const nyaJam = jamar().in.filter((j) => j.tid == null).length;
+  knappa('van-jamar', R.x, R.y + 42, R.w, 26, nyaJam ? T(['FRIEND JAMS: {0} NEW', 'KOMPISBANOR: {0} NYA'], nyaJam) : T(['FRIEND JAMS', 'KOMPISBANOR']), () => { jamT = 0; oppna('jamar'); }, { farg: 'orange', ikon: 'bil', prick: nyaJam > 0 });
+  let y = R.y + 74;
   if (!lista.length) stycke(T(['No friends yet. Share your code and see who clears the most streets of Pixelport.', 'Inga kompisar än. Dela din kod och se vem som klarar flest gator i Pixelport.']), R.x, y, R.w, { color: '#7c4a2a', lh: 10, align: 'c' });
-  lista.slice(0, 7).forEach((v, i) => {
+  lista.slice(0, 6).forEach((v, i) => {
     bild(rad(R.w, 22), R.x, y + i * 25);
     if (v.inne) rect(R.x + 5, y + i * 25 + 8, 4, 4, '#86c04a');
     text(v.namn || v.kod, R.x + 14, y + i * 25 + 7, { color: MORK });
@@ -520,7 +625,7 @@ function oppnaLank(url) {
 function ruta_(nu) {
   const m = G.modal;
   if (m === 'gava') rutaGava(nu); else if (m === 'paus') rutaPaus(); else if (m === 'installningar') rutaInstallningar();
-  else if (m === 'sprak') rutaSprak(); else if (m === 'gata') rutaGata(); else if (m === 'klar') rutaKlar(nu); else if (m === 'fast') rutaFast();
+  else if (m === 'sprak') rutaSprak(); else if (m === 'gata') rutaGata(); else if (m === 'klar') rutaKlar(nu); else if (m === 'fast') rutaFast(); else if (m === 'rusklar') rutaRus(nu); else if (m === 'jamar') rutaJamar(); else if (m === 'skicka') rutaSkicka(); else if (m === 'skickad') rutaSkickad(nu);
   else if (m === 'kop') rutaKop(); else if (m === 'erbjudande') rutaErbjudande(); else if (m === 'notis') rutaNotis();
   else if (m === 'vanner') rutaVanner(); else if (m === 'flerspel') rutaFler(); else if (m === 'butik') { stang(); till('butik'); }
 }
@@ -529,7 +634,7 @@ function ritaAllt() {
   const nu = performance.now();
   nollaZoner();
   g.imageSmoothingEnabled = false;
-  if (G.scen === 'spel') spel.rita(nu); else if (G.scen === 'garage') garage(nu); else if (G.scen === 'butik') butik(nu); else start(nu);
+  if (G.scen === 'spel') spel.rita(nu); else if (G.scen === 'bygg') byggare.rita(nu); else if (G.scen === 'garage') garage(nu); else if (G.scen === 'butik') butik(nu); else start(nu);
   if (G.modal) ruta_(nu);
   if (G.toast && nu < G.toastT) {
     const w = Math.min(V.W - 20, textW(G.toast) + 16), x = Math.round((V.W - w) / 2), y = G.scen === 'spel' && !G.modal ? V.H - V.bot - 70 : V.top + 50;   // på bilden, aldrig på raderna
@@ -566,7 +671,7 @@ try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig }); } catch 
 startaAppuppdatering();
 appinfo().then((i) => { G.info = i; }).catch(() => {});
 startShop(() => {});
-startNotify((djup) => { if (djup === 'kassa') till('garage'); else if (djup === 'vanner') oppna('vanner'); else oppna('gava'); });
+startNotify((djup) => { if (djup === 'kassa') till('garage'); else if (djup === 'jamar') { jamT = 0; oppna('jamar'); } else if (djup === 'vanner') oppna('vanner'); else oppna('gava'); });
 vanner.lista().catch(() => {});
 if (!S.nick) { const a = ['Swift', 'Sunny', 'Lucky', 'Happy', 'Brave', 'Jolly', 'Zippy', 'Cosy'], b = ['Driver', 'Parker', 'Honker', 'Cabbie', 'Cruiser', 'Racer']; S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`; spara(true); }
 // första starten går rakt in i bana 1 med Gus (Spelet först)
@@ -577,5 +682,5 @@ dagensStart();
 setInterval(kolla, 1500);
 requestAnimationFrame(ritaAllt);
 // testerna: hoppa direkt till en bana eller skärm
-window.__test = { spela, till, oppna, stang, G, S, guide, los: () => los(spel.P.B).ordning.flat(), fast: () => { const B = spel.P.B, K = karta(B); const f = B.fordon.find((f) => !f.ute && friUt(B, f, K) < 0); return f ? f.id : null; } };
+window.__test = { byggare, spela, till, oppna, stang, G, S, guide, los: () => los(spel.P.B).ordning.flat(), fast: () => { const B = spel.P.B, K = karta(B); const f = B.fordon.find((f) => !f.ute && friUt(B, f, K) < 0); return f ? f.id : null; } };
 window.__guide = () => S.guide.steg + (S.guide.klar ? ' klar' : '');

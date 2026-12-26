@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'node:fs';
-import { bana, dagensBana, veckoBana, SISTA, gataFor } from '../js/banor.js';
+import { bana, dagensBana, veckoBana, VECKOFORDON, SISTA, gataFor } from '../js/banor.js';
 import { los } from '../js/pussel.js';
 import { UPP, myntFor } from '../js/data.js';
 const fel = [], koll = (ok, vad) => { if (!ok) fel.push(vad); };
@@ -14,7 +14,7 @@ const TILL = +(process.argv[2] || 400);
 let djup = 0;
 for (let n = 1; n <= TILL; n++) { const B = bana(n); koll(B && los(B).ok, `bana ${n} går inte att lösa`); if (n > 100 && n <= SISTA) djup += los(B).djup; }
 for (let d = 0; d < 60; d++) { const t = new Date(2026, 11, 20 + d), s = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; koll(los(dagensBana(s, 5 + d * 4)).ok, 'dagens ' + s); }
-for (let v = 202652; v < 202662; v++) for (let k = 0; k < 5; k++) for (const typ of ['jul', 'brand']) koll(los(veckoBana(v, k, typ)).ok, `veckans ${v}/${k}/${typ}`);
+for (let v = 202652; v < 202662; v++) for (let k = 0; k < 5; k++) for (const typ of Object.keys(VECKOFORDON)) koll(los(veckoBana(v, k, typ)).ok, `veckans ${v}/${k}/${typ}`);
 console.log(`banor: 1–${TILL}, 60 dagens och 100 veckans lösta, djup i Nattskiftet ${(djup / 100).toFixed(1)}`);
 // ---- 2 ----  priserna och avgifterna i 1.0.2
 const FORR = { linjer: [[120, 350, 800], 12], blommor: [[250, 600, 1300], 16], lyktor: [[450, 1000, 2200], 22], automat: [[900, 2600], 45], kiosk: [[1800, 4500], 70], laddare: [[3200, 7000], 95], tak: [[6000, 14000], 140] };

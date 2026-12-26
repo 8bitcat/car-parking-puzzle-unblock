@@ -98,6 +98,62 @@ function kanon(typ, W, L, f, vet) {
     if (stor) { fyll(a + 2, 0, W - 2 * a - 4, 1, KROM, 2, 1.6); par(2, 0, LYSE); par(3, 0, LYSE); par(2, 1, LYSE2); par(3, 1, LYSE); par(2, L - 1, BAK); par(3, L - 1, BAK); fyll(m1 - 3, L - 1, 8, 1, LYSE2); par(0, 4, DACK, 2, 3); par(0, 5, DACK, 3, 3); par(0, 3, K, 1, 3); }
     else { par(1, 0, LYSE); par(2, L - 1, BAK); }
     pil(mitten, pilH, false, 0xfffcf2, [K[4]]);
+  } else if (typ === 'skol') {
+    // skolbussen: gulorange med svarta ränder, vit takmitt, röda blinkljus och stoppskylten på sidan
+    const K = [0xfff0a0, 0xfdc84a, 0xf2a02a, 0xc4721f, 0x864a1c], a = stor ? 4 : 2, nos = vv(0.17);
+    hjul(stor ? 5 : 3); hjul(L - (stor ? 14 : 8));
+    kropp(stor ? 3 : 2, 0, W - (stor ? 6 : 4), nos + 2, K, stor ? 3 : 1, 0, 2.2);
+    kropp(1, nos, W - 2, L - nos, K, stor ? 2 : 1, stor ? 3 : 2, 3);
+    fyll(a, nos + 1, W - 2 * a, stor ? 3 : 2, GLAS, 1.8, 3); if (stor) { s(a + 1, nos + 3, GLAS, 0); s(a + 2, nos + 2, GLAS, 0); s(a + 3, nos + 1, GLAS, 0.4); }
+    for (let v = nos + (stor ? 6 : 4), k = 0; v < L - 4; v++, k++) { if (k % 6 < 4) par(stor ? 2 : 1, v, GLAS, k % 6 === 0 ? 1 : 2.4, 3); if (stor) par(1, v, MORK); }
+    for (let v = nos + (stor ? 5 : 3); v < L - 3; v++) for (let u = a - 1; u < W - a + 1; u++) s(u, v, K, 1.25, 5);
+    if (stor) for (let v = nos + 7; v < L - 5; v += 5) fyll(a, v, W - 2 * a, 1, K, 2.3, 5);
+    // blinkljusen fram och bak, stoppskylten ut åt vänster
+    par(a, nos + (stor ? 5 : 3), BAK); par(a, L - 4, BAK); if (stor) { par(a + 1, nos + 5, 0xffb84a); par(a + 1, L - 4, 0xffb84a); fyll(0, nos + 9, 1, 4, 0xdc4c44); s(0, nos + 10, LYSE2); s(0, nos + 11, LYSE2); fyll(a + 3, 0, W - 2 * a - 6, 1, KROM, 2, 1.6); for (let v = 3; v < nos - 1; v += 2) fyll(m1 - 3, v, 8 - (W & 1), 1, K, 2.8); }
+    par(stor ? 4 : 2, 0, LYSE2); par(stor ? 3 : 2, L - 1, BAK);
+    pil(vv(0.56), pilH, false, 0xfffcf2, [MORK]);
+  } else if (typ === 'sop' || typ === 'truck') {
+    // lastbil med hytt och skåp: sopbilen (grön, komprimator och varningsränder bak) och glasstrucken (rosa, markis och en strut på taket)
+    const sop = typ === 'sop', K = sop ? FARG.gron : FARG.rosa, B = sop ? [0xe0ecd0, 0xb4c8a4, 0x88a07c, 0x607858, 0x3e5240] : FARG.vit, ch = vv(0.23), a = stor ? 3 : 1;
+    hjul(stor ? 4 : 2); hjul(L - (stor ? 20 : 11)); hjul(L - (stor ? 12 : 6));
+    kropp(1, 0, W - 2, ch, K, stor ? 3 : 1, 0, 3.4);
+    fyll(a, stor ? 2 : 1, W - 2 * a, stor ? 4 : 2, GLAS, 1.8, 3); if (stor) { s(a + 1, 5, GLAS, 0); s(a + 2, 4, GLAS, 0); s(a + 3, 3, GLAS, 0); s(a + 5, 4, GLAS, 0.8); par(0, 4, DACK, 2, 3); par(0, 5, DACK, 3, 3); fyll(a, ch - 4, W - 2 * a, 1, K, 0.6, 4); }
+    fyll(2, ch, W - 4, 1, MORK, 3, 0.5);
+    kropp(1, ch + 1, W - 2, L - ch - 1, B, 1, stor ? 2 : 1, 5, 1.6);
+    par(stor ? 3 : 1, 0, LYSE); par(stor ? 4 : 2, 0, LYSE2);
+    if (sop) {
+      for (let v = ch + 4; v < L - (stor ? 12 : 6); v += stor ? 5 : 3) fyll(2, v, W - 4, 1, B, 2.8);
+      const bv = L - (stor ? 11 : 5);                                      // luckan bak: mörk mun med varningsränder
+      fyll(2, bv, W - 4, L - bv - 1, K, 2, 5.4); if (stor) { fyll(4, bv + 2, W - 8, 4, DACK, 2.6, 3); fyll(5, bv + 3, W - 10, 1, FARG.lila, 2); s(7, bv + 4, FARG.gul, 1); s(W - 9, bv + 3, FARG.vit, 1); }
+      for (let u = 1; u < W - 1; u++) for (let k = 1; k <= (stor ? 3 : 1); k++) s(u, L - k, ((u + k) >> 1) & 1 ? 0xf8d048 : MORK, 2, 2);
+      par(a + 1, ch - 2, 0xffa030); if (stor) { par(a + 2, ch - 2, 0xffd070); for (let v = ch + 4; v < bv; v++) par(1, v, v % 4 < 2 ? 0xf8d048 : K, 2, 3); }
+      pil((ch + bv) >> 1, pilH, false, 0xfffcf2, [B[4]]);
+    } else {
+      for (let v = ch + 2; v < L - 1; v++) { const r = (v >> (stor ? 1 : 0)) & 1 ? FARG.rosa : FARG.vit; for (let u = 1; u < (stor ? 4 : 2); u++) par(u, v, r, 1.8 + (u === 1 ? 0.8 : 0), 3 + u * 0.4); }
+      if (stor) {   // struten ligger på taket bakom pilen
+        const kv = L - 13, w2 = Math.min(5, (W >> 1) - 5);
+        for (let k = 0; k < 9; k++) { const q = Math.max(0, Math.round(w2 - 1 - (k * (w2 - 1)) / 8)); for (let u = m1 - q; u <= m2 + q; u++) s(u, kv + k + 2, TRA, (u + k) % 3 === 0 ? 2.8 : 1.2, 6); }
+        for (let y = -4; y <= 2; y++) for (let x = -w2; x <= w2; x++) if (Math.hypot(x, y * 1.15) < w2 + 0.4) { s((x < 0 ? m1 : m2) + x, kv + y, x < -1 ? [0xffc0d0] : x < 2 ? [0xfff4d8] : [0xb8764a]); }
+        s(m1 - 2, kv - 3, 0xfffcf2); s(m2 + 1, kv - 4, 0xdc4c44); s(m1, kv - 4, 0xdc4c44); s(m1, kv - 5, 0xf47c62);
+        pil((ch + kv - 5) >> 1, Math.min(pilH, (kv - ch - 7) >> 1), false, 0xfffcf2, [FARG.rosa[4]]);
+      } else pil((ch + L) >> 1, pilH, false, 0xfffcf2, [FARG.rosa[4]]);
+    }
+  } else if (typ === 'husvagn') {
+    // en liten bil med husvagn: dragstång, vit vagn med ränder i bilens färg, taklucka och bakfönster
+    const cl = vv(0.4), hv = cl + (stor ? 4 : 2), a = stor ? 4 : 2;
+    hjul(stor ? 4 : 2, stor ? 5 : 2); hjul(cl - (stor ? 8 : 4), stor ? 5 : 2);
+    kropp(stor ? 2 : 1, 0, W - (stor ? 4 : 2), cl, R, stor ? 4 : 2, stor ? 3 : 1);
+    const vr = Math.round(cl * 0.3);
+    for (let v = vr; v < cl - 2; v++) for (let u = a; u < W - a; u++) { const tk = v >= vr + (stor ? 4 : 2) && v < cl - (stor ? 5 : 3) && u >= a + (stor ? 2 : 1) && u < W - a - (stor ? 2 : 1); s(u, v, tk ? R : GLAS, tk ? 1.2 : u === a || u === W - 1 - a ? 3 : 2, tk ? 5 : 3.4); }
+    if (stor) { s(a + 2, vr + 2, GLAS, 0); s(a + 3, vr + 1, GLAS, 0); fyll(a + 2, 1, W - 2 * a - 4, 1, KROM, 2.2); }
+    par(stor ? 4 : 2, 0, LYSE); par(stor ? 5 : 2, 0, LYSE2); par(stor ? 4 : 2, cl - 1, BAK);
+    fyll(m1, cl, 1 + m2 - m1, hv - cl, KROM, 3, 1);
+    hjul(Math.round((hv + L) / 2) - (stor ? 3 : 1));
+    kropp(1, hv, W - 2, L - hv, FARG.vit, stor ? 4 : 2, stor ? 3 : 1, 5, 1.6);
+    for (let v = hv + (stor ? 5 : 2); v < L - (stor ? 4 : 2); v++) { par(stor ? 3 : 1, v, R, 1.6, 4); if (stor) { par(4, v, R, 2.6, 4.4); if (v % 7 < 4) par(1, v, GLAS, 2.4, 3); } }
+    fyll(a + 1, hv + 1, W - 2 * a - 2, stor ? 2 : 1, GLAS, 2, 3.4); if (stor) { fyll(a + 2, L - 3, W - 2 * a - 4, 1, GLAS, 2.6, 3.4); fyll(m1 - 3, L - 10, 8 - (W & 1), 4, KROM, 1.4, 6); fyll(m1 - 2, L - 9, 6 - (W & 1), 2, GLAS, 1.4, 5.6); }
+    par(stor ? 3 : 2, L - 1, BAK);
+    pil(Math.round((hv + L) / 2) - (stor ? 3 : 0), Math.max(2, Math.min(pilH, stor ? 5 : 3)), false, 0xfffcf2, [R[4]]);
   } else if (typ === 'traktor') {
     const G = FARG.gron, hb = Math.round(L * 0.44), dh = Math.round(L * 0.42), dw = stor ? 5 : 2;
     // stora bakhjul med mönster, små framhjul

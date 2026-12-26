@@ -3,33 +3,36 @@
 import { V, g, rect, bild, text, textW, zon, nedtryckt, skymning } from './skarm.js';
 import { gor, tryck, utur, kvar, klar, tips, rutor, DX, DY } from './pussel.js';
 import { lapp, visMynt } from './effekt.js';
-import { bana, dagensBana, recept, veckoBana, gataFor, arBoss, GATOR, PER_GATA, SISTA, gataNamn, veckansFordon } from './banor.js';
+import { bana, dagensBana, recept, veckoBana, gataFor, arBoss, GATOR, PER_GATA, SISTA, gataNamn, veckansFordon, klon } from './banor.js';
 import { fordonBild } from './gfx/fordon.js';
 import { scen, hinderBild, bomBild, tagBild, ralsBild, gus } from './gfx/stad.js';
 import { ikon, panel } from './gfx/ui.js';
 import { knappa, ikonKnapp, myntPill, matare, rubrik, bricka, MORK } from './meny.js';
 import { ljud, musik } from './ljud.js';
-import { T, tal } from './sprak.js';
+import { T, tal, klock } from './sprak.js';
 import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu, medBonus } from './spar.js';
 import { vanner } from './vanner.js';
-import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT } from './data.js';
+import { RUS, nyRusning, rullaIn, takt, upptaget } from './rusning.js';
+import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT, RUS_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
-export const P = { rad: null, prov: false, traffat: [], traffT: 0, skak: 0, angraT: 0, B: null, typ: 'bana', nr: 1, anim: new Map(), eff: [], lage: 'spel', tipsId: -1, tipsT: 0, slutT: 0, start: 0, resultat: null, guide: false, k: 0 };
+export const P = { rad: null, prov: false, traffat: [], traffT: 0, skak: 0, angraT: 0, B: null, typ: 'bana', nr: 1, anim: new Map(), eff: [], lage: 'spel', tipsId: -1, tipsT: 0, slutT: 0, start: 0, tid: 0, igang: false, sistT: 0, rus: null, borjan: null, resultat: null, guide: false, k: 0 };
 let H = null;   // kopplingen till main.js: { modal(typ, data), till(scen), guideHandelse(namn, data) }
 export function koppla(h) { H = h; }
 
 export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
-  P.B = typ === 'dag' ? (S.dag.n ? dagensBana(idag(), S.bana) : forstaDagens()) : typ === 'vecka' ? veckoBana(veckoNr(), k, veckansFordon()) : bana(nr);
+  P.B = typ === 'dag' ? (S.dag.n ? dagensBana(idag(), S.bana) : forstaDagens()) : typ === 'vecka' ? veckoBana(veckoNr(), k, veckansFordon()) : typ === 'rus' ? nyRusning() : typ === 'jam' ? klon(k.bana) : bana(nr);
+  P.tid = 0; P.igang = false; P.sistT = 0; P.rus = typ === 'rus' ? { nasta: takt(0), ut: 0, krock: 0 } : null; P.borjan = typ === 'dag' ? klon(P.B) : null;
   P.anim.clear(); P.eff = []; P.traffat = []; P.traffT = P.skak = P.angraT = 0;
   // efter första bossen: en bana med veteranbilar på prov
   if (typ === 'bana' && nr > 10 && nr === S.bana && !harVeteran() && !S.sedd.prov) { S.sedd.prov = nr; st8('veteran_prov'); }
   P.prov = typ === 'bana' && S.sedd.prov === nr && !S.sedd.provKlar && !harVeteran();
   valjRad(); P.lage = 'spel'; P.tipsId = -1; P.slutT = 0; P.resultat = null; P.start = performance.now();
   P.natt = typ === 'bana' && !!GATOR[gataFor(nr)].natt;
-  P.tema = typ === 'bana' ? GATOR[gataFor(nr)].id : typ === 'dag' ? 'hamn' : 'gamla';
-  musik(typ === 'bana' ? gataFor(nr) % 5 : typ === 'dag' ? 1 : 2);
+  P.tema = typ === 'bana' ? GATOR[gataFor(nr)].id : typ === 'dag' ? 'hamn' : typ === 'jam' ? 'strand' : 'gamla';
+  musik(typ === 'bana' ? gataFor(nr) % 5 : typ === 'dag' ? 1 : typ === 'jam' ? 0 : typ === 'rus' ? 3 : 2);
+  if (typ === 'rus') st8('rusning');
   if (typ === 'bana' && nr <= 2) st8('bana_' + nr + '_start');
 }
 // dagens stockning första gången: en liten bana, så att man vågar komma tillbaka
@@ -37,6 +40,7 @@ function forstaDagens() { return gor({ ...recept(6), seed: Number(idag().replace
 
 // ---------- Gus råd: en mening första gången något nytt står på banan ----------
 const RAD = {
+  rus: ['Rush hour! New cars keep rolling in for 75 seconds. Get them out before the car park is full.', 'Rusningstid! Nya bilar rullar in i 75 sekunder. Kör ut dem innan parkeringen är full.'],
   prov: ['Test drive! In this jam every car is a vintage car.', 'Provkörning! På den här banan är alla bilar veteranbilar.'],
   glass: ['New! The ice cream van drives out whichever way is free.', 'Nytt! Glassbilen kör ut åt det håll som är fritt.'],
   bom: ['New! The gate opens when a car in the same colour has left.', 'Nytt! Bommen öppnas när en bil i samma färg har kört ut.'],
@@ -47,6 +51,7 @@ const RAD = {
 function visaRad(k) { if (S.sedd['rad_' + k]) return; S.sedd['rad_' + k] = 1; spara(); P.rad = { k, t0: performance.now() }; }
 function valjRad() {
   P.rad = null; if (!S.guide.klar) return;
+  if (P.typ === 'rus') { visaRad('rus'); return; }
   if (P.prov && !S.sedd.rad_prov) { visaRad('prov'); return; }
   const B = P.B;   // den som redan har spelat gatan ett tag behöver inget råd
   if (B.fordon.some((f) => f.tva) && S.bana <= 30) visaRad('glass');
@@ -114,13 +119,13 @@ function tryckFordon(f) {
   if (P.lage === 'bogsera') { bogsera(f); return; }
   const tagStod = B.tag && !B.tag.borta, stangda = B.bommar.filter((b) => !b.oppen), svar = tryck(B, f);
   if (!svar) return;
-  const nu = performance.now(); P.rad = null;
+  const nu = performance.now(); P.rad = null; P.igang = true;
   if (svar.ut) {
     ljud.tut(f.typ, vet()); ljud.motor(0.4);
     P.anim.set(f.id, { typ: 'ut', t0: nu, dir: svar.dir, f }); efterUt(tagStod, stangda, nu);
     if (P.tipsId === f.id) P.tipsId = -1;
     H?.guideHandelse('ut', f);
-    if (klar(B)) P.slutT = nu + 950;
+    if (P.rus) { P.rus.ut++; f.syns = true; if (klar(B)) P.rus.nasta = 0; } else if (klar(B)) P.slutT = nu + 950;
   } else {
     ljud.tut(f.typ, vet());
     setTimeout(() => ljud.krock(), 150);
@@ -130,9 +135,29 @@ function tryckFordon(f) {
     const h = svar.hinder;
     P.traffat.push(h && typeof h === 'object' ? h : { ...AR, x: h === 't' ? 0 : f.x + DX[svar.dir] * (svar.steg + 1) + (svar.dir === 1 ? f.len - 1 : 0), y: f.y + DY[svar.dir] * (svar.steg + 1) + (svar.dir === 2 ? f.len - 1 : 0), w: h === 't' ? B.C : 1 });
     H?.guideHandelse('krock', f);
+    if (P.rus) { P.rus.krock++; P.traffat.length = 0; nyBil(nu + 300); return; }   // i rusningstid kostar en krock en bil till
     if (S.guide.hoppad && B.krock < KROCKAR) visaRad(S.sedd.rad_krock ? 'tips' : 'krock');
     if (B.krock >= KROCKAR) { P.lage = 'slut'; P.traffT = nu + 480; setTimeout(() => { if (P.B === B && P.lage === 'slut') H?.modal('fast'); }, 1600); }
   }
+}
+// ---------- rusningstid: klockan går bara medan man spelar ----------
+function nyBil(nu) { const f = rullaIn(P.B, P.tid); if (f) P.anim.set(f.id, { typ: 'in', t0: nu, dir: f.inat, f }); return f; }
+function rusa(nu) {
+  const R = P.rus;
+  if (P.lage !== 'spel' || !P.igang) return;
+  if (P.tid >= RUS.tid) { slutaRus(nu, 'tid'); return; }
+  if (kvar(P.B).length < 4) R.nasta = Math.min(R.nasta, P.tid + 0.3);   // den som är snabb ska aldrig stå och vänta
+  while (P.tid >= R.nasta) { R.nasta = Math.max(R.nasta, P.tid - 0.5) + takt(P.tid); if (!nyBil(nu)) { slutaRus(nu, 'full'); return; } }
+  if (upptaget(P.B) >= RUS.grans) slutaRus(nu, 'full');
+}
+function slutaRus(nu, skal) {
+  P.lage = 'slut';
+  const n = P.rus.ut, forsta = S.rus.datum !== idag(), nytt = n > S.rus.rek && n > 0;
+  const mynt = forsta ? medBonus(Math.min(RUS_MYNT, n)) * myntFaktor() : 0;   // bara dagens första runda ger mynt
+  S.mynt += mynt; S.rus = { rek: Math.max(S.rus.rek, n), n: S.rus.n + 1, datum: idag() }; spara(true);
+  P.resultat = { skal, ut: n, krock: P.rus.krock, mynt, nytt, rek: S.rus.rek };
+  if (skal === 'tid') ljud.fanfar(); else ljud.krock();
+  const B = P.B; setTimeout(() => { if (P.B === B) H?.modal('rusklar', P.resultat); }, 900);
 }
 function bogsera(f) {
   if (S.bogser <= 0) { P.lage = 'spel'; return; }
@@ -166,15 +191,23 @@ function bokfor() {
     if (P.nr === 1) st8('forsta_vinst');
     if (P.nr <= 20) st8('bana_' + P.nr);
   } else if (P.typ === 'dag') {
+    P.dagsForsta = !(S.dag.datum === idag() && S.dag.klar);
     mynt = S.dag.datum === idag() && S.dag.klar ? 40 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
-    if (!(S.dag.datum === idag() && S.dag.klar)) { S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1 }; st8('dagens_klar'); }
+    if (!(S.dag.datum === idag() && S.dag.klar)) {
+      const latt = !S.dag.n;   // den första, lätta stockningen jämförs inte med kompisarnas
+      S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1, krock: B.krock, tid: Math.max(1, Math.round(P.tid)), latt }; st8('dagens_klar');
+      if (!latt) vanner.dagens(idag(), S.dag.krock, S.dag.tid).catch(() => {});
+    }
+  } else if (P.typ === 'jam') {
+    if (P.k.jam) { st8('jam_klar'); vanner.jamKlar(P.k.jam, B.krock, Math.max(1, Math.round(P.tid))).catch(() => {}); }
   } else {
     mynt = VECKA_MYNT; if (S.vecka.klara === P.k) S.vecka.klara = P.k + 1;
   }
   const gar = (medBonus(mynt) - mynt) * myntFaktor(), prov = P.prov;
   if (prov) { S.sedd.provKlar = 1; P.prov = false; }
   mynt = medBonus(mynt) * myntFaktor();   // garagets påslag, sedan Guldnyckeln
-  S.mynt += mynt; S.glada++;
+  S.mynt += mynt; if (P.typ === 'jam') { spara(true); return { stj, mynt: 0, gar: 0, prov: false, boss: false, nyGata: false, krock: B.krock }; }
+  S.glada++;
   // veckans utkörda bilar (kompislistan och kompispushen på servern)
   const v = veckoNr(); if (!S.vbilar || S.vbilar.v !== v) S.vbilar = { v, n: 0 };
   S.vbilar.n += B.fordon.length;
@@ -186,6 +219,10 @@ function bokfor() {
 
 // ---------- rita ----------
 export function rita(nu) {
+  // speltiden: från första trycket, aldrig medan en ruta är öppen eller appen ligger i bakgrunden
+  if (P.igang && P.lage !== 'slut' && !P.slutT && !H?.paus?.()) P.tid += Math.min(0.1, Math.max(0, (nu - (P.sistT || nu)) / 1000));
+  P.sistT = nu;
+  if (P.rus && !H?.paus?.()) rusa(nu);
   const B = P.B, { c, r, L } = layout();
   const skak = P.skak && nu - P.skak < 230 ? (Math.floor((nu - P.skak) / 50) % 2 ? -2 : 2) : 0;
   g.save(); g.translate(skak, 0);
@@ -221,6 +258,10 @@ export function rita(nu) {
       if (t >= 1) P.anim.delete(f.id);
       else { const d = (a.langd * c + 3) * (t < 0.5 ? t * 2 : (1 - t) * 2); cx += DX[a.dir] * d; cy += DY[a.dir] * d; if (t > 0.42 && t < 0.5 && !a.bonk) { a.bonk = 1; P.skak = nu; P.eff.push({ typ: 'bonk', x: cx + DX[a.dir] * (f.len * c / 2 + 2), y: cy + DY[a.dir] * (f.len * c / 2 + 2), topp: cy - (a.dir % 2 ? c : f.len * c) / 2, t0: nu }); } }
     }
+    if (a?.typ === 'in') {   // backar in från kanten
+      const t = (nu - a.t0) / 480, v = f.dir % 2 ? (a.dir === 1 ? B.C - f.x : f.x + f.len) : (a.dir === 2 ? B.R - f.y : f.y + f.len);
+      if (t >= 1) P.anim.delete(f.id); else { const d = (v * c + r) * (t < 0 ? 1 : (1 - t) ** 2); cx += DX[a.dir] * d; cy += DY[a.dir] * d; }
+    }
     if (s) { const t = nu - s.t0; if (t > 300) P.anim.delete('s' + f.id); else if (t > 0) cx += (Math.floor(t / 50) % 2 ? 1 : -1); }
     if (P.lage === 'bogsera') cy += tick;
     ritaFordon(f, cx, cy, c);
@@ -233,7 +274,7 @@ export function rita(nu) {
     if (a.typ === 'ut') {
       const f = a.f, t = (nu - a.t0) / 1000, s = 70 * t + 520 * t * t;
       const gupp = Math.floor(nu / 90) % 2, p = paVag(a.vag || (a.vag = utvag(f, a.dir, L, c, r)), s);
-      if (!p) P.anim.delete(id); else if (p.vinkel) ritaSvang(f, p, c); else ritaFordon(f, p.x, p.y + gupp, c, p.dir);
+      if (!p) { P.anim.delete(id); f.syns = false; } else if (p.vinkel) ritaSvang(f, p, c); else ritaFordon(f, p.x, p.y + gupp, c, p.dir);
     } else if (a.typ === 'lyft') {
       const f = a.f, t = (nu - a.t0) / 1000, [cx, cy] = mitt(f, L, c), lyft = t < 0.35 ? 0 : (t - 0.35) ** 2 * 900;
       const kroky = Math.min(cy - 6, -10 + t * 600);
@@ -272,12 +313,13 @@ function hud(nu, L, c) {
   const B = P.B, y = V.top;
   bild(panel(V.W, y + 41, 'ner'), 0, 0); bild(panel(V.W, V.bot + 65, 'upp'), 0, V.H - V.bot - 65);
   ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'orange' });
-  const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
+  const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : P.rus ? T(['RUSH HOUR', 'RUSNINGSTID']) : P.typ === 'jam' ? T(['FRIEND JAM', 'KOMPISBANA']) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
   const pw = textW(tal(S.mynt)) + 24, rw = Math.max(60, textW(rub) + 20), rcx = Math.max(31 + rw / 2, Math.min(V.W / 2, V.W - pw - 9 - rw / 2));   // aldrig bakom mynten
   rubrik(rub, rcx, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
   myntPill(V.W - 4 - pw, y + 4, visMynt());
   // krockarna och bilarna kvar
   const y2 = y + 24;
+  if (P.rus) { hudRus(nu, y2); return; }
   // efter Ångra flyger ikonen från knappen tillbaka till sin plats
   const at = P.angraT ? (nu - P.angraT) / 450 : 1, ny = KROCKAR - B.krock - 1, kv = kvar(B).length;
   for (let i = 0; i < KROCKAR; i++) bild(ikon(i < KROCKAR - B.krock && !(at < 1 && i === ny) ? 'krock' : 'krockTom'), 6 + i * 13, y2);
@@ -308,5 +350,18 @@ function hud(nu, L, c) {
   }, { farg: 'gul', ikon: 'tips' });
   if (at < 1) { const e = at * at * (3 - 2 * at), x0 = V.W / 2 - 7, y0 = by + 8; bild(ikon('krock'), x0 + (6 + ny * 13 - x0) * e, y0 + (y2 - y0) * e - Math.sin(at * Math.PI) * 24); }
   if (P.lage === 'bogsera') text(T(['Tap the car the tow truck should lift away', 'Tryck på bilen som bärgaren ska lyfta bort']), V.W / 2, by - 13, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+}
+// rusningstid: klockan, bilarna ut, hur full parkeringen är och rekordet
+function hudRus(nu, y2) {
+  const kvarT = Math.max(0, Math.ceil(RUS.tid - P.tid)), snart = kvarT <= 10 && Math.floor(nu / 250) % 2, u = upptaget(P.B), del = u / RUS.grans, by = V.H - V.bot - 60, w = Math.min(200, V.W - 16), x = Math.round((V.W - w) / 2);
+  bild(ikon('klocka'), 6, y2); text(klock(kvarT), 22, y2 + 4, { color: snart ? '#ffb49a' : '#fff8ec', outline: '#2a1c1e' });
+  text(T(['CARS OUT {0}', 'UTKÖRDA {0}'], P.rus.ut), V.W - 6, y2 + 4, { color: '#fff8ec', align: 'r', outline: '#2a1c1e' });
+  text(T(['How full the car park is', 'Så full är parkeringen']), V.W / 2, by + 2, { color: '#e8d8bc', align: 'c', outline: '#2a1c1e' });
+  const varna = del > 0.75, f = Math.round((w - 2) * Math.min(1, del));
+  rect(x, by + 14, w, 14, '#2a1c1e'); rect(x + 1, by + 15, w - 2, 12, '#5e4c42');
+  const [a, b2, d] = varna ? (Math.floor(nu / 200) % 2 ? ['#ffb49a', '#f47c62', '#b0343c'] : ['#f47c62', '#dc4c44', '#7a2236']) : del > 0.5 ? ['#fff4a8', '#f2be3c', '#cc8c2a'] : ['#dcf49a', '#72b040', '#488434'];
+  rect(x + 1, by + 15, f, 12, b2); rect(x + 1, by + 15, f, 2, a); rect(x + 1, by + 25, f, 2, d);
+  for (let i = 1; i < 4; i++) rect(x + Math.round((w * i) / 4), by + 15, 1, 12, '#2a1c1e');
+  if (S.rus.rek) text(T(['Your record: {0}', 'Ditt rekord: {0}'], S.rus.rek), V.W / 2, by + 34, { color: '#ffe070', align: 'c', outline: '#2a1c1e' });
 }
 export { layout };

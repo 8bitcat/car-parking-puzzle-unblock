@@ -104,16 +104,25 @@ export function bana(n) {
   if (!cache.has(n)) cache.set(n, gor(recept(n)));
   return klon(cache.get(n));
 }
-// dagens stockning: en svårare bana ur datumet (lika för alla spelare samma dag)
-export function dagensBana(datum, niva) {
-  const n = Math.max(8, Math.min(DAG + 20, (niva | 0) + 8));
-  const r = recept(n, 0.8);
+// dagens stockning: samma bana för alla spelare samma dag. Måndagen är lättast och söndagen svårast.
+const VECKODAG = [[26, 0.2], [30, 0.3], [36, 0.3], [42, 0.4], [48, 0.4], [54, 0.4], [62, 0.5]];
+export function dagensBana(datum) {
+  const r = recept(...VECKODAG[(new Date(`${datum}T12:00:00Z`).getUTCDay() + 6) % 7]);
   r.seed = Number(String(datum).replace(/\D/g, '')) % 2147483647;
   r.boss = false;
   return gor(r);
 }
-// veckans fordon: fem banor med veckans special (julbussen i december, annars brandbilen)
-export function veckansFordon(d = new Date()) { return d.getMonth() === 11 ? 'jul' : 'brand'; }
+// veckans fordon: fem banor med veckans special. Julbussen i december, annars ett nytt fordon varje vecka.
+export const VECKOFORDON = {
+  jul: ['XMAS BUS', 'JULBUSS'], brand: ['FIRE TRUCK', 'BRANDBIL'], skol: ['SCHOOL BUS', 'SKOLBUSS'],
+  husvagn: ['CARAVAN', 'HUSVAGN'], sop: ['BIN TRUCK', 'SOPBIL'], truck: ['ICE TRUCK', 'GLASSTRUCK'],
+};
+const TUR = ['skol', 'husvagn', 'sop', 'truck', 'brand'];
+export function veckansFordon(d = new Date()) {
+  // veckans torsdag avgör månaden, så att fordonet aldrig byts mitt i en vecka
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7) + 3));
+  return t.getUTCMonth() === 11 ? 'jul' : TUR[Math.floor(t / 6048e5) % TUR.length];
+}
 export function veckoBana(vecka, k, typ) {
   const r = recept(10 + k * 6, 0.3);
   r.typer = { ...r.typer, [typ]: 2.5 };

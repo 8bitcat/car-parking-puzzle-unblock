@@ -17,6 +17,10 @@ export const TYPER = {
   turist: { len: 4, boss: true },  // bossbanans stora turistbuss
   brand:  { len: 3 },              // veckans fordon
   jul:    { len: 3 },
+  skol:   { len: 3 },
+  husvagn:{ len: 3 },
+  sop:    { len: 3 },
+  truck:  { len: 3 },
 };
 
 export function nyBana(C, R) { return { C, R, fordon: [], hinder: [], bommar: [], tag: null, ute: 0, krock: 0, drag: 0 }; }
