@@ -1,7 +1,8 @@
 // Guiden med katten Gus (grundregel 1c): pekar ett steg på en knapp eller en bil går guiden vidare först när
 // spelaren trycker på just den. Resten av skärmen är nedtonad och tar inte emot tryck, och det utpekade lyser.
 // Steg som bara förklarar har «Nästa». «Hoppa över» finns alltid, och guiden kan startas om i inställningarna.
-import { V, g, rect, bild, text, stycke, zon, satSparr, wrap } from './skarm.js';
+import { V, g, rect, bild, text, stycke, zon, satSparr, wrap, textW } from './skarm.js';
+import { knappa } from './meny.js';
 import { biljett, markor } from './gfx/ui.js';
 import { gus } from './gfx/stad.js';
 import { T } from './sprak.js';
@@ -11,8 +12,8 @@ import { ljud } from './ljud.js';
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 // mal: tryckytans id som måste tryckas (null = förklaring med Nästa). scen: där steget visas.
 export const STEG = [
-  { scen: 'spel', mal: 'bil-0', text: ['Hi, I\'m Gus! Each car drives the way its arrow points. Tap the red car, then the others!', 'Hej, jag är Gus! Varje bil kör åt det håll pilen pekar. Tryck på den röda bilen, sedan de andra!'] },
-  { scen: 'klar', mal: 'res-garage', text: ['Three stars! Coins build your own car park. Tap Garage.', 'Tre stjärnor! Mynten bygger din egen parkering. Tryck på Garaget.'] },
+  { scen: 'spel', mal: 'bil-0', text: ['Hi, I\'m Gus! A car drives where its arrow points. Tap the red car!', 'Hej, jag är Gus! Bilen kör dit pilen pekar. Tryck på den röda bilen!'] },
+  { scen: 'klar', mal: 'res-garage', under: true, text: ['Coins build your own car park. Tap Garage!', 'Mynten bygger din egen parkering. Tryck på Garaget!'] },
   { scen: 'garage', mal: 'upp-linjer', text: ['This is your car park in Pixelport. Tap Fresh Lines to paint it.', 'Det här är din parkering i Pixelport. Tryck på Nya linjer för att måla den.'] },
   { scen: 'garage', mal: 'tab-spela', text: ['Drivers pay parking fees, even while you are away. Tap Play for the next jam.', 'Bilisterna betalar avgifter, även när du är borta. Tryck på Spela för nästa stockning.'] },
   { scen: 'spel', mal: 'bil-0', text: ['The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.', 'Turistbussen står i vägen för alla. Kör ut den först! Ett fel tryck blir en krock, och du har tre.'] },
@@ -25,13 +26,17 @@ export function nasta() {
   if (S.guide.steg >= STEG.length) { S.guide.klar = true; st8('intro_klar'); }
   spara(true);
 }
-export function hoppa() { S.guide.klar = true; spara(true); st8('intro_hoppad'); satSparr(null); }
+// den som hoppar över får korta råd när de behövs i stället (spel.js: rad)
+export function hoppa() { st8('intro_hoppad'); st8('intro_hoppad_' + S.guide.steg); S.guide.klar = true; S.guide.hoppad = true; spara(true); satSparr(null); }
 export function omstart() { S.guide = { klar: false, steg: 0 }; spara(true); }
 
 // tryckytan som spelaren gjorde: rätt steg → vidare
 export function tryckt(id) { const s = steg(); if (s && s.mal && s.mal === id) { nasta(); ljud.oppna(); } }
 // händelser i spelet (en bil ute, banan klar) för steg som väntar på något annat än ett tryck
 export function handelse(namn) { const s = steg(); if (s && !s.mal && s.vanta === namn) nasta(); }
+
+// medan bygget visas i garaget: inget går att trycka på
+export const vanta = () => satSparr(() => false);
 
 // ritas sist: nedtoning runt målet, ram som pulserar, en hand och Gus med texten på en biljett
 export function rita(scen, nu) {
@@ -51,17 +56,19 @@ export function rita(scen, nu) {
   g.globalAlpha = 0.6;
   if (m) {
     const p = 3, x0 = m.x - p, y0 = m.y - p, x1 = m.x + m.w + p, y1 = m.y + m.h + p;
-    rect(0, 0, V.W, y0, '#2a1c1e'); rect(0, y1, V.W, V.H - y1, '#2a1c1e'); rect(0, y0, x0, y1 - y0, '#2a1c1e'); rect(x1, y0, V.W - x1, y1 - y0, '#2a1c1e');
+    // resultatet: stjärnorna och mynten ska synas, så bara knapparna tonas ned
+    const yt = s.under ? (window.__zon('res-nasta')?.y ?? y0) - 3 : 0, yb = s.under ? y1 : V.H, xa = s.under ? Math.max(0, m.x - 4) : 0, xb = s.under ? V.W - xa : V.W;
+    rect(xa, yt, xb - xa, y0 - yt, '#2a1c1e'); rect(xa, y1, xb - xa, yb - y1, '#2a1c1e'); rect(xa, y0, x0 - xa, y1 - y0, '#2a1c1e'); rect(x1, y0, xb - x1, y1 - y0, '#2a1c1e');
     g.globalAlpha = 1;
     const puls = Math.floor(nu / 300) % 2, f = puls ? '#f6d050' : '#fff8ec';
     rect(x0, y0, x1 - x0, 2, f); rect(x0, y1 - 2, x1 - x0, 2, f); rect(x0, y0, 2, y1 - y0, f); rect(x1 - 2, y0, 2, y1 - y0, f);
     // handen pekar ner mot målet (eller upp om målet ligger högt)
-    const hx = m.x + (m.w >> 1), upp = m.y < 90, hy = upp ? y1 + 2 + puls * 2 : y0 - 17 - puls * 2;
+    const hx = m.x + (m.w >> 1), upp = s.under || m.y < 90, hy = upp ? y1 + 2 + puls * 2 : y0 - 17 - puls * 2;
     hand(hx, hy, upp);
   } else { rect(0, 0, V.W, V.H, '#2a1c1e'); g.globalAlpha = 1; }
   // texten: under målet om målet är högt upp, annars ovanför
   const bw = Math.min(V.W - 12, 210), rader = wrap(T(s.text), bw - 40), bh = Math.max(48, rader.length * 11 + 22) + (s.mal ? 0 : 20);
-  let by = m ? (m.y > V.H / 2 ? Math.max(V.top + 4, m.y - bh - 26) : Math.min(V.H - V.bot - bh - 20, m.y + m.h + 26)) : Math.round(V.H / 2 - bh / 2);
+  let by = m ? (!s.under && m.y > V.H / 2 ? Math.max(V.top + 4, m.y - bh - 26) : Math.min(V.H - V.bot - bh - 20, m.y + m.h + 26)) : Math.round(V.H / 2 - bh / 2);
   const bx = Math.round((V.W - bw) / 2);
   bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
   bild(gus(Math.floor(nu / 400) % 2, true), bx + 3, by + 15);
@@ -72,8 +79,8 @@ export function rita(scen, nu) {
     text(T(['NEXT', 'NÄSTA']), nx + nw / 2, ny + 5, { color: '#fff8ec', align: 'c' });
     zon('guide-nasta', 0, 0, V.W, V.H, () => { ljud.klick(); nasta(); });
   }
-  const hw = 76, hx = bx + bw - hw, hy = by - 15;
-  text(T(['SKIP GUIDE', 'HOPPA ÖVER']), hx + hw / 2, hy + 2, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
-  zon('guide-hoppa', hx, hy - 7, hw, 24, () => { ljud.klick(); hoppa(); });
+  // uppe i hörnet, långt från det man ska trycka på
+  const ht = T(['SKIP GUIDE', 'HOPPA ÖVER']), hw = textW(ht) + 14;
+  knappa('guide-hoppa', V.W - 4 - hw, V.top + 1, hw, 20, ht, hoppa, { farg: 'gra' });
 }
 function hand(x, y, upp) { bild(markor(upp ? 'handupp' : 'handner'), x - 4, y); }

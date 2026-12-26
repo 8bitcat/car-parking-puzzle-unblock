@@ -276,7 +276,8 @@ export function bomBild(farg, c, oppen) {
   return minns(`bom${farg}${c}${oppen}`, () => {
     const { Pix } = A(), R = RAMP[farg] || ROD, G = Pix(c, c), Q = Pix(c, c);
     if (!oppen) for (let y = 2; y < c - 2; y++) for (let x = 2; x < c - 2; x++) if (((x + y) % 8) < 3) G.px(x, y, R[2], 0.35);
-    if (oppen) for (let y = 7; y < c - 3; y++) for (let x = 0; x < 3; x++) Q.px(3 + x, y, val((y >> 2) & 1 ? VIT : R, x * 1.1 + 0.4));
+    if (typeof oppen === 'number') { const v = oppen * 0.52, l = c - 8; for (let i = 0; i < l; i++) for (let k = 0; k < 3; k++) Q.px(round(5 + cos(v) * i - sin(v) * (k - 1)), round(5 + sin(v) * i + cos(v) * (k - 1)), val((i >> 2) & 1 ? VIT : R, k + 0.4)); }
+    else if (oppen) for (let y = 7; y < c - 3; y++) for (let x = 0; x < 3; x++) Q.px(3 + x, y, val((y >> 2) & 1 ? VIT : R, x * 1.1 + 0.4));
     else { for (let x = 6; x < c - 2; x++) for (let y = 0; y < 4; y++) Q.px(x, 3 + y, val((((x + y) >> 2) & 1) ? VIT : R, y * 0.95 + 0.2)); lada(Q, c - 6, 2, 4, 7, STEN); }
     lada(Q, 2, 1, 6, 8, STEN); Q.rect(3, 2, 4, 2, oppen ? 0x86e060 : 0xff6a50); Q.px(3, 2, VIT[0]);
     if (!oppen) { const y = (c >> 1) + 4, x = (c >> 1) - 5; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const d = a * a + b * b; if (d < 13 && d > 1) Q.px(x + a + 1, y + b, val(R, 1.4 + (a + b) * 0.35)); } Q.rect(x + 5, y - 1, 7, 1, R[1]); Q.rect(x + 5, y, 7, 1, R[2]); Q.rect(x + 8, y + 1, 1, 2, R[3]); Q.rect(x + 11, y + 1, 1, 3, R[3]); Q.px(x, y - 2, VIT[0]); }

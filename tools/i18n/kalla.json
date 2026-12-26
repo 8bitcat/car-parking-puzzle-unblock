@@ -192,12 +192,12 @@
   "sv": "Nattstugan"
  },
  {
-  "en": "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!",
-  "sv": "Hej, jag är Gus! Varje bil kör åt det håll pilen pekar. Tryck på den röda bilen, sedan de andra!"
+  "en": "Hi, I'm Gus! A car drives where its arrow points. Tap the red car!",
+  "sv": "Hej, jag är Gus! Bilen kör dit pilen pekar. Tryck på den röda bilen!"
  },
  {
-  "en": "Three stars! Coins build your own car park. Tap Garage.",
-  "sv": "Tre stjärnor! Mynten bygger din egen parkering. Tryck på Garaget."
+  "en": "Coins build your own car park. Tap Garage!",
+  "sv": "Mynten bygger din egen parkering. Tryck på Garaget!"
  },
  {
   "en": "This is your car park in Pixelport. Tap Fresh Lines to paint it.",
@@ -224,6 +224,26 @@
   "sv": "HOPPA ÖVER"
  },
  {
+  "en": "kopStart",
+  "sv": "kop_start"
+ },
+ {
+  "en": "kopAvbrutet",
+  "sv": "kop_avbrutet"
+ },
+ {
+  "en": "kopFel",
+  "sv": "kop_fel"
+ },
+ {
+  "en": "kopVantar",
+  "sv": "kop_vantar"
+ },
+ {
+  "en": "kop",
+  "sv": "kop"
+ },
+ {
   "en": "Not enough coins",
   "sv": "Inte tillräckligt med mynt"
  },
@@ -238,6 +258,22 @@
  {
   "en": "SHOP",
   "sv": "BUTIK"
+ },
+ {
+  "en": "1 day",
+  "sv": "1 dag"
+ },
+ {
+  "en": "{0} days",
+  "sv": "{0} dagar"
+ },
+ {
+  "en": "1 level left to {0}",
+  "sv": "1 bana kvar till {0}"
+ },
+ {
+  "en": "{0} levels left to {1}",
+  "sv": "{0} banor kvar till {1}"
  },
  {
   "en": "DAY",
@@ -276,8 +312,8 @@
   "sv": "Klar"
  },
  {
-  "en": "Opens at level 4",
-  "sv": "Öppnas vid bana 4"
+  "en": "Opens at level {0}",
+  "sv": "Öppnas vid bana {0}"
  },
  {
   "en": "XMAS BUS",
@@ -290,10 +326,6 @@
  {
   "en": "All done this week!",
   "sv": "Allt klart den här veckan!"
- },
- {
-  "en": "Opens at level 6",
-  "sv": "Öppnas vid bana 6"
  },
  {
   "en": "PLAY  BOSS {0}",
@@ -316,6 +348,10 @@
   "sv": "Öppnas i {0}"
  },
  {
+  "en": "hour",
+  "sv": "timme"
+ },
+ {
   "en": "MY GARAGE",
   "sv": "MITT GARAGE"
  },
@@ -336,8 +372,8 @@
   "sv": "+{0} mynt"
  },
  {
-  "en": "Vintage look and horn",
-  "sv": "Veteranutseende och tut"
+  "en": "Looks and horn",
+  "sv": "Utseende och tut"
  },
  {
   "en": "ON",
@@ -346,10 +382,6 @@
  {
   "en": "OFF",
   "sv": "AV"
- },
- {
-  "en": "hour",
-  "sv": "timme"
  },
  {
   "en": "Unlock {0} first",
@@ -422,6 +454,10 @@
  {
   "en": "TAKE GIFT",
   "sv": "TA EMOT"
+ },
+ {
+  "en": "PLAY DAILY JAM",
+  "sv": "SPELA DAGENS"
  },
  {
   "en": "COME BACK TOMORROW",
@@ -516,6 +552,14 @@
   "sv": "SPRÅK"
  },
  {
+  "en": "1 crash. No crashes gives three stars.",
+  "sv": "1 krock. Utan krockar blir det tre stjärnor."
+ },
+ {
+  "en": "{0} crashes. No crashes gives three stars.",
+  "sv": "{0} krockar. Utan krockar blir det tre stjärnor."
+ },
+ {
   "en": "NEW STREET OPEN!",
   "sv": "NY GATA ÖPPEN!"
  },
@@ -524,20 +568,32 @@
   "sv": "STOCKNINGEN LÖST!"
  },
  {
+  "en": "garage +{0}",
+  "sv": "garaget +{0}"
+ },
+ {
+  "en": "Can be built!",
+  "sv": "Går att bygga!"
+ },
+ {
+  "en": "With the Key: +{0}",
+  "sv": "Med nyckeln: +{0}"
+ },
+ {
   "en": "NEXT LEVEL",
   "sv": "NÄSTA BANA"
  },
  {
+  "en": "Only {0} cars left! Carry on for at least one star, or start again and go for three.",
+  "sv": "Bara {0} bilar kvar! Fortsätt så får du minst en stjärna, eller börja om och ta tre."
+ },
+ {
+  "en": "Three crashes. Carry on for at least one star, or start again and go for three.",
+  "sv": "Tre krockar. Fortsätt så får du minst en stjärna, eller börja om och ta tre."
+ },
+ {
   "en": "OUT OF CRASHES",
   "sv": "KROCKARNA ÄR SLUT"
- },
- {
-  "en": "Only {0} cars left! One more try and the stars are yours.",
-  "sv": "Bara {0} bilar kvar! Ett försök till så är stjärnorna dina."
- },
- {
-  "en": "Three crashes. Take one back, or start the jam again for free.",
-  "sv": "Tre krockar. Ta tillbaka en, eller börja om stockningen gratis."
  },
  {
   "en": "UNDO THE CRASH ({0})",
@@ -552,12 +608,24 @@
   "sv": "BOGSERA EN BIL ({0})"
  },
  {
+  "en": "{0} tows",
+  "sv": "{0} bogseringar"
+ },
+ {
   "en": "START AGAIN (FREE)",
   "sv": "BÖRJA OM (GRATIS)"
  },
  {
-  "en": "Your coins from every jam are doubled, and Undo never runs out.",
-  "sv": "Mynten från varje stockning dubblas, och Ångra tar aldrig slut."
+  "en": "Coins per jam",
+  "sv": "Mynt per bana"
+ },
+ {
+  "en": "Garage per hour",
+  "sv": "Garaget per timme"
+ },
+ {
+  "en": "Undos",
+  "sv": "Ångra"
  },
  {
   "en": "NEW GARAGE OFFER",
@@ -684,6 +752,30 @@
   "sv": "Hjälp mig lösa trafikstockningarna i Pixelport! Lägg till min kompiskod {0} i Car Parking Puzzle, så ser vi vem som klarar flest gator."
  },
  {
+  "en": "Test drive! In this jam every car is a vintage car.",
+  "sv": "Provkörning! På den här banan är alla bilar veteranbilar."
+ },
+ {
+  "en": "New! The ice cream van drives out whichever way is free.",
+  "sv": "Nytt! Glassbilen kör ut åt det håll som är fritt."
+ },
+ {
+  "en": "New! The gate opens when a car in the same colour has left.",
+  "sv": "Nytt! Bommen öppnas när en bil i samma färg har kört ut."
+ },
+ {
+  "en": "New! The train leaves when the number on it reaches zero.",
+  "sv": "Nytt! Tåget kör när siffran på det har räknat ner till noll."
+ },
+ {
+  "en": "Crash! That car was blocked. Clear the way first. Three crashes and the jam is over.",
+  "sv": "Krock! Den bilen var blockerad. Kör ut det som står i vägen först. Tre krockar och banan är slut."
+ },
+ {
+  "en": "Stuck? Tap Hint and I'll show you a car that can go.",
+  "sv": "Fastnat? Tryck på Tips så visar jag en bil som kan köra ut."
+ },
+ {
   "en": "DAILY JAM",
   "sv": "DAGENS STOCKNING"
  },
@@ -698,6 +790,10 @@
  {
   "en": "LEVEL {0}",
   "sv": "BANA {0}"
+ },
+ {
+  "en": "CRASHES {0}",
+  "sv": "KROCKAR {0}"
  },
  {
   "en": "CARS LEFT {0}",

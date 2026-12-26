@@ -9,8 +9,8 @@ import * as spel from './spel.js';
 import { los, karta, friUt } from './pussel.js';
 import * as guide from './guide.js';
 import { GATOR, PER_GATA, gataFor, SISTA, arBoss, gataNamn, NATT, veckansFordon } from './banor.js';
-import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, harNyckel, harVeteran, ge, timme, kassa, hamtaKassa, fryskassa, gataNu, oppen, garBonus, farErbjuda, harErbjudit, nollstall } from './spar.js';
-import { KOP, KOP_ORDNING, UPP, GAVOR, FORTSATT_PRIS, BORTA_MAX_H, DAGENS_MYNT } from './data.js';
+import { medBonus, S, spara, befintlig, startaDag, svitNu, speldagar, idag, harNyckel, harVeteran, ge, timme, kassa, hamtaKassa, fryskassa, gataNu, oppen, garBonus, farErbjuda, harErbjudit, nollstall } from './spar.js';
+import { myntFor, KOP, KOP_ORDNING, UPP, GAVOR, FORTSATT_PRIS, BORTA_MAX_H, DAGENS_MYNT } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, sprakNamn, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
 import { canBuy, buy, restore, startShop, priceText } from './shop.js';
@@ -19,21 +19,24 @@ import { gladStund } from './rate.js';
 import { vanner } from './vanner.js';
 import { bjudIn } from './share.js';
 import { startaAppuppdatering, appinfo } from './appupdate.js';
+import { flygMynt, visMynt, ritaMynt, lapp, damm, pill } from './effekt.js';
 import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './config.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const G = { scen: 'start', modal: null, data: null, rull: 0, toast: null, toastT: 0, kopar: false, info: null, flera: null };
 window.__G = G; window.__S = S; window.__spel = spel;
-const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; ljud.oppna(); if (typ === 'butik' || typ === 'kop') st8(typ === 'butik' ? 'butik_oppnad' : 'erbjudande_visat'); };
+// butiken och erbjudandena mäts med platsen de öppnades från (stats8.butik)
+const st8butik = (fran) => { try { window.stats8?.butik(fran); } catch { /* ingen statistik */ } };
+const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; ljud.oppna(); if (typ === 'kop') { st8('erbjudande_visat'); st8butik(data?.fran || 'ruta_' + (data?.k || 'bogser')); } else if (typ === 'erbjudande') st8butik('startpaket'); };
 const stang = () => { G.modal = null; G.data = null; };
-const till = (scen) => { G.scen = scen; G.modal = null; G.rull = 0; G.kartsida = null; if (scen === 'start' || scen === 'garage' || scen === 'butik') musik(5); if (scen === 'butik') st8('butik_oppnad'); };
+const till = (scen, fran) => { G.scen = scen; G.modal = null; G.rull = 0; G.kartsida = null; if (scen === 'start' || scen === 'garage' || scen === 'butik') musik(5); if (scen === 'butik') st8butik(fran || 'okand'); };
 // mynten räcker inte: Myntkistan visas bara om inget annat erbjudande har visat sig i passet, annars bara ett besked
-const forLite = (d) => { window.balans8?.valutaSlut(); toast(T(['Not enough coins', 'Inte tillräckligt med mynt'])); if (farErbjuda()) { harErbjudit(); oppna('kop', { k: 'kista', ...d }); } };
+const forLite = (d) => { window.balans8?.valutaSlut(); toast(T(['Not enough coins', 'Inte tillräckligt med mynt'])); if (farErbjuda()) { harErbjudit(); oppna('kop', { k: 'kista', fran: 'slut_pa_mynt', ...d }); } };
 const toast = (s) => { G.toast = s; G.toastT = performance.now() + 2200; };
 
 spel.koppla({
   // bogserpaketet i rutan när krockarna är slut räknas som passets enda erbjudande
-  modal: (typ, d) => { if (typ === 'fast') { const kv = spel.P.B.fordon.filter((f) => !f.ute).length; G.fastPaket = kv < 5 && S.bogser === 0 && farErbjuda(); if (G.fastPaket) harErbjudit(); } oppna(typ, d); },
+  modal: (typ, d) => { if (typ === 'fast' && G.scen !== 'spel') return; if (typ === 'klar') nyttResultat(d); if (typ === 'fast') { const kv = spel.P.B.fordon.filter((f) => !f.ute).length; G.fastPaket = kv < 5 && S.bogser === 0 && farErbjuda(); if (G.fastPaket) harErbjudit(); } oppna(typ, d); },
   till,
   toast,
   guideHandelse: (namn, f) => {
@@ -50,16 +53,16 @@ function flikar() {
   const F = [['tab-spela', 'karta', T(['PLAY', 'SPELA']), 'start'], ['tab-garage', 'garage', T(['GARAGE', 'GARAGET']), 'garage'], ['tab-butik', 'butik', T(['SHOP', 'BUTIK']), 'butik']];
   F.forEach(([id, ik, namn, sc], i) => {
     const x = 4 + i * w, val = G.scen === sc;
-    knappa(id, x, y, w - 2, h - 4, namn, () => till(sc), { farg: val ? 'gul' : 'bla', ikon: ik, prick: (sc === 'garage' && kassa() >= Math.max(50, timme() * 2) && !val) || (sc === 'butik' && erbjudandeAktivt() && !val) });
+    knappa(id, x, y, w - 2, h - 4, namn, () => till(sc, 'flik'), { farg: val ? 'gul' : 'bla', ikon: ik, prick: (sc === 'garage' && kassa() >= Math.max(50, timme() * 2) && !val) || (sc === 'butik' && erbjudandeAktivt() && !val) });
   });
   return y;
 }
 function topp(titel) {
   const y = V.top;
   bild(panel(V.W, y + 24, 'ner'), 0, 0);
-  const w = myntPill(6, y + 2, S.mynt, 'mynt', () => till('butik'));
+  const w = myntPill(6, y + 2, visMynt(), 'mynt', () => till('butik', 'mynt'));
   const sv = svitNu();
-  if (sv > 0) { bild(ikon('flamma'), 10 + w, y + 2); text(String(sv), 26 + w, y + 6, { color: '#ffe070', outline: '#2a1c1e' }); }
+  if (sv > 0) { bild(ikon('flamma'), 10 + w, y + 2); const lang = sv === 1 ? T(['1 day', '1 dag']) : T(['{0} days', '{0} dagar'], sv); text(26 + w + textW(lang) < V.W - 58 ? lang : String(sv), 26 + w, y + 6, { color: '#ffe070', outline: '#2a1c1e' }); }
   ikonKnapp('installningar', V.W - 28, y - 1, 'kugg', () => oppna('installningar'), { s: 22 });
   ikonKnapp('vanner', V.W - 54, y - 1, 'vanner', () => oppna('vanner'), { s: 22, farg: 'gron' });
   if (titel) text(titel, V.W / 2 + 6, y + 6, { color: '#fff8ec', align: 'c' });
@@ -76,19 +79,31 @@ function start(nu) {
   const natt5 = S.bana > SISTA / 2, sida = natt5 ? G.kartsida ?? 1 : 0; if (sida) skymning(kx, ky0, kw, kh);
   // gatorna på kartan
   const N = kartNoder(kw, kh - 14), gNu = gataFor(Math.min(SISTA, S.bana));
+  // en ny gata: låset skakar och spricker, sedan går Gus dit längs vägen
+  let U = G.lasupp; if (U && (nu - U.t0 > 2600 || U.gata !== gNu)) U = G.lasupp = null;
+  const ut = U ? nu - U.t0 : 9999, gar = Math.max(0, Math.min(1, (ut - 900) / 1300));
+  if (U && !U.ljud && ut > 650) { U.ljud = 1; ljud.las(); }
   GATOR.slice(sida * 5, sida * 5 + 5).forEach((gt, k) => {
-    const i = sida * 5 + k, [nx, ny] = N[k], x = kx + nx, y = ky0 + ny, last = i > gNu;
+    const i = sida * 5 + k, [nx, ny] = N[k], x = kx + nx, y = ky0 + ny, last = i > gNu || (i === gNu && ut < 650);
     const namn = T(gt.namn), w = textW(namn) + 14;
     bild(skylt(w, 17, last ? 'gra' : i === gNu ? 'gron' : 'bla'), x - (w >> 1) - 1, y - 9);
     text(namn, x, y - 3, { color: last ? '#3a2e2a' : '#fff8ec', align: 'c', shadow: last ? undefined : 'rgba(42,28,30,.5)' });
-    if (last) bild(ikon('las'), x - (w >> 1) - 10, y - 8);
-    else {
+    if (last) {
+      bild(ikon('las'), x - (w >> 1) - 10, y - 8);
+      zon('gata-' + i, x - (w >> 1) - 10, y - 11, w + 10, 24, () => { ljud.miss(); const kvar = i * PER_GATA + 1 - S.bana; toast(kvar === 1 ? T(['1 level left to {0}', '1 bana kvar till {0}'], T(gataNamn(i))) : T(['{0} levels left to {1}', '{0} banor kvar till {1}'], kvar, T(gataNamn(i)))); });
+    } else {
       let stj = 0; for (let n = i * PER_GATA + 1; n <= (i + 1) * PER_GATA; n++) stj += S.stj[n] || 0;
       text(`${stj}/60`, x, y + 10, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
       zon('gata-' + i, x - (w >> 1), y - 9, w, 24, () => { ljud.klick(); oppna('gata', i); });
     }
-    if (i === gNu) bild(gus(Math.floor(nu / 400) % 2), x + (w >> 1), y - 22);
+    if (i === gNu && ut < 650) bild(ikon('las'), x - (w >> 1) - 10 + (Math.floor(nu / 45) % 2 ? 1 : -1), y - 8);
+    if (i === gNu && ut >= 650 && ut < 1150) { const t = (ut - 650) / 500; for (let q = 0; q < 10; q++) { const v = (q / 10) * Math.PI * 2, d = 4 + t * 22; rect(x - (w >> 1) - 3 + Math.cos(v) * d, y - 1 + Math.sin(v) * d + t * t * 8, 2, 2, q % 2 ? '#f8d048' : '#e4dccc'); } }
+    if (i === gNu && (!U || gar >= 1 || k === 0)) bild(gus(Math.floor(nu / 400) % 2, !!U), x + (w >> 1), y - 22);
   });
+  if (U && gar < 1 && gNu % 5 > 0) {   // Gus på vägen mellan gatorna
+    const [ax, ay] = N[gNu % 5 - 1], [bx, by] = N[gNu % 5], e = gar * gar * (3 - 2 * gar);
+    bild(gus(Math.floor(nu / 140) % 2, true), kx + ax + (bx - ax) * e - 13, ky0 + ay + (by - ay) * gar - 27 - (gar > 0 ? Math.floor(nu / 110) % 2 * 2 : 0));
+  }
   if (natt5) knappa('karta-byt', kx + kw - 50, ky0 + kh - 37, 45, 18, sida ? T(['DAY', 'DAG']) : T(['NIGHT', 'NATT']), () => { G.kartsida = sida ? 0 : 1; }, { farg: sida ? 'gul' : 'bla' });
   // mätaren till nästa gata
   const i = (Math.min(S.bana, SISTA) - 1) % PER_GATA, nastaG = GATOR[gNu + 1];
@@ -100,8 +115,8 @@ function start(nu) {
   const gava = S.gava.datum !== idag(), dagKlar = S.dag.datum === idag() && S.dag.klar;
   const kort = [
     ['kort-gava', 'gava', T(['GIFT', 'GÅVA']), gava ? T(['Ready!', 'Redo!']) : T(['Tomorrow', 'I morgon']), () => oppna('gava'), gava, 'rod'],
-    ['kort-dag', 'kalender', T(['DAILY', 'DAGENS']), dagKlar ? T(['Done', 'Klar']) : `+${DAGENS_MYNT}`, () => (S.bana >= 4 ? spela('dag') : toast(T(['Opens at level 4', 'Öppnas vid bana 4']))), !dagKlar && S.bana >= 4, 'orange'],
-    ['kort-vecka', 'bil', veckansFordon() === 'jul' ? T(['XMAS BUS', 'JULBUSS']) : T(['FIRE TRUCK', 'BRANDBIL']), `${S.vecka.klara}/5`, () => (S.bana >= 6 ? (S.vecka.klara < 5 ? spela('vecka', S.bana, S.vecka.klara) : toast(T(['All done this week!', 'Allt klart den här veckan!']))) : toast(T(['Opens at level 6', 'Öppnas vid bana 6']))), S.vecka.klara < 5 && S.bana >= 6, 'lila'],
+    ['kort-dag', 'kalender', T(['DAILY', 'DAGENS']), dagKlar ? T(['Done', 'Klar']) : `+${DAGENS_MYNT}`, () => (S.bana >= 3 ? spela('dag') : toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 3))), !dagKlar && S.bana >= 3, 'orange'],
+    ['kort-vecka', 'bil', veckansFordon() === 'jul' ? T(['XMAS BUS', 'JULBUSS']) : T(['FIRE TRUCK', 'BRANDBIL']), `${S.vecka.klara}/5`, () => (S.bana >= 6 ? (S.vecka.klara < 5 ? spela('vecka', S.bana, S.vecka.klara) : toast(T(['All done this week!', 'Allt klart den här veckan!']))) : toast(T(['Opens at level {0}', 'Öppnas vid bana {0}'], 6))), S.vecka.klara < 5 && S.bana >= 6, 'lila'],
   ];
   kort.forEach(([id, ik, namn, under, fn, pr, farg], k) => {
     const x = kx + k * (cw + 4);
@@ -123,14 +138,24 @@ function garage(nu) {
   bild(panel(V.W, V.H), 0, 0);
   const y0 = V.top + 25, gw = V.kw - 8, gx = V.kx + 4, gh = V.H >= 400 ? 152 : 128;
   const gb = garageBild(gw, gh, S.gar.upp, gataNu());
-  rect(gx - 1, y0, gw + 2, gh + 1, '#2a1c1e'); bild(gb, gx, y0);
+  const by = G.bygg && nu - G.bygg.t0 < 1500 ? G.bygg : (G.bygg = null), bt = by ? nu - by.t0 : 0;
+  if (by && !by.sak) byggSak(by, gw, gh, gb);
+  rect(gx - 1, y0, gw + 2, gh + 1, '#2a1c1e'); bild(by ? by.gammal : gb, gx, y0);
   const vetNu = harVeteran() && S.skin === 'veteran';
   for (const b of gb.bilar || []) bild(fordonBild(b.f, 16, vetNu), gx + b.x, y0 + b.y);
   // en bil som kör in och ut på infarten
   const t = (nu / 4000) % 1, bx = gx + gw - Math.round(t * (gw + 40));
   g.save(); g.beginPath(); g.rect(gx, y0, gw, gh); g.clip(); bild(fordonBild({ typ: 'bil', farg: 'bla', len: 2, dir: 3 }, 16, vetNu), bx, y0 + gh - 18); g.restore();
-  bild(gb.over, gx, y0);
-  bild(gus(Math.floor(nu / 400) % 2), gx + gb.gusX, y0 + gh - 60);
+  bild(by ? by.gammal.over : gb.over, gx, y0);
+  if (by) {   // det köpta studsar in i ett dammoln
+    const t = Math.max(0, (bt - 260) / 520), stu = t >= 1 ? 0 : Math.round(Math.abs(Math.cos(t * Math.PI * 1.5)) * (1 - t) * 14);
+    g.save(); g.beginPath(); g.rect(gx, y0, gw, gh); g.clip();
+    if (bt > 260) bild(by.sak, gx, y0 - stu);
+    if (bt < 900) damm(gx + by.x, y0 + by.y, bt / 900, by.b);
+    g.restore();
+    text(`+${tal(by.timme)} / ${T(['hour', 'timme'])}`, Math.max(gx + 34, Math.min(gx + gw - 34, gx + by.x)), y0 + by.y - 16 - Math.min(14, bt / 60), { color: '#dcf49a', align: 'c', outline: '#2a1c1e' });
+  }
+  bild(gus(Math.floor(nu / (by ? 120 : 400)) % 2, !!by), gx + gb.gusX, y0 + gh - 60 - (by ? Math.floor(nu / 150) % 2 * 3 : 0));
   if (gh > 128 || !gb.park) rubrik(T(['MY GARAGE', 'MITT GARAGE']), V.W / 2, y0 + 2);
   // kassan
   const ky = y0 + gh + 4, k = kassa();
@@ -139,7 +164,7 @@ function garage(nu) {
   text(T(['{0} coins / hour', '{0} mynt / timme'], tal(timme())), gx + 20, ky + 5, { color: MORK });
   tillRader(k).forEach((s, i) => text(s, gx + 20, ky + 16 + i * 10, { color: '#8a6840' }));
   text(T(['Jams: +{0}% coins', 'Stockningar: +{0} % mynt'], garBonus()), gx + 20, ky + 6 + tillH, { color: '#4c8a36' });
-  knappa('hamta', gx + gw - 62, ky + 3, 58, 24, T(['COLLECT', 'HÄMTA']), () => { const m = hamtaKassa(); if (m > 0) { ljud.mynt(); toast(T(['+{0} coins', '+{0} mynt'], tal(m))); } }, { farg: k > 0 ? 'gron' : 'gra', inaktiv: k <= 0 });
+  knappa('hamta', gx + gw - 62, ky + 3, 58, 24, T(['COLLECT', 'HÄMTA']), () => { const m = hamtaKassa(); if (m > 0) { ljud.mynt(); flygMynt(m, gx + gw - 40, ky + 8); toast(T(['+{0} coins', '+{0} mynt'], tal(m))); } }, { farg: k > 0 ? 'gron' : 'gra', inaktiv: k <= 0 });
   // uppgraderingarna (rullas)
   const ly = ky + 22 + tillH, fy = V.H - V.bot - 42, lh = fy - ly, radH = 30;
   const rader = [...UPP.map((u) => ['upp', u]), ['vet']];
@@ -153,9 +178,9 @@ function garage(nu) {
     if (typ === 'vet') {
       bild(ikon('veteran'), gx + 4, y + 6);
       text(T(KOP.veteran.namn), gx + 22, y + 4, { color: MORK });
-      text(T(['Vintage look and horn', 'Veteranutseende och tut']), gx + 22, y + 15, { color: '#9c7a48' });
+      text(T(['Looks and horn', 'Utseende och tut']), gx + 22, y + 15, { color: '#9c7a48' });
       if (harVeteran()) knappa('vet-val', gx + gw - 62, y + 3, 58, 21, S.skin === 'veteran' ? T(['ON', 'PÅ']) : T(['OFF', 'AV']), () => { S.skin = S.skin === 'veteran' ? 'vanlig' : 'veteran'; spara(); }, { farg: S.skin === 'veteran' ? 'gron' : 'gra' });
-      else knappa('vet-kop', gx + gw - 62, y + 3, 58, 21, priceText('veteran'), () => oppna('kop', { k: 'veteran' }), { farg: 'lila' });
+      else knappa('vet-kop', gx + gw - 62, y + 3, 58, 21, priceText('veteran'), () => oppna('kop', { k: 'veteran', fran: 'garaget' }), { farg: 'lila' });
       return;
     }
     const niva = S.gar.upp[u.id] || 0, maxN = u.pris.length, last = !oppen(u);
@@ -168,7 +193,8 @@ function garage(nu) {
     knappa('upp-' + u.id, gx + gw - 62, y + 3, 58, 21, tal(pris), () => {
       if (last) { toast(u.bana ? lasText(u) : T(['Unlock {0} first', 'Lås upp {0} först'], T(gataNamn(u.krav)))); return; }
       if (S.mynt < pris) { if (guide.aktiv()) S.mynt = pris; else { forLite(); return; } }
-      fryskassa(); S.mynt -= pris; S.gar.upp[u.id] = niva + 1; spara(true); ljud.kop(); st8('garage_kop'); if (UPP.every((q) => (S.gar.upp[q.id] || 0) >= q.pris.length)) window.balans8?.ingetAttKopa();
+      const gammal = garageBild(gw, gh, { ...S.gar.upp }, gataNu());
+      fryskassa(); S.mynt -= pris; S.gar.upp[u.id] = niva + 1; spara(true); ljud.bygg(); G.bygg = { t0: performance.now(), id: u.id, gammal, timme: u.timme * (harNyckel() ? 2 : 1) }; st8('garage_kop'); try { window.stats8?.spelkop?.(u.id + '_' + (niva + 1), pris, 'mynt', 'garaget'); } catch { /* ingen statistik */ } if (UPP.every((q) => (S.gar.upp[q.id] || 0) >= q.pris.length)) window.balans8?.ingetAttKopa();
       toast(T(['{0} built!', '{0} byggd!'], T(u.namn)));
     }, { farg: last ? 'gra' : S.mynt >= pris ? 'gron' : 'orange', ikon: 'mynt', inaktiv: last });
   });
@@ -176,6 +202,22 @@ function garage(nu) {
   rullZon(0, ly, V.W, lh, () => G.rull, (v) => { G.rull = v; });
   topp();
   flikar();
+}
+
+// bilden av bara det nybyggda: det som skiljer nya garagebilden från den gamla (ändras inget på bilden dammar det på sakens plats)
+const PLATS = { linjer: [0.5, 0.62], blommor: [0.45, 0.82], lyktor: [0.1, 0.6], automat: [0.88, 0.7], kiosk: [0.1, 0.12], laddare: [0.25, 0.36], tak: [0.4, 0.42], vimplar: [0.06, 0.2], palmer: [0.8, 0.2], fontan: [0.48, 0.24], bankar: [0.4, 0.26], cafe: [0.64, 0.24], stuga: [0.3, 0.2] };
+function byggSak(by, w, h, ny) {
+  const sak = document.createElement('canvas'); sak.width = w; sak.height = h; const sg = sak.getContext('2d');
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (const [a, b] of [[by.gammal, ny], [by.gammal.over, ny.over]]) {
+    const A = a.getContext('2d').getImageData(0, 0, w, h).data, B = b.getContext('2d').getImageData(0, 0, w, h), D = B.data, ut = sg.createImageData(w, h);
+    for (let i = 0; i < D.length; i += 4) if (D[i + 3] && (A[i] !== D[i] || A[i + 1] !== D[i + 1] || A[i + 2] !== D[i + 2] || A[i + 3] !== D[i + 3])) {
+      ut.data.set(D.subarray(i, i + 4), i); const x = (i / 4) % w, y = Math.floor(i / 4 / w); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').putImageData(ut, 0, 0); sg.drawImage(t, 0, 0);
+  }
+  const p = PLATS[by.id] || [0.5, 0.5], finns = x1 >= x0;
+  by.sak = sak; by.x = finns ? (x0 + x1) >> 1 : Math.round(p[0] * w); by.y = finns ? (y0 + y1) >> 1 : Math.round(p[1] * h); by.b = finns ? Math.max(14, Math.min(46, (x1 - x0) / 2)) : 16;
 }
 
 // ---------- butiken ----------
@@ -233,7 +275,7 @@ function rutaGava(nu) {
   const cw = Math.floor((R.w - 9) / 4), ch = 44;
   GAVOR.forEach((gv, i) => {
     const x = R.x + (i % 4) * (cw + 3) + (i >= 4 ? Math.round((cw + 3) / 2) : 0), y = R.y + 24 + mer + Math.floor(i / 4) * (ch + 4);
-    const tagen = i < dagNr || (i === dagNr && !redo), nuKort = i === dagNr && redo;
+    const tagen = i < (redo ? dagNr : ((S.gava.kort - 1) % 7) + 1), nuKort = i === dagNr && redo;
     bild(rad(cw, ch, nuKort ? 'gul' : tagen ? 'gra' : 'papper'), x, y);
     text(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2, y + 3, { color: MORK, align: 'c' });
     bild(ikon(gv.overrask ? 'gava' : gv.stor ? 'kista' : gv.bogser && !gv.mynt ? 'bogsera' : 'mynt'), x + (cw >> 1) - 7, y + 13);
@@ -242,13 +284,16 @@ function rutaGava(nu) {
   });
   const by = R.y + R.h - 26;
   if (sv > 1) text(T(['{0} days played: +{1}%', '{0} speldagar: +{1} %'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
-  knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['TAKE GIFT', 'TA EMOT']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
+  // efter gåvan leder samma knapp till dagens stockning
+  const dagen = !redo && S.bana >= 3 && !(S.dag.datum === idag() && S.dag.klar);
+  knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['TAKE GIFT', 'TA EMOT']) : dagen ? T(['PLAY DAILY JAM', 'SPELA DAGENS']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
+    if (dagen) { spela('dag'); return; }
     if (!redo) { stang(); return; }
     const gv = GAVOR[dagNr], f = 1 + Math.min(1, sv * 0.1);
-    ge({ mynt: Math.round((gv.mynt || 0) * f), bogser: gv.bogser || 0, angra: gv.angra || 0 });
+    const gm = Math.round((gv.mynt || 0) * f); ge({ mynt: gm, bogser: gv.bogser || 0, angra: gv.angra || 0 }); flygMynt(gm, R.x + (dagNr % 4) * (cw + 3) + (cw >> 1), R.y + 40 + mer + (dagNr > 3 ? ch : 0));
     S.gava.kort++; S.gava.datum = idag(); spara(true); ljud.fanfar(); st8('gava');
-    toast(T(['Gift received!', 'Gåvan är din!'])); stang();
-  }, { farg: redo ? 'gron' : 'bla' });
+    toast(T(['Gift received!', 'Gåvan är din!'])); if (S.bana < 3 || (S.dag.datum === idag() && S.dag.klar)) stang();
+  }, { farg: redo || dagen ? 'gron' : 'bla', ikon: dagen ? 'kalender' : null });
 }
 function rutaPaus() {
   const R = ruta(T(['PAUSE', 'PAUS']), 180, 150, 'bla', stang);
@@ -290,64 +335,100 @@ function rutaGata() {
     for (let s = 0; s < 3; s++) { const sx = x + (cw >> 1) - 9 + s * 6, c = s < st ? '#fff0a0' : '#4a4442'; rect(sx + 2, y + 23, 1, 1, c); rect(sx, y + 24, 5, 1, c); rect(sx + 1, y + 25, 3, 1, s < st ? '#f8d048' : c); rect(sx + 1, y + 26, 1, 1, s < st ? '#f8d048' : c); rect(sx + 3, y + 26, 1, 1, s < st ? '#f8d048' : c); }
   }
 }
+// ett nytt resultat: raderna räknas ut en gång, så att rutan inte ändrar sig medan den visas
+let nyckelVisad = false;
+function nyttResultat(r) {
+  G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; if (!r) return;
+  flygMynt(r.mynt, V.W / 2 - 30, V.top + (V.H - V.top - V.bot) / 2 - 20, 1250);
+  const bana = spel.P.typ === 'bana';
+  // en liten rad om Guldnyckeln, högst en gång per pass och aldrig samma gång som veteranbilarna
+  if (bana && r.prov && !harVeteran()) r.rad = 'veteran';
+  else if (bana && !harNyckel() && !nyckelVisad && spel.P.nr >= 8 && guide.aktiv() === false) { r.rad = 'nyckel'; nyckelVisad = true; st8('nyckelrad'); }
+  // nästa bygge: det billigaste som är öppet
+  const u = UPP.filter((q) => oppen(q) && (S.gar.upp[q.id] || 0) < q.pris.length).sort((p, q) => p.pris[S.gar.upp[p.id] || 0] - q.pris[S.gar.upp[q.id] || 0])[0];
+  if (u && !guide.aktiv()) r.bygge = { u, pris: u.pris[S.gar.upp[u.id] || 0] };
+}
+const evigt = (x, y) => { for (const [a, b, w, h] of [[1, 1, 3, 1], [0, 2, 1, 3], [1, 5, 3, 1], [4, 2, 1, 1], [5, 3, 1, 1], [6, 4, 1, 1], [4, 4, 1, 1], [6, 2, 1, 1], [7, 1, 3, 1], [10, 2, 1, 3], [7, 5, 3, 1]]) rect(x + a, y + b, w, h, '#3c7a2c'); };
+const rakna = () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; };
 function rutaKlar(nu) {
-  const r = G.data || spel.P.resultat || { stj: 3, mynt: 0 };
-  const R = ruta(r.nyGata ? T(['NEW STREET OPEN!', 'NY GATA ÖPPEN!']) : T(['JAM CLEARED!', 'STOCKNINGEN LÖST!']), 210, 178, 'gron');
+  const r = G.data || spel.P.resultat || { stj: 3, mynt: 0 }, bana = spel.P.typ === 'bana', n = spel.P.nr, gi = gataFor(n), nyG = bana && r.nyGata && GATOR[gataFor(n + 1)], W = Math.min(210, V.W - 8) - 12;
+  if (r.rad && (r.rad === 'veteran' ? harVeteran() : harNyckel())) r.rad = null;
+  const krockS = r.krock > 0 ? (r.krock === 1 ? T(['1 crash. No crashes gives three stars.', '1 krock. Utan krockar blir det tre stjärnor.']) : T(['{0} crashes. No crashes gives three stars.', '{0} krockar. Utan krockar blir det tre stjärnor.'], r.krock)) : '';
+  const malS = nyG ? T(['{0}: {1}', '{0}: {1}'], T(gataNamn(gataFor(n + 1))), T(nyG.nytt)) : bana && GATOR[gi + 1] ? T(['{0}/20 to {1}', '{0}/20 till {1}'], n % PER_GATA, T(gataNamn(gi + 1))) : '';
+  const hoj = (s) => (s ? wrap(s, W, 1).length * 10 + 4 : 0), hk = hoj(krockS), hm = hoj(malS), hb = r.bygge ? 28 : 0, hr = r.rad ? 27 : 0;
+  const R = ruta(nyG ? T(['NEW STREET OPEN!', 'NY GATA ÖPPEN!']) : T(['JAM CLEARED!', 'STOCKNINGEN LÖST!']), 210, 19 + 54 + hk + hm + hb + hr + 28 + 6 + 26 + 10, 'gron');
   bild(gus(Math.floor(nu / 400) % 2, true), R.x + 6, R.y + 14);
   const t0 = G.klarT || (G.klarT = nu);
   for (let i = 0; i < 3; i++) {
     const visas = nu - t0 > 250 + i * 300;
     if (visas && !G['stj' + i]) { G['stj' + i] = 1; if (i < r.stj) ljud.stjarna(i); }
-    bild(storStjarna(visas && i < r.stj), R.x + R.w / 2 - 41 + i * 28, R.y + 4 - (i === 1 ? 4 : 0));
+    bild(storStjarna(visas && i < r.stj), R.x + R.w / 2 - 41 + i * 28, R.y + 4 - (i === 1 ? 4 : 0) - (visas && i < r.stj && nu - t0 < 370 + i * 300 ? 3 : 0));
   }
-  bild(ikon('mynt'), R.x + R.w / 2 - 30, R.y + 36);
-  text(`+${tal(r.mynt)}`, R.x + R.w / 2 - 14, R.y + 40, { color: MORK });
-  if (harNyckel()) text('x2', R.x + R.w / 2 + 26, R.y + 40, { color: '#d8a030' });
-  let y = R.y + 56;
-  if (spel.P.typ === 'bana') {
-    const n = spel.P.nr, gi = gataFor(n), nastaG = GATOR[gi + 1];
-    if (r.nyGata && GATOR[gataFor(n + 1)]) stycke(T(['{0}: {1}', '{0}: {1}'], T(gataNamn(gataFor(n + 1))), T(GATOR[gataFor(n + 1)].nytt)), R.x, y, R.w, { color: '#4c8a36', lh: 10, align: 'c' });
-    else if (nastaG) text(T(['{0}/20 to {1}', '{0}/20 till {1}'], n % PER_GATA, T(gataNamn(gi + 1))), R.x + R.w / 2, y, { color: '#7c4a2a', align: 'c' });
-    y += 24;
-    knappa('res-nasta', R.x, y, R.w, 28, T(['NEXT LEVEL', 'NÄSTA BANA']), () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; efterBana(() => spela('bana', S.bana)); }, { farg: 'gron', ikon: 'pil' });
-  } else {
-    y += 24;
-    knappa('res-nasta', R.x, y, R.w, 28, T(['TO THE MAP', 'TILL KARTAN']), () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; efterBana(() => till('start')); }, { farg: 'gron', ikon: 'hem' });
+  // mynten, och hur mycket garaget lade till
+  const ms = `+${tal(r.mynt)}${harNyckel() ? ' x2' : ''}`, gs = r.gar > 0 ? T(['garage +{0}', 'garaget +{0}'], tal(r.gar)) : '', mb = 16 + textW(ms) + (gs ? 8 + textW(gs) : 0), mx = Math.round(R.x + R.w / 2 + 6 - mb / 2);
+  bild(ikon('mynt'), mx, R.y + 34); text(ms, mx + 16, R.y + 38, { color: MORK }); if (gs) text(gs, mx + 24 + textW(ms), R.y + 38, { color: '#4c8a36' });
+  let y = R.y + 54;
+  if (krockS) { stycke(krockS, R.x, y, R.w, { color: '#a8383a', lh: 10, align: 'c' }); y += hk; }
+  if (malS) { stycke(malS, R.x, y, R.w, { color: nyG ? '#4c8a36' : '#7c4a2a', lh: 10, align: 'c' }); y += hm; }
+  if (r.bygge) {
+    const { u, pris } = r.bygge, m = visMynt(), kan = m >= pris;
+    bild(rad(R.w, 25), R.x, y); bild(ikon(u.ikon), R.x + 4, y + 5);
+    text(T(u.namn), R.x + 22, y + 3, { color: MORK }); if (kan) text(T(['Can be built!', 'Går att bygga!']), R.x + R.w - 6, y + 3, { color: '#4c8a36', align: 'r' });
+    matare(R.x + 22, y + 12, R.w - 28, 9, m / pris, `${tal(Math.min(m, pris))}/${tal(pris)}`); y += hb;
   }
-  knappa('res-garage', R.x, y + 34, (R.w >> 1) - 2, 26, T(['GARAGE', 'GARAGET']), () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; efterBana(() => till('garage')); }, { farg: 'bla', ikon: 'garage' });
-  knappa('res-igen', R.x + (R.w >> 1) + 2, y + 34, (R.w >> 1) - 2, 26, T(['AGAIN', 'IGEN']), () => { G.klarT = 0; G.stj0 = G.stj1 = G.stj2 = 0; spel.borjaOm(); stang(); }, { farg: 'orange', ikon: 'angra' });
+  if (r.rad) {   // en rad om ett köp, utan egen ruta
+    const vetr = r.rad === 'veteran';
+    bild(rad(R.w, 24, 'gul'), R.x, y); bild(ikon(vetr ? 'veteran' : 'nyckel'), R.x + 4, y + 4);
+    text(vetr ? T(KOP.veteran.namn) : T(['With the Key: +{0}', 'Med nyckeln: +{0}'], tal(r.mynt * 2)), R.x + 22, y + 8, { color: MORK });
+    if (vetr) text(priceText('veteran'), R.x + R.w - 8, y + 8, { color: '#4c8a36', align: 'r' }); else text('>', R.x + R.w - 8, y + 8, { color: '#9c7a48', align: 'r' });
+    zon('res-kop', R.x, y, R.w, 24, () => { ljud.klick(); oppna('kop', { k: r.rad, tillbaka: 'klar', fran: vetr ? 'provkorning' : 'resultatet' }); }); y += hr;
+  }
+  const hem = !bana || nyG;   // en ny gata visas på kartan, där låset spricker
+  knappa('res-nasta', R.x, y, R.w, 28, hem ? T(['TO THE MAP', 'TILL KARTAN']) : T(['NEXT LEVEL', 'NÄSTA BANA']), () => { rakna(); efterBana(() => { if (!hem) { spela('bana', S.bana); return; } till('start'); if (nyG) G.lasupp = { gata: gataFor(S.bana), t0: performance.now() + 250 }; }); }, { farg: 'gron', ikon: hem ? 'hem' : 'pil' });
+  knappa('res-garage', R.x, y + 34, (R.w >> 1) - 2, 26, T(['GARAGE', 'GARAGET']), () => { rakna(); efterBana(() => till('garage')); }, { farg: 'bla', ikon: 'garage' });
+  knappa('res-igen', R.x + (R.w >> 1) + 2, y + 34, (R.w >> 1) - 2, 26, T(['AGAIN', 'IGEN']), () => { rakna(); spel.borjaOm(); stang(); }, { farg: 'orange', ikon: 'angra' });
+  // den som hoppade över guiden får rådet om garaget här, utan att något spärras
+  if (S.guide.hoppad && !S.sedd.rad_garage && n === 1 && bana) { const m = window.__zon('res-garage'); lapp(T(guide.STEG[1].text), nu, m.y + m.h + 22, 'gusrad', () => { S.sedd.rad_garage = 1; ljud.klick(); }, m.x + (m.w >> 1)); }
 }
 // efter en klarad bana: notisfrågan, betygsfrågan och erbjudandena, en sak i taget
 function efterBana(sedan) {
   const r = spel.P.resultat || {};
   if (spel.P.typ === 'bana' && spel.P.nr >= 2 && canAsk() && guide.aktiv() === false) { G.flera = sedan; oppna('notis'); return; }
-  if (S.visaNyckel && !harNyckel() && farErbjuda()) { S.visaNyckel = false; harErbjudit(); spara(); G.flera = sedan; oppna('kop', { k: 'nyckel', erbjud: true }); return; }
+  if (S.visaNyckel && !harNyckel() && farErbjuda()) { S.visaNyckel = false; harErbjudit(); spara(); G.flera = sedan; oppna('kop', { k: 'nyckel', erbjud: true, fran: 'efter_angra' }); return; }
   if (r.stj === 3 || r.nyGata || spel.P.typ === 'dag') gladStund(r.nyGata ? 'gata' : spel.P.typ === 'dag' ? 'dagens' : 'tre', speldagar());
   stang(); sedan();
 }
 function rutaFast() {
   const B = spel.P.B, kv = B.fordon.filter((f) => !f.ute).length;
-  const R = ruta(T(['OUT OF CRASHES', 'KROCKARNA ÄR SLUT']), 210, G.fastPaket && S.bogser === 0 ? 240 : 206, 'rod');
-  stycke(kv < 5 ? T(['Only {0} cars left! One more try and the stars are yours.', 'Bara {0} bilar kvar! Ett försök till så är stjärnorna dina.'], kv) : T(['Three crashes. Take one back, or start the jam again for free.', 'Tre krockar. Ta tillbaka en, eller börja om stockningen gratis.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
-  let y = R.y + 26;
+  const info = kv < 5 ? T(['Only {0} cars left! Carry on for at least one star, or start again and go for three.', 'Bara {0} bilar kvar! Fortsätt så får du minst en stjärna, eller börja om och ta tre.'], kv) : T(['Three crashes. Carry on for at least one star, or start again and go for three.', 'Tre krockar. Fortsätt så får du minst en stjärna, eller börja om och ta tre.']);
+  const ih = wrap(info, Math.min(210, V.W - 8) - 12, 1).length * 10, paket = G.fastPaket && S.bogser === 0;
+  const R = ruta(T(['OUT OF CRASHES', 'KROCKARNA ÄR SLUT']), 210, 23 + ih + 32 + 31 * 2 + (S.bogser > 0 ? 31 : paket ? 35 : 0) + 30, 'rod');
+  stycke(info, R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
+  for (let i = 0; i < 3; i++) bild(storStjarna(i === 0), R.x + R.w / 2 - 41 + i * 28, R.y + ih + 1);
+  let y = R.y + ih + 31;
   const angraKan = harNyckel() || S.angra > 0;
-  knappa('fast-angra', R.x, y, R.w, 26, T(['UNDO THE CRASH ({0})', 'ÅNGRA KROCKEN ({0})'], harNyckel() ? 'oo' : S.angra), () => { if (spel.anvandAngra()) { spel.P.lage = 'spel'; stang(); } else oppna('kop', { k: 'nyckel', tillbaka: 'fast' }); }, { farg: angraKan ? 'bla' : 'gra', ikon: 'angra' }); y += 31;
+  knappa('fast-angra', R.x, y, R.w, 26, T(['UNDO THE CRASH ({0})', 'ÅNGRA KROCKEN ({0})'], harNyckel() ? 'oo' : S.angra), () => { if (spel.anvandAngra()) { spel.P.lage = 'spel'; stang(); } else oppna('kop', { k: 'nyckel', tillbaka: 'fast', fran: 'slut_pa_angra' }); }, { farg: angraKan ? 'bla' : 'gra', ikon: 'angra' }); y += 31;
   knappa('fast-mynt', R.x, y, R.w, 26, T(['ONE MORE CRASH  {0}', 'EN KROCK TILL  {0}'], FORTSATT_PRIS), () => { if (spel.fortsattForMynt(FORTSATT_PRIS)) stang(); else forLite({ tillbaka: 'fast' }); }, { farg: S.mynt >= FORTSATT_PRIS ? 'gron' : 'gra', ikon: 'mynt' }); y += 31;
   if (S.bogser > 0) { knappa('fast-bogsera', R.x, y, R.w, 26, T(['TOW A CAR ({0})', 'BOGSERA EN BIL ({0})'], S.bogser), () => { spel.P.B.krock = 2; spel.startaBogsera(); stang(); }, { farg: 'orange', ikon: 'bogsera' }); y += 31; }
   else if (G.fastPaket) {
     bild(rad(R.w, 30, 'gul'), R.x, y);
-    text(T(KOP.bogser.namn), R.x + 6, y + 4, { color: MORK }); text(T(KOP.bogser.text), R.x + 6, y + 16, { color: '#7c4a2a' });
-    knappa('fast-kop-bogser', R.x + R.w - 56, y + 4, 52, 20, priceText('bogser'), async () => { await kopa('bogser'); if (S.bogser > 0) { spel.P.B.krock = 2; spel.startaBogsera(); stang(); } }, { farg: 'rod' }); y += 35;
+    bild(ikon('bogsera'), R.x + 4, y + 8); text(T(KOP.bogser.namn), R.x + 22, y + 5, { color: MORK }); text(T(['{0} tows', '{0} bogseringar'], 5), R.x + 22, y + 16, { color: '#7c4a2a' });
+    knappa('fast-kop-bogser', R.x + R.w - 56, y + 4, 52, 20, priceText('bogser'), async () => { await kopa('bogser'); if (S.bogser > 0) { spel.P.B.krock = 2; spel.startaBogsera(); stang(); } }, { farg: 'gron' }); y += 35;
   }
-  knappa('fast-om', R.x, y, R.w, 26, T(['START AGAIN (FREE)', 'BÖRJA OM (GRATIS)']), () => { spel.borjaOm(); stang(); }, { farg: 'gra', ikon: 'hem' });
+  knappa('fast-om', R.x, y, R.w, 26, T(['START AGAIN (FREE)', 'BÖRJA OM (GRATIS)']), () => { spel.borjaOm(); stang(); }, { farg: 'gra', ikon: 'angra' });
 }
 function rutaKop() {
   const k = G.data?.k || 'bogser', K = KOP[k];
   const tillbaka = () => (G.data?.tillbaka ? oppna(G.data.tillbaka) : G.flera ? (() => { const f = G.flera; G.flera = null; stang(); f(); })() : stang());
-  const R = ruta(T(K.namn).toUpperCase(), 200, 160, K.allt ? 'gul' : 'lila', tillbaka);
+  const R = ruta(T(K.namn).toUpperCase(), 200, k === 'nyckel' ? 166 : 160, K.allt ? 'gul' : 'lila', tillbaka);
   bild(ikon(K.ikon), R.x + R.w / 2 - 7, R.y + 2);
   stycke(T(K.text), R.x, R.y + 22, R.w, { color: MORK, lh: 10, align: 'c' });
-  if (k === 'nyckel') stycke(T(['Your coins from every jam are doubled, and Undo never runs out.', 'Mynten från varje stockning dubblas, och Ångra tar aldrig slut.']), R.x, R.y + 46, R.w, { color: '#7c4a2a', lh: 10, align: 'c' });
+  // spelarens egna siffror, utan och med nyckeln
+  if (k === 'nyckel') { const har = harNyckel(), m = medBonus(myntFor(S.bana, 3, false)), h = timme() / (har ? 2 : 1); [['mynt', T(['Coins per jam', 'Mynt per bana']), tal(m), tal(m * 2)], ['garage', T(['Garage per hour', 'Garaget per timme']), tal(h), tal(h * 2)], ['angra', T(['Undos', 'Ångra']), tal(S.angra), 'oo']].forEach(([ik, namn, a, b], i) => {
+    const y = R.y + 44 + i * 19; bild(rad(R.w, 18), R.x, y); bild(ikon(ik), R.x + 3, y + 1); text(namn, R.x + 20, y + 5, { color: MORK });
+    if (b === 'oo') evigt(R.x + R.w - 17, y + 5); else text(b, R.x + R.w - 6, y + 5, { color: '#3c7a2c', align: 'r' });
+    const bw2 = b === 'oo' ? 11 : textW(b); text('>', R.x + R.w - 12 - bw2, y + 5, { color: '#9c7a48', align: 'r' }); text(a, R.x + R.w - 20 - bw2, y + 5, { color: '#9c7a48', align: 'r' });
+  }); }
   // bilarna som ingår visas i rutan
   if (k === 'veteran' || k === 'kung') ['rod', 'bla', 'gron'].forEach((farg, i) => bild(fordonBild({ typ: 'bil', farg, len: 2, dir: 1 }, 24, true), Math.round(R.x + R.w / 2) - 77 + i * 52, R.y + 56));
   const own = !K.forbruk && S.kop.own[k];
@@ -451,13 +532,14 @@ function ritaAllt() {
   if (G.scen === 'spel') spel.rita(nu); else if (G.scen === 'garage') garage(nu); else if (G.scen === 'butik') butik(nu); else start(nu);
   if (G.modal) ruta_(nu);
   if (G.toast && nu < G.toastT) {
-    const w = Math.min(V.W - 20, textW(G.toast) + 16), x = Math.round((V.W - w) / 2), y = V.H - V.bot - 70;
+    const w = Math.min(V.W - 20, textW(G.toast) + 16), x = Math.round((V.W - w) / 2), y = G.scen === 'spel' && !G.modal ? V.H - V.bot - 70 : V.top + 50;   // på bilden, aldrig på raderna
     bild(rad(w, 18), x, y);
     text(G.toast, V.W / 2, y + 5, { color: MORK, align: 'c' });
   }
   // guiden ritas sist: i spelet, på resultatet, i garaget och på kartan
-  const gs = G.modal === 'klar' ? 'klar' : G.modal ? null : G.scen;
-  if (gs) guide.rita(gs, nu); else if (guide.aktiv()) guide.rita('–', nu);
+  ritaMynt(nu, G.modal ? () => { const w = textW(tal(visMynt())) + 24; bild(rad(w, 18), pill.x - 1, pill.y - 1); bild(ikon('mynt'), pill.x, pill.y); text(tal(visMynt()), pill.x + 16, pill.y + 4, { color: MORK }); } : null);
+  const gs = G.modal === 'klar' ? 'klar' : G.modal || G.bygg ? null : G.scen;
+  if (G.bygg && guide.aktiv()) guide.vanta(); else if (gs) guide.rita(gs, nu); else if (guide.aktiv()) guide.rita('–', nu);
   if (nu > ritadT) window.balans8?.tick(Math.min(1, (nu - ritadT) / 1000)); ritadT = nu;
   requestAnimationFrame(ritaAllt);
 }
@@ -479,7 +561,7 @@ startaTryck((id) => {
 startaDag();
 // appen kan ligga kvar i minnet över natten: ny dag, eller mer än en halvtimme i bakgrunden, är ett nytt pass
 let dold = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { dold = Date.now(); return; } if (dold && (Date.now() - dold > 18e5 || S.svit.datum !== idag())) startaDag(); dold = 0; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dold = Date.now(); return; } if (dold && (Date.now() - dold > 18e5 || S.svit.datum !== idag())) { startaDag(); nyckelVisad = false; dagensStart(); } dold = 0; });
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
 appinfo().then((i) => { G.info = i; }).catch(() => {});
@@ -489,6 +571,9 @@ vanner.lista().catch(() => {});
 if (!S.nick) { const a = ['Swift', 'Sunny', 'Lucky', 'Happy', 'Brave', 'Jolly', 'Zippy', 'Cosy'], b = ['Driver', 'Parker', 'Honker', 'Cabbie', 'Cruiser', 'Racer']; S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`; spara(true); }
 // första starten går rakt in i bana 1 med Gus (Spelet först)
 if (guide.aktiv() && S.bana === 1) spela('bana', 1); else till('start');
+// från andra speldagen börjar dagen med gåvan
+const dagensStart = () => { if (S.guide.klar && svitNu() > 1 && S.gava.datum !== idag() && G.scen === 'start' && !G.modal) oppna('gava'); };
+dagensStart();
 setInterval(kolla, 1500);
 requestAnimationFrame(ritaAllt);
 // testerna: hoppa direkt till en bana eller skärm

@@ -4,6 +4,7 @@ import { V, g, rect, bild, text, textW, stycke, zon, nedtryckt, tona } from './s
 import { knapp, skylt, biljett, rad, ikon, markor, TEXTFARG } from './gfx/ui.js';
 import { ljud } from './ljud.js';
 import { tal } from './sprak.js';
+import { pill } from './effekt.js';
 
 export const MORK = '#5a3a1c';
 // knapp med text (och ikon). o: { farg, ikon, inaktiv, prick, tyst, undertext }
@@ -36,9 +37,10 @@ export function prick(x, y) { const p = Math.floor(performance.now() / 400) % 2;
 export function bricka(x, y, s) { const w = Math.max(11, textW(s) + 6); bild(markor('bricka', w), x - 1, y - 2); text(s, x - 1 + (w + 2) / 2, y + 1, { color: MORK, align: 'c' }); }
 // mynträknaren uppe i hörnet
 export function myntPill(x, y, mynt, id, fn) {
-  const s = tal(mynt), w = textW(s) + 24;
+  const s = tal(mynt), w = textW(s) + (id ? 35 : 24);
   bild(rad(w, 18), x, y - 1);
-  bild(ikon('mynt'), x + 1, y);
+  bild(ikon('mynt'), x + 1, y); pill.x = x + 1; pill.y = y;
+  if (id) { const px = x + w - 12, py = y + 3; rect(px, py, 9, 9, '#2e5e2a'); rect(px + 1, py + 1, 7, 7, '#62a63c'); rect(px + 1, py + 1, 7, 1, '#92cc50'); rect(px + 4, py + 2, 1, 5, '#fff8ec'); rect(px + 2, py + 4, 5, 1, '#fff8ec'); }
   text(s, x + 17, y + 4, { color: MORK });
   if (id) zon(id, x, y - 3, w, 22, fn);
   return w;

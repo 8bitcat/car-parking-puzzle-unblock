@@ -41,7 +41,7 @@ await pg.waitForTimeout(1300);
 await shot('resultat-guide');
 await tryck('res-garage');
 await shot('garage-guide');
-await tryck('upp-linjer');
+await tryck('upp-linjer', 1700);
 await shot('garage-linjer');
 await tryck('tab-spela', 600);
 await shot('bana2-buss');
@@ -59,11 +59,11 @@ await shot('bana3');
 // en krock med flit: tryck på en bil som inte kan köra ut
 const fast = await ev(() => window.__test.fast());
 await ev(() => { window.__spel.P.B.krock = 2; });
-if (fast != null) { await tryck('bil-' + fast, 200); await shot('krock'); await pg.waitForTimeout(900); await shot('krockarna-slut'); }
+if (fast != null) { await tryck('bil-' + fast, 200); await shot('krock'); await pg.waitForTimeout(1600); await shot('krockarna-slut'); }
 if (await ev(() => window.__G.modal === 'fast')) await tryck('fast-om', 300);
 await tryck('paus'); await shot('paus');
 await tryck('paus-hem', 400); await shot('kartan');
-await tryck('kort-gava'); await shot('gava'); await tryck('gava-ta', 400);
+await tryck('kort-gava'); await shot('gava'); await tryck('gava-ta', 900); if (await ev(() => window.__G.modal === 'gava')) { await shot('gava-tagen'); await tryck('stang'); }
 await tryck('gata-0'); await shot('gatan'); await tryck('stang');
 await tryck('tab-garage'); await shot('garaget');
 await ev(() => { window.__S.mynt = 50000; });
