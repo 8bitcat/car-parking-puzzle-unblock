@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
-  "title": "A clock in Rush Hour",
-  "zip": "app-paket/parkering-1.0.8.zip",
-  "sha256": "d182de1aa80eec571b7de563d01f1aadb686b72cf018092a952283f851157399"
+  "version": "1.0.9",
+  "title": "Peak Hour",
+  "zip": "app-paket/parkering-1.0.9.zip",
+  "sha256": "f237fa736512c38bd1bc614b0660a56f90ed02ee7c655da7136ff3802373a468"
 }
